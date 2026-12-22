@@ -1,0 +1,505 @@
+<?php
+/**
+ * Local catalogue of a repository: what is already on the destination.
+ *
+ * @package APG_Backup_Suite
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Messages for the log; the screens escape them when they show them.
+// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Own tables, named by tables(); the lists of placeholders are built next to each query.
+
+/**
+ * Two tables that let a backup decide, without asking the destination, what it can skip:
+ *
+ * - mirror: what is now under files/ and database/ on the destination. For a file, its path
+ *   there, the size, date and sha1 of the file it came from and the run that put it; for a block
+ *   of a table, its fingerprint. A file with the same size and date, or a block with the same
+ *   fingerprint, is not sent again. "seen" is the last run that found it on the website: what a
+ *   run did not see was deleted, and goes to its history.
+ * - moves: what each run moved to its history, as its journals say on the destination.
+ *
+ * It is only a cache of the repository: the repository is what counts. If the tables are lost (a
+ * new server, the plugin deleted and installed again), the next backup rebuilds them from the
+ * last snapshot and the journals of the destination.
+ *
+ * The tables are excluded from the backups.
+ */
+final class APG_Backup_Catalogo {
+
+	/**
+	 * Names of the tables.
+	 *
+	 * @return array
+	 */
+	public static function tables() {
+		global $wpdb;
+		return array(
+			'mirror' => $wpdb->base_prefix . 'apg_backup_mirror',
+			'moves'  => $wpdb->base_prefix . 'apg_backup_moves',
+		);
+	}
+
+	/**
+	 * Names of the tables of the first format (packs of objects), deleted when the schema goes up.
+	 *
+	 * @return array
+	 */
+	public static function old_tables() {
+		global $wpdb;
+		return array( $wpdb->base_prefix . 'apg_backup_objects', $wpdb->base_prefix . 'apg_backup_files', $wpdb->base_prefix . 'apg_backup_chunks' );
+	}
+
+	/**
+	 * Creates or updates the tables.
+	 *
+	 * @return void
+	 */
+	public static function install() {
+		global $wpdb;
+
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+		$t       = self::tables();
+		$charset = $wpdb->get_charset_collate();
+
+		dbDelta(
+			"CREATE TABLE {$t['mirror']} (
+				repo char(32) NOT NULL,
+				path_hash char(40) NOT NULL,
+				remote text NOT NULL,
+				size bigint(20) unsigned NOT NULL DEFAULT 0,
+				mtime bigint(20) NOT NULL DEFAULT 0,
+				hash varchar(64) NOT NULL DEFAULT '',
+				since varchar(32) NOT NULL DEFAULT '',
+				reach varchar(32) NOT NULL DEFAULT '',
+				seen varchar(32) NOT NULL DEFAULT '',
+				PRIMARY KEY  (repo,path_hash),
+				KEY seen (repo,seen)
+			) {$charset};"
+		);
+		dbDelta(
+			"CREATE TABLE {$t['moves']} (
+				repo char(32) NOT NULL,
+				path_hash char(40) NOT NULL,
+				since varchar(32) NOT NULL DEFAULT '',
+				run varchar(32) NOT NULL DEFAULT '',
+				remote text NOT NULL,
+				size bigint(20) unsigned NOT NULL DEFAULT 0,
+				hash varchar(64) NOT NULL DEFAULT '',
+				reach varchar(32) NOT NULL DEFAULT '',
+				PRIMARY KEY  (repo,path_hash,since),
+				KEY run (repo,run)
+			) {$charset};"
+		);
+	}
+
+	/**
+	 * Deletes the tables of the first format.
+	 *
+	 * @return void
+	 */
+	public static function drop_old() {
+		global $wpdb;
+		foreach ( self::old_tables() as $table ) {
+			$wpdb->query( "DROP TABLE IF EXISTS {$table}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.SchemaChange -- Own tables of an old format.
+		}
+	}
+
+	/**
+	 * Whether the catalogue knows nothing of a repository.
+	 *
+	 * @param string $repo Repository.
+	 * @return bool
+	 */
+	public static function empty_for( $repo ) {
+		global $wpdb;
+		$t = self::tables();
+		return ! $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$t['mirror']} WHERE repo = %s LIMIT 1", $repo ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+	}
+
+	/**
+	 * Key of a path in the tables.
+	 *
+	 * @param string $remote Path on the destination.
+	 * @return string
+	 */
+	private static function key( $remote ) {
+		return sha1( (string) $remote );
+	}
+
+	/**
+	 * What the catalogue knows of some paths of the mirror.
+	 *
+	 * @param string $repo    Repository.
+	 * @param array  $remotes Paths on the destination.
+	 * @return array Path => array( size, mtime, hash, since, seen, reach ).
+	 */
+	public static function mirror( $repo, array $remotes ) {
+		global $wpdb;
+		$t   = self::tables();
+		$out = array();
+		foreach ( array_chunk( array_values( array_unique( array_map( array( __CLASS__, 'key' ), $remotes ) ) ), 500 ) as $part ) {
+			$in   = implode( ',', array_fill( 0, count( $part ), '%s' ) );
+			$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT remote, size, mtime, hash, since, seen, reach FROM {$t['mirror']} WHERE repo = %s AND path_hash IN ($in)", array_merge( array( $repo ), $part ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Own table; placeholders built above.
+			foreach ( $rows as $r ) {
+				$out[ $r->remote ] = array( (int) $r->size, (int) $r->mtime, (string) $r->hash, (string) $r->since, (string) $r->seen, '' === (string) $r->reach ? (string) $r->since : (string) $r->reach );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Saves what is now in the mirror.
+	 *
+	 * @param string $repo Repository.
+	 * @param array  $rows List of array( remote, size, mtime, hash, since, seen, reach ); the
+	 *                     reach (the oldest backup that has the version) is the since when missing.
+	 * @return void
+	 * @throws APG_Backup_Error When it cannot be written.
+	 */
+	public static function save_mirror( $repo, array $rows ) {
+		global $wpdb;
+		$t = self::tables();
+		foreach ( array_chunk( $rows, 300 ) as $part ) {
+			$values = array();
+			foreach ( $part as $r ) {
+				$values[] = $wpdb->prepare( '(%s,%s,%s,%d,%d,%s,%s,%s,%s)', $repo, self::key( $r[0] ), $r[0], $r[1], $r[2], $r[3], $r[4], $r[5], isset( $r[6] ) ? $r[6] : $r[4] );
+			}
+			$ok = $wpdb->query( "INSERT INTO {$t['mirror']} (repo,path_hash,remote,size,mtime,hash,since,seen,reach) VALUES " . implode( ',', $values ) . ' ON DUPLICATE KEY UPDATE size = VALUES(size), mtime = VALUES(mtime), hash = VALUES(hash), since = VALUES(since), seen = VALUES(seen), reach = VALUES(reach)' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- Values prepared above.
+			if ( false === $ok ) {
+				throw new APG_Backup_Error( 'catalog_write', 'The catalogue cannot be written: ' . $wpdb->last_error, true );
+			}
+		}
+	}
+
+	/**
+	 * Marks some paths of the mirror as found by a run (unchanged).
+	 *
+	 * @param string $repo    Repository.
+	 * @param array  $remotes Paths.
+	 * @param string $run     Run.
+	 * @return void
+	 */
+	public static function seen( $repo, array $remotes, $run ) {
+		global $wpdb;
+		$t = self::tables();
+		foreach ( array_chunk( array_values( array_unique( array_map( array( __CLASS__, 'key' ), $remotes ) ) ), 500 ) as $part ) {
+			$in = implode( ',', array_fill( 0, count( $part ), '%s' ) );
+			$wpdb->query( $wpdb->prepare( "UPDATE {$t['mirror']} SET seen = %s WHERE repo = %s AND path_hash IN ($in)", array_merge( array( $run, $repo ), $part ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Own table; placeholders built above.
+		}
+	}
+
+	/**
+	 * Paths of the mirror under a folder that a run did not find: deleted from the website.
+	 *
+	 * @param string $repo   Repository.
+	 * @param string $prefix Folder on the destination (files/…, database/…).
+	 * @param string $run    Run.
+	 * @param int    $limit  How many at most.
+	 * @return array Path => since.
+	 */
+	public static function unseen( $repo, $prefix, $run, $limit = 500 ) {
+		global $wpdb;
+		$t    = self::tables();
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT remote, since FROM {$t['mirror']} WHERE repo = %s AND seen <> %s AND remote LIKE %s LIMIT %d", $repo, $run, $wpdb->esc_like( $prefix ) . '%', $limit ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+		$out  = array();
+		foreach ( $rows as $r ) {
+			$out[ $r->remote ] = (string) $r->since;
+		}
+		return $out;
+	}
+
+	/**
+	 * Forgets paths of the mirror (moved to the history, or never there).
+	 *
+	 * @param string $repo    Repository.
+	 * @param array  $remotes Paths.
+	 * @return void
+	 */
+	public static function forget_mirror( $repo, array $remotes ) {
+		global $wpdb;
+		$t = self::tables();
+		foreach ( array_chunk( array_values( array_unique( array_map( array( __CLASS__, 'key' ), $remotes ) ) ), 500 ) as $part ) {
+			$in = implode( ',', array_fill( 0, count( $part ), '%s' ) );
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$t['mirror']} WHERE repo = %s AND path_hash IN ($in)", array_merge( array( $repo ), $part ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Own table; placeholders built above.
+		}
+	}
+
+	/**
+	 * Notes moves of a run.
+	 *
+	 * @param string $repo    Repository.
+	 * @param string $run     Run.
+	 * @param array  $entries List of array( remote, since, size, hash, reach ); all but the first two
+	 *                        may be missing (the reach is then the since).
+	 * @return void
+	 * @throws APG_Backup_Error When it cannot be written.
+	 */
+	public static function add_moves( $repo, $run, array $entries ) {
+		global $wpdb;
+		$t = self::tables();
+		foreach ( array_chunk( $entries, 300 ) as $part ) {
+			$values = array();
+			foreach ( $part as $e ) {
+				$values[] = $wpdb->prepare( '(%s,%s,%s,%s,%s,%d,%s,%s)', $repo, self::key( $e[0] ), $e[1], $run, $e[0], isset( $e[2] ) ? (int) $e[2] : 0, isset( $e[3] ) ? (string) $e[3] : '', empty( $e[4] ) ? $e[1] : (string) $e[4] );
+			}
+			$ok = $wpdb->query( "INSERT INTO {$t['moves']} (repo,path_hash,since,run,remote,size,hash,reach) VALUES " . implode( ',', $values ) . " ON DUPLICATE KEY UPDATE run = VALUES(run), size = GREATEST(size, VALUES(size)), hash = IF(VALUES(hash) = '', hash, VALUES(hash)), reach = IF(reach = '' OR VALUES(reach) < reach, VALUES(reach), reach)" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- Values prepared above.
+			if ( false === $ok ) {
+				throw new APG_Backup_Error( 'catalog_write', 'The catalogue cannot be written: ' . $wpdb->last_error, true );
+			}
+		}
+	}
+
+	/**
+	 * Every move of a repository, as APG_Backup_Repositorio::load_moves() gives it.
+	 *
+	 * @param string $repo Repository.
+	 * @return array "path|since" => run.
+	 */
+	public static function moves( $repo ) {
+		global $wpdb;
+		$t    = self::tables();
+		$out  = array();
+		$last = '';
+		do {
+			$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT path_hash, since, run, remote FROM {$t['moves']} WHERE repo = %s AND CONCAT(path_hash, '|', since) > %s ORDER BY path_hash, since LIMIT 5000", $repo, $last ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+			foreach ( $rows as $r ) {
+				$out[ $r->remote . '|' . $r->since ] = (string) $r->run;
+				$last                                = $r->path_hash . '|' . $r->since;
+			}
+		} while ( count( $rows ) >= 5000 );
+		return $out;
+	}
+
+	/**
+	 * Moves of some runs, for the retention.
+	 *
+	 * @param string $repo Repository.
+	 * @param string $run  Run.
+	 * @return array List of array( remote, since, reach ).
+	 */
+	public static function moves_of( $repo, $run ) {
+		global $wpdb;
+		$t    = self::tables();
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT remote, since, reach FROM {$t['moves']} WHERE repo = %s AND run = %s ORDER BY since", $repo, $run ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+		$out  = array();
+		foreach ( $rows as $r ) {
+			$out[] = array( (string) $r->remote, (string) $r->since, '' === (string) $r->reach ? (string) $r->since : (string) $r->reach );
+		}
+		return $out;
+	}
+
+	/**
+	 * Notes that an older backup has some versions too (a conversion inserted before the
+	 * backups that had them): the retention keeps them while that backup is kept.
+	 *
+	 * @param string $repo    Repository.
+	 * @param array  $entries Path on the destination => run that put the version there.
+	 * @param string $reach   The older backup.
+	 * @return void
+	 */
+	public static function extend_reach( $repo, array $entries, $reach ) {
+		global $wpdb;
+		$t = self::tables();
+		foreach ( $entries as $remote => $since ) {
+			foreach ( array( $t['mirror'], $t['moves'] ) as $table ) {
+				$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET reach = %s WHERE repo = %s AND path_hash = %s AND since = %s AND ( reach = '' OR reach > %s )", $reach, $repo, self::key( (string) $remote ), (string) $since, $reach ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+			}
+		}
+	}
+
+	/**
+	 * Name in the tables of the copy of a backup that a conversion compares with: the catalogue
+	 * of the mirror holds it apart, under this name, while the conversion runs.
+	 *
+	 * @param string $repo Repository.
+	 * @param string $run  Run of the conversion.
+	 * @return string
+	 */
+	public static function lookup_of( $repo, $run ) {
+		return 'x' . substr( md5( $repo . '|' . $run ), 1 );
+	}
+
+	/**
+	 * Every version a manifest has, as rows of the catalogue of the mirror.
+	 *
+	 * @param APG_Backup_Repositorio $repo     Repository.
+	 * @param array                  $manifest Manifest.
+	 * @return array List of array( remote, size, mtime, hash, since ).
+	 */
+	public static function versions_of( APG_Backup_Repositorio $repo, array $manifest ) {
+		$rows = array();
+		foreach ( isset( $manifest['files'] ) ? (array) $manifest['files'] : array() as $f ) {
+			if ( ! is_array( $f ) || ! isset( $f[5] ) || 'd' === $f[3] || 'l' === $f[3] ) {
+				continue;
+			}
+			try {
+				$rows[] = array( APG_Backup_Repositorio::file_path( (string) $f[0] ), (int) $f[1], (int) $f[2], (string) $f[4], (string) $f[5] );
+			} catch ( APG_Backup_Error $e ) {
+				continue;
+			}
+		}
+		foreach ( isset( $manifest['tables'] ) ? (array) $manifest['tables'] : array() as $table ) {
+			foreach ( APG_Backup_Volcado::pieces( $repo, (array) $table ) as $piece ) {
+				$rows[] = $piece;
+			}
+		}
+		return $rows;
+	}
+
+	/**
+	 * Bytes of the histories by the run that uploaded them and the one that moved them.
+	 *
+	 * @param string $repo Repository.
+	 * @return array List of array( since, run, bytes ).
+	 */
+	public static function move_groups( $repo ) {
+		global $wpdb;
+		$t = self::tables();
+		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT since, run, SUM(size) FROM {$t['moves']} WHERE repo = %s GROUP BY since, run", $repo ), ARRAY_N ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+	}
+
+	/**
+	 * Runs that moved something.
+	 *
+	 * @param string $repo Repository.
+	 * @return array
+	 */
+	public static function move_runs( $repo ) {
+		global $wpdb;
+		$t = self::tables();
+		return array_map( 'strval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT run FROM {$t['moves']} WHERE repo = %s ORDER BY run", $repo ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+	}
+
+	/**
+	 * Forgets moves (their versions were deleted by the retention).
+	 *
+	 * @param string $repo    Repository.
+	 * @param array  $entries List of array( remote, since ).
+	 * @return void
+	 */
+	public static function forget_moves( $repo, array $entries ) {
+		global $wpdb;
+		$t = self::tables();
+		foreach ( $entries as $e ) {
+			$wpdb->delete(
+				$t['moves'],
+				array(
+					'repo'      => $repo,
+					'path_hash' => self::key( $e[0] ),
+					'since'     => $e[1],
+				)
+			); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Own table.
+		}
+	}
+
+	/**
+	 * A few files of the mirror chosen at random, to check them.
+	 *
+	 * @param string $repo Repository.
+	 * @param int    $n    How many.
+	 * @param int    $max  Biggest size.
+	 * @return array List of array( remote, size, hash ).
+	 */
+	public static function sample( $repo, $n, $max ) {
+		global $wpdb;
+		$t    = self::tables();
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT remote, size, hash FROM {$t['mirror']} WHERE repo = %s AND size <= %d ORDER BY RAND() LIMIT %d", $repo, $max, $n ), ARRAY_N ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+		$out  = array();
+		foreach ( $rows as $r ) {
+			$out[] = array( (string) $r[0], (int) $r[1], (string) $r[2] );
+		}
+		return $out;
+	}
+
+	/**
+	 * Space a repository takes on its destination, as far as the catalogue knows.
+	 *
+	 * @param string $repo Repository.
+	 * @return array array( bytes of the mirror, bytes of the histories ).
+	 */
+	public static function space( $repo ) {
+		global $wpdb;
+		$t = self::tables();
+		return array(
+			(int) $wpdb->get_var( $wpdb->prepare( "SELECT SUM(size) FROM {$t['mirror']} WHERE repo = %s", $repo ) ), // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+			(int) $wpdb->get_var( $wpdb->prepare( "SELECT SUM(size) FROM {$t['moves']} WHERE repo = %s", $repo ) ), // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+		);
+	}
+
+	/**
+	 * Forgets a whole repository (the destination was emptied, or it is no longer used).
+	 *
+	 * @param string $repo Repository.
+	 * @return void
+	 */
+	public static function forget( $repo ) {
+		global $wpdb;
+		foreach ( self::tables() as $table ) {
+			$wpdb->delete( $table, array( 'repo' => $repo ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Own table.
+		}
+	}
+
+	/**
+	 * Rebuilds the catalogue of a repository from the destination: the last snapshot says what is
+	 * in the mirror, the journals what is in the histories. Files the last snapshot does not have
+	 * stay unknown: the next backup sends them again over whatever is there.
+	 *
+	 * @param APG_Backup_Repositorio $repo Repository.
+	 * @return void
+	 */
+	public static function rebuild( APG_Backup_Repositorio $repo ) {
+		$id = $repo->id();
+		self::forget( $id );
+		$ids = $repo->snapshots();
+
+		// Every version every backup has: its size, its hash, and the oldest backup that has it
+		// (a conversion may have put a backup before the one that uploaded it).
+		$known = array();
+		$last  = null;
+		foreach ( $ids as $snap ) {
+			$manifest = json_decode( (string) $repo->read_snapshot( $snap ), true );
+			if ( ! is_array( $manifest ) ) {
+				continue;
+			}
+			// The mirror is what the last backup made here left: never a converted one.
+			if ( empty( $manifest['converted'] ) ) {
+				$last = $manifest;
+			}
+			foreach ( self::versions_of( $repo, $manifest ) as $v ) {
+				$key = $v[0] . '|' . $v[4];
+				if ( ! isset( $known[ $key ] ) ) {
+					$known[ $key ] = array( $v[1], $v[2], $v[3], $snap );
+				}
+			}
+		}
+
+		$moves = $repo->load_moves();
+		$by    = array();
+		foreach ( $moves as $key => $run ) {
+			$at           = strrpos( $key, '|' );
+			$k            = isset( $known[ $key ] ) ? $known[ $key ] : array( 0, 0, '', '' );
+			$since        = substr( $key, $at + 1 );
+			$by[ $run ][] = array( substr( $key, 0, $at ), $since, $k[0], $k[2], '' !== $k[3] && strcmp( $k[3], $since ) < 0 ? $k[3] : $since );
+		}
+		foreach ( $by as $run => $entries ) {
+			self::add_moves( $id, $run, $entries );
+		}
+
+		if ( ! $last ) {
+			return;
+		}
+		$rows = array();
+		foreach ( self::versions_of( $repo, $last ) as $v ) {
+			$key = $v[0] . '|' . $v[4];
+			// Only what is still in the mirror: a version moved since then is in a history.
+			if ( ! isset( $moves[ $key ] ) ) {
+				$reach  = isset( $known[ $key ] ) && strcmp( $known[ $key ][3], $v[4] ) < 0 ? $known[ $key ][3] : $v[4];
+				$rows[] = array( $v[0], $v[1], $v[2], $v[3], $v[4], '', $reach );
+			}
+		}
+		self::save_mirror( $id, $rows );
+	}
+}

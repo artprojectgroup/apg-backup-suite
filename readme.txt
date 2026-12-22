@@ -1,0 +1,135 @@
+=== APG Backup Suite ===
+Contributors: artprojectgroup
+Donate link: https://artprojectgroup.com/shop/donation
+Tags: backup, incremental backup, restore, google drive, dropbox
+Requires at least: 6.6
+Tested up to: 7.2
+Stable tag: 0.1.0
+Requires PHP: 7.4
+License: GNU General Public License v3 or later
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
+
+Truly incremental backups of files and database to FTP, Amazon S3, Google Drive, Dropbox or a folder, with an emergency restorer.
+
+== Description ==
+**APG Backup Suite** backs up only what changed since the last backup, both files and database tables, so it works on hosts that forbid full backups and keeps every restore point at the cost of the changes alone. Each backup is still complete: any of them restores the whole website.
+
+= Truly incremental =
+* Files: only new or changed files are read and uploaded; the version they replace goes to the history.
+* Database: every table is split into blocks; only the blocks whose fingerprint changed are exported.
+* Backups that open without the plugin: the last one is in `files/` file by file, each table in its folder of `database/` as compressed SQL, and the older versions in `history/` under the same path.
+* The latest backups are kept, and what no kept backup needs any more is deleted from the history.
+* Files bigger than the size you choose and the tables you exclude are left out.
+
+= Light on the website =
+* Short resumable steps that run with only APG Backup Suite loaded (the other plugins stay out).
+* Automatic updates wait while a backup runs: a backup never mixes two versions of a plugin.
+
+= Destinations =
+* A folder of the server (useful with a mounted NAS).
+* FTP and FTPS (explicit TLS), with resumable uploads and a fallback for servers that do not resume.
+* Amazon S3, with multipart uploads.
+* Google Drive and Dropbox, connected with one click: the plugin only sees its own folder.
+
+= Restore =
+* The whole website, its whole database or both, as it was at the moment of any backup.
+* Only what differs is written, and a backup of the current state is made first, so any restore can be undone.
+* Emergency restorer that works even when WordPress does not start, protected with its own key.
+* Restorer for a new host: a ZIP that is uploaded to an empty host, brings WordPress, puts back the files and the database and writes wp-config.php, at the same address.
+* Visitors see a maintenance page while a restore runs.
+* Restoring, downloading, deleting a destination and showing a key ask for your password.
+* Download any backup as a ZIP that opens without the plugin: the files in tar.gz and the database in SQL.
+
+= Automatic =
+* A daily or weekly backup at the time you choose.
+* A backup of a plugin, a theme or WordPress right before updating it (screens, automatic updates, WP-CLI and MainWP).
+* Coming from another backup plugin (UpdraftPlus, WPvivid, Duplicator Pro, Backuply, Akeeba Backup, BackupBuddy, My WP Backup or Snapshot): on activation it brings its settings and destinations, makes and tests the first backup and only then deactivates it.
+* Reports by e-mail after every backup, or only when something fails.
+* First steps: four questions set up the backups and start the first one.
+* Managed from MainWP with the free APG Backup Suite for MainWP extension.
+* A home screen with the state of the backups at a glance, and the activity of every backup and restore with filters and search.
+* Abilities for the WordPress Abilities API: AI agents and MCP clients can read the state and the list of backups.
+* A suggested text for the privacy policy of the website.
+
+= Help on every screen =
+Each screen explains its sections and settings in the WordPress Help tab, with a link to the [full documentation](https://artprojectgroup.com/documentation/apg-backup-suite).
+
+= Full version =
+The [full version](https://artprojectgroup.com/shop/apg-backup-suite) adds more destinations (SFTP, OneDrive, Azure, WebDAV, Backblaze B2, Cloudflare R2, Wasabi and any S3-compatible storage), several destinations at once, encryption, restore of single plugins, files, tables or network sites, migration, test environments, networks, near real-time backups, WP-CLI and one year of support.
+
+= Translations =
+* Español ([**Art Project Group**](https://artprojectgroup.es/)).
+* English ([**Art Project Group**](https://artprojectgroup.com/)).
+
+= Technical support =
+Technical support for the installation and configuration of **_APG Backup Suite_** is available from [**Art Project Group**](https://artprojectgroup.com/shop/technical-support).
+
+= More information =
+Find more about [**APG Backup Suite**](https://artprojectgroup.com/shop/apg-backup-suite) on our website, and read its [documentation in English](https://artprojectgroup.com/documentation/apg-backup-suite) or [en español](https://artprojectgroup.es/documentacion/apg-backup-suite).
+
+= Comments =
+Do not forget to leave your comment on:
+
+* [APG Backup Suite](https://wordpress.org/support/plugin/apg-backup-suite/reviews/) on WordPress.org.
+* [Art Project Group](https://www.facebook.com/artprojectgroup) on Facebook.
+* [@artprojectgroup](https://x.com/artprojectgroup) on X.
+
+= More plugins =
+Remember that you can find more [plugins for WordPress](https://artprojectgroup.com/wordpress-plugins) and more [plugins for WooCommerce](https://artprojectgroup.com/woocommerce-plugins) on [Art Project Group](https://artprojectgroup.com) and on our [WordPress](https://profiles.wordpress.org/artprojectgroup/) profile.
+
+== External services ==
+This plugin connects to these services, only for the destinations you add:
+
+* **Your destination.** The backups go from your website to the FTP server, the Amazon S3 bucket ([terms](https://aws.amazon.com/service-terms/), [privacy](https://aws.amazon.com/privacy/)), the Google Drive account ([terms](https://policies.google.com/terms), [privacy](https://policies.google.com/privacy)) or the Dropbox account ([terms](https://www.dropbox.com/terms), [privacy](https://www.dropbox.com/privacy)) you choose, and are read from it to restore them. Nothing goes anywhere else.
+* **Connection service of Art Project Group**, at `artprojectgroup.es`, only for Google Drive and Dropbox. The apps of Google and Dropbox belong to Art Project Group and their secrets never leave its server. When you connect an account, the service takes you to Google or Dropbox to allow access and hands your website its refresh token; later, when your website needs to reach the account, it sends that refresh token and the address of the website, and gets back an access token for an hour. The service never receives a file or a backup. [Terms](https://artprojectgroup.com/terms-and-conditions), [privacy](https://artprojectgroup.com/privacy-policy).
+* **WordPress.org**, on the Plugins screen only, to show the rating of the plugin.
+
+== Installation ==
+1. Upload the `apg-backup-suite` folder to `/wp-content/plugins/`, or install it from *Plugins -> Add New*.
+2. Activate it from *Plugins*.
+3. Go to *Settings -> APG Backup Suite*, add a destination and make the first backup.
+
+== Frequently asked questions ==
+= Configuration is needed? =
+The configuration is in *Settings -> APG Backup Suite*:
+
+* *Backups*: *Back up now*, *Files only* and *Database only*, the backups made, *Restore…* and *Download…*.
+* *Destinations*: the destination of the backups, and *Test* to check it. Google Drive and Dropbox are connected with *Save and connect*.
+* *Activity*: what every backup and restore did, with filters and search.
+* *Schedule*: daily, weekly or only by hand, the start time and the day of the week, and the backup before updates.
+* *What to back up*: plugins, themes, uploads, other folders, configuration and core, exclusions, a size limit for files and tables left out.
+* *Retention*: how many of the latest backups are kept.
+* *Reports and alerts*: who receives the e-mails and when.
+* *Server load*: seconds per step, low load, light steps and updates while a backup runs.
+* *Security and emergency*: confirmation with your password, maintenance while a restore runs and the *Emergency restore* address and key.
+* *Privacy (GDPR)*: the suggested text for the privacy policy.
+* *Advanced*: *Remove all data* when the plugin is deleted.
+
+Every screen explains its sections and settings in the *Help* tab at the top.
+
+= Does it work on hosts that forbid backup plugins? =
+They forbid full backups. **APG Backup Suite** only copies what changed, both files and tables, and works in short steps that load the server very little.
+
+= What if WordPress does not start? =
+Open the address of the emergency restorer (*Security and emergency -> Emergency restore*) and enter its key: it restores the website without WordPress.
+
+= Does it work on a network (multisite)? =
+This version is for single websites. The full version backs up and restores networks, also one site alone.
+
+= Does Art Project Group see my backups? =
+No. The backups go from your website to your destination directly. For Google Drive and Dropbox, the connection service of Art Project Group only gives your website its access tokens: it never sees a file.
+
+== Screenshots ==
+1. Backups: state, back up now and the backups made.
+2. Restore: the whole website, its database or both.
+3. Destinations: folder of the server, FTP, Amazon S3, Google Drive and Dropbox, with their test.
+4. Settings: schedule, content, retention, load and reports.
+5. Emergency restorer, without WordPress.
+
+== Changelog ==
+= 0.1.0 =
+* Initial release.
+
+== Upgrade Notice ==
+= 0.1.0 =
+First version.

@@ -1,0 +1,3893 @@
+# Copyright (C) 2026 Art Project Group
+# This file is distributed under the GNU General Public License v3 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: APG Backup Suite 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/apg-backup-suite\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-22T18:48:23+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: apg-backup-suite\n"
+
+#. Plugin Name of the plugin
+#: apg-backup-suite.php
+#: includes/clases/class-apg-backup-admin-inicio.php:37
+#: includes/clases/class-apg-backup-admin.php:219
+#: includes/clases/class-apg-backup-admin.php:220
+#: includes/clases/class-apg-backup-admin.php:333
+#: includes/clases/class-apg-backup-barra.php:50
+#: includes/clases/class-apg-backup-health.php:34
+msgid "APG Backup Suite"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: apg-backup-suite.php
+msgid "https://wordpress.org/plugins/apg-backup-suite/"
+msgstr ""
+
+#. Description of the plugin
+#: apg-backup-suite.php
+msgid "Truly incremental backups of files and database to a folder of the server, FTP, Google Drive, Dropbox or Amazon S3, with an emergency restorer that works even when WordPress does not start."
+msgstr ""
+
+#. Author of the plugin
+#: apg-backup-suite.php
+msgid "Art Project Group"
+msgstr ""
+
+#. Author URI of the plugin
+#: apg-backup-suite.php
+msgid "https://artprojectgroup.es/"
+msgstr ""
+
+#: apg-backup-suite.php:197
+msgid "This version of APG Backup Suite works on single websites, not on networks."
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/admin/funciones-apg.php:78
+#, php-format
+msgid "Please, rate %s"
+msgstr ""
+
+#: includes/admin/funciones-apg.php:93
+msgid "Documentation of "
+msgstr ""
+
+#: includes/admin/funciones-apg.php:93
+msgid "Documentation"
+msgstr ""
+
+#: includes/admin/funciones-apg.php:94
+#: includes/cuadro-informacion.php:22
+msgid "Follow us on "
+msgstr ""
+
+#: includes/admin/funciones-apg.php:95
+#: includes/cuadro-informacion.php:29
+msgid "More plugins on "
+msgstr ""
+
+#: includes/admin/funciones-apg.php:96
+#: includes/cuadro-informacion.php:36
+msgid "Contact us by "
+msgstr ""
+
+#: includes/admin/funciones-apg.php:99
+msgid "Make a donation by "
+msgstr ""
+
+#: includes/admin/funciones-apg.php:119
+msgid "Settings of "
+msgstr ""
+
+#: includes/admin/funciones-apg.php:119
+#: includes/clases/class-apg-backup-admin.php:139
+#: includes/clases/class-apg-backup-barra.php:69
+msgid "Settings"
+msgstr ""
+
+#: includes/admin/funciones-apg.php:123
+msgid "Support of "
+msgstr ""
+
+#: includes/admin/funciones-apg.php:123
+msgid "Support"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-actividad.php:43
+#: includes/clases/class-apg-backup-admin-actividad.php:48
+#: includes/clases/class-apg-backup-admin.php:124
+#: includes/clases/class-apg-backup-admin.php:135
+#: includes/clases/class-apg-backup-help.php:130
+msgid "Activity"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-actividad.php:49
+#: includes/clases/class-apg-backup-admin-actividad.php:146
+#: includes/clases/class-apg-backup-help.php:136
+msgid "Keeping the activity"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-actividad.php:56
+msgid "What every backup and restore did, newest first. Open a job to see all its steps, or filter by level, kind or dates."
+msgstr ""
+
+#. translators: %s: ID of the job
+#: includes/clases/class-apg-backup-admin-actividad.php:59
+#, php-format
+msgid "Showing only the job %s."
+msgstr ""
+
+#. translators: %s: ID of the job
+#: includes/clases/class-apg-backup-admin-actividad.php:59
+#: includes/clases/class-apg-backup-admin-inicio.php:330
+msgid "See all the activity"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-actividad.php:67
+#: includes/clases/class-apg-backup-help.php:134
+msgid "Search the activity"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-actividad.php:89
+#: includes/clases/class-apg-backup-help.php:135
+msgid "Export to CSV what is shown"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-actividad.php:117
+msgid "The last job failed. What it may be, and what to do:"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-actividad.php:117
+#: includes/clases/class-apg-backup-informes.php:76
+msgid "What it may be, and what to do:"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-actividad.php:121
+#: includes/clases/class-apg-backup-admin-inicio.php:151
+msgid "Open"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-actividad.php:135
+msgid "Show only that job"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-actividad.php:150
+msgid "Delete the activity older than"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-actividad.php:151
+msgid "days"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-actividad.php:152
+#: includes/clases/class-apg-backup-admin-ajustes.php:146
+msgid "Save changes"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-actividad.php:153
+msgid "Once a day. The activity is never in the backups, so restoring one does not erase what happened since."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-actividad.php:155
+msgid "Delete all the activity? This cannot be undone."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-actividad.php:158
+#: includes/clases/class-apg-backup-help.php:137
+msgid "Delete all the activity"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-actividad.php:169
+#: includes/clases/class-apg-backup-admin-actividad.php:224
+#: includes/clases/class-apg-backup-admin-asistente.php:148
+#: includes/clases/class-apg-backup-admin-copias.php:431
+#: includes/clases/class-apg-backup-admin-destinos.php:341
+#: includes/clases/class-apg-backup-admin-destinos.php:457
+#: includes/clases/class-apg-backup-admin-destinos.php:504
+#: includes/clases/class-apg-backup-admin-destinos.php:521
+#: includes/clases/class-apg-backup-admin-exportar.php:103
+#: includes/clases/class-apg-backup-admin.php:503
+#: includes/clases/class-apg-backup-admin.php:522
+#: includes/clases/class-apg-backup-emergencia.php:198
+#: includes/clases/class-apg-backup-emergencia.php:507
+msgid "You do not have permission to do this."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:32
+#: includes/clases/class-apg-backup-help.php:152
+msgid "Schedule"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:33
+#: includes/clases/class-apg-backup-help.php:162
+msgid "What to back up"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:34
+#: includes/clases/class-apg-backup-help.php:172
+msgid "Retention"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:35
+#: includes/clases/class-apg-backup-help.php:179
+msgid "Reports and alerts"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:36
+#: includes/clases/class-apg-backup-help.php:187
+msgid "Server load"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:37
+#: includes/clases/class-apg-backup-help.php:197
+msgid "Security and emergency"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:38
+#: includes/clases/class-apg-backup-help.php:208
+msgid "Privacy (GDPR)"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:39
+#: includes/clases/class-apg-backup-help.php:215
+msgid "Advanced"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:70
+#: includes/clases/class-apg-backup-admin-ajustes.php:320
+#: includes/clases/class-apg-backup-admin-inicio.php:206
+#: includes/clases/class-apg-backup-tabla-copias.php:70
+#: includes/clases/class-apg-backup-textos.php:283
+msgid "Files"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:71
+#: includes/clases/class-apg-backup-admin-ajustes.php:343
+#: includes/clases/class-apg-backup-admin-destinos.php:168
+#: includes/clases/class-apg-backup-admin-inicio.php:207
+#: includes/clases/class-apg-backup-destinos.php:183
+#: includes/clases/class-apg-backup-tabla-copias.php:71
+#: includes/clases/class-apg-backup-textos.php:324
+msgid "Database"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:74
+#: includes/clases/class-apg-backup-admin-ajustes.php:466
+#: includes/clases/class-apg-backup-help.php:203
+msgid "Emergency restore"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:75
+#: includes/clases/class-apg-backup-admin-ajustes.php:435
+msgid "Visitors and proxy"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:78
+#: includes/clases/class-apg-backup-admin-ajustes.php:513
+#: includes/clases/class-apg-backup-help.php:211
+msgid "Privacy policy"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:81
+#: includes/clases/class-apg-backup-admin-ajustes.php:531
+msgid "Uninstall"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:252
+msgid "Any time"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:268
+msgid "Every backup is a complete restore point, but only the first one copies everything: the next ones copy only what changed since the previous one, so backing up often costs seconds. The schedule says how often a restore point of files and database is made."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:272
+#: includes/clases/class-apg-backup-admin-copias.php:70
+#: includes/clases/class-apg-backup-admin-inicio.php:92
+#: includes/clases/class-apg-backup-admin.php:120
+#: includes/clases/class-apg-backup-admin.php:123
+#: includes/clases/class-apg-backup-admin.php:131
+#: includes/clases/class-apg-backup-admin.php:134
+#: includes/clases/class-apg-backup-barra.php:52
+#: includes/clases/class-apg-backup-habilidades.php:45
+#: includes/clases/class-apg-backup-health.php:62
+#: includes/clases/class-apg-backup-help.php:119
+#: includes/clases/class-apg-backup-help.php:155
+#: includes/clases/class-apg-backup-tabla-actividad.php:284
+#: includes/clases/class-apg-backup-textos.php:292
+msgid "Backups"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:273
+#: includes/clases/class-apg-backup-help.php:156
+msgid "Start time"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:275
+msgid "Daily and longer schedules start at this time, in the time zone of the site."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:278
+msgid "A week after the last one"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:282
+#: includes/clases/class-apg-backup-help.php:157
+msgid "Day of the week"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:282
+msgid "For weekly and fortnightly backups."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:283
+#: includes/clases/class-apg-backup-help.php:158
+msgid "Before updates"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:283
+msgid "Back up a plugin, theme or WordPress before updating it"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:283
+msgid "Also from the automatic updates, WP-CLI and MainWP. Only what is updated and the database are copied, so it takes seconds."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:297
+#: includes/clases/class-apg-backup-admin-asistente.php:119
+#: includes/clases/class-apg-backup-admin-destinos.php:170
+#: includes/clases/class-apg-backup-destinos.php:185
+msgid "Plugins"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:298
+#: includes/clases/class-apg-backup-admin-asistente.php:120
+#: includes/clases/class-apg-backup-admin-destinos.php:171
+#: includes/clases/class-apg-backup-destinos.php:186
+msgid "Themes"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:299
+#: includes/clases/class-apg-backup-admin-asistente.php:121
+msgid "Uploads"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:300
+#: includes/clases/class-apg-backup-admin-asistente.php:122
+msgid "Other folders of wp-content (mu-plugins, languages…)"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:301
+#: includes/clases/class-apg-backup-admin-asistente.php:123
+msgid "wp-config.php and .htaccess"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:302
+#: includes/clases/class-apg-backup-admin-asistente.php:124
+msgid "WordPress core files"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:322
+#: includes/clases/class-apg-backup-help.php:165
+msgid "Folders"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:328
+#: includes/clases/class-apg-backup-help.php:166
+msgid "Exclude"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:330
+msgid "One per line: a folder or file name, a path inside wp-content, a pattern such as *.log, or a regular expression between ~ such as ~\\.(zip|bak)$~."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:332
+#: includes/clases/class-apg-backup-help.php:167
+msgid "Leave out files bigger than"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:332
+msgid "MB"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:332
+msgid "Videos, dumps or archives left by other plugins. 0: no limit. The files left out are listed in the activity of each backup."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:344
+msgid "The database is backed up whole, every table of every site, except the tables left out here."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:346
+#: includes/clases/class-apg-backup-help.php:168
+msgid "Tables left out"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:348
+msgid "One per line, without the prefix (a pattern such as statistics_*, or a regular expression between ~, works too): not backed up at all, and a restore leaves them as they are."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:361
+#: includes/clases/class-apg-backup-help.php:174
+msgid "The latest backups are kept. The space that no backup uses any more is freed after each backup."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:364
+#: includes/clases/class-apg-backup-help.php:175
+msgid "Latest backups kept"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:364
+msgid "backups"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:377
+#: includes/clases/class-apg-backup-help.php:182
+msgid "Send to"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:379
+msgid "E-mail addresses separated by commas. Empty: the address of the administrator."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:384
+#: includes/clases/class-apg-backup-help.php:183
+msgid "Send"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:386
+msgid "Never"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:387
+msgid "Only when something fails"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:388
+msgid "After every backup"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:402
+#: includes/clases/class-apg-backup-help.php:189
+msgid "A backup works in short steps that resume where they stopped, so it never hits the time limits of the host."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:404
+#: includes/clases/class-apg-backup-help.php:190
+msgid "Seconds per step"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:404
+msgid "seconds"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:404
+msgid "Shorter steps load the server less."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:405
+#: includes/clases/class-apg-backup-help.php:191
+msgid "Low load"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:405
+msgid "Pause between steps"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:406
+#: includes/clases/class-apg-backup-help.php:192
+msgid "Light steps"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:406
+msgid "Load only APG Backup Suite in the requests that run the steps"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:406
+msgid "Less memory and time for every step. It uses a small must-use plugin that does nothing in any other request."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:407
+#: includes/clases/class-apg-backup-help.php:193
+msgid "While a backup runs"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:407
+msgid "Automatic updates wait for it to finish"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:437
+#: includes/clases/class-apg-backup-help.php:200
+msgid "While a restore runs"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:437
+msgid "Visitors see a maintenance page (administrators see the website)"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:441
+#: includes/clases/class-apg-backup-help.php:201
+msgid "Proxy or CDN"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:443
+msgid "None: visitors reach the server directly"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:448
+msgid "The limits of attempts (emergency restore, migration, license) lock the address of the visitor. Behind a CDN or a load balancer every visitor arrives with the address of the proxy, so choose the header that proxy sends; it only counts when the request comes from a trusted proxy."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:450
+#: includes/clases/class-apg-backup-help.php:202
+msgid "Trusted proxies"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:452
+msgid "Addresses or ranges of your proxies, one per line (203.0.113.7, 10.0.0.0/8). Empty: the proxies of your own network and, with Cloudflare, its published ranges. Ranges wider than /8 (IPv4) or /16 (IPv6) are not saved."
+msgstr ""
+
+#. translators: %s: IP address
+#: includes/clases/class-apg-backup-admin-ajustes.php:454
+#, php-format
+msgid "Your address as the plugin sees it now: %s"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:467
+msgid "When the website does not even open its administration (a plugin that breaks everything, an update gone wrong), this page restores plugins, themes, files or the database without WordPress. The address and the key go by e-mail as soon as there is a destination and whenever the key changes: keep that e-mail, or save them in a password manager. Without the key it does nothing."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:469
+msgid "Available once there is a destination."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:473
+#: includes/clases/class-apg-backup-admin-destinos.php:22
+msgid "Address"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:474
+msgid "Key"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:479
+msgid "By e-mail"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:482
+msgid "Send them again"
+msgstr ""
+
+#. translators: %s: e-mail addresses
+#: includes/clases/class-apg-backup-admin-ajustes.php:484
+#, php-format
+msgid "The address and the key, to %s (the addresses of Reports and alerts)."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:486
+msgid "New key"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:487
+msgid "Change the emergency key? The current one stops working."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:489
+msgid "Change the key"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:490
+msgid "The current key stops working and the new one goes by e-mail. Do it if someone else may have seen it."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:492
+#: includes/clases/class-apg-backup-help.php:204
+msgid "Restore on a new hosting"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:495
+msgid "Download the restorer"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:496
+msgid "When the hosting is lost: a ZIP with the folder apg-restore. Upload it to the folder of the website on a new hosting, create an empty database and open /apg-restore/. With the emergency key it brings WordPress when the backup does not hold it, puts back the files and the database, writes wp-config.php and deletes itself."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:497
+msgid "It opens with the key of today: after a new key, download it again."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:508
+msgid "The backups hold the personal data of the website (customers, orders, users, comments), so the GDPR applies to them too: they must be protected, kept only as long as needed, and not used where they are not needed."
+msgstr ""
+
+#. translators: %s: name of the screen
+#: includes/clases/class-apg-backup-admin-ajustes.php:515
+#, php-format
+msgid "A text about the backups is suggested in %s, to add to the privacy policy of the website."
+msgstr ""
+
+#. translators: %s: name of the screen
+#: includes/clases/class-apg-backup-admin-ajustes.php:515
+msgid "Settings › Privacy › Policy guide"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:533
+#: includes/clases/class-apg-backup-help.php:218
+msgid "Remove all data"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:533
+msgid "Delete the activity and the catalogue of the destinations when the plugin is deleted"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-ajustes.php:533
+msgid "The settings, the destinations and the working folder are always deleted. The backups on the destinations are never touched."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:49
+msgid "Set up the backups in one minute"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:50
+msgid "Four questions: where the backups go, how often, what goes in them and how they are protected. Then the first backup starts."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:51
+msgid "Start"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:54
+msgid "I will set it up myself"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:70
+#: includes/clases/class-apg-backup-help.php:97
+msgid "First steps"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:71
+msgid "Everything here can be changed later in Settings."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:77
+msgid "1. Where the backups go"
+msgstr ""
+
+#. translators: %s: names of the destinations.
+#: includes/clases/class-apg-backup-admin-asistente.php:83
+#, php-format
+msgid "Already set up: %s."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:87
+msgid "A folder of this server"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:88
+#: includes/clases/class-apg-backup-admin-destinos.php:27
+#: includes/clases/class-apg-backup-admin-destinos.php:35
+#: includes/clases/class-apg-backup-admin-destinos.php:42
+#: includes/clases/class-apg-backup-admin-destinos.php:52
+#: includes/clases/class-apg-backup-textos.php:303
+msgid "Folder"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:89
+msgid "Quick to start with, but if the server is lost, so are the backups: add a destination outside it as soon as you can."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:90
+msgid "Another place: cloud, FTP, SFTP, S3…"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:91
+#: includes/clases/class-apg-backup-admin-destinos.php:210
+msgid "Type of destination"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:103
+#: includes/clases/class-apg-backup-programador.php:115
+msgid "Daily"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:104
+#: includes/clases/class-apg-backup-programador.php:116
+msgid "Weekly"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:105
+#: includes/clases/class-apg-backup-programador.php:109
+msgid "Manual only"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:107
+msgid "2. How often"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:108
+msgid "A backup of files and database"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:113
+msgid "At"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:114
+msgid "Only the first backup copies everything; the next ones copy only what changed."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:126
+msgid "3. What goes in them"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:127
+msgid "The database always goes. Files:"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:136
+msgid "Save and make the first backup"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:137
+#: includes/clases/class-apg-backup-admin-copias.php:110
+#: includes/clases/class-apg-backup-admin-destinos.php:327
+msgid "Cancel"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-asistente.php:178
+#: includes/clases/class-apg-backup-destinos.php:42
+#: includes/clases/relevo/class-apg-backup-relevo-origen.php:497
+#: includes/clases/relevo/class-apg-backup-relevo-updraft.php:330
+msgid "Folder of this server"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-copias.php:72
+msgid "There is no destination yet: add one to start backing up."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-copias.php:72
+#: includes/clases/class-apg-backup-admin-destinos.php:218
+#: includes/clases/class-apg-backup-admin-inicio.php:255
+msgid "Add a destination"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-copias.php:100
+#: includes/clases/class-apg-backup-help.php:122
+msgid "Back up now"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-copias.php:101
+msgid "Files only"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-copias.php:102
+msgid "Database only"
+msgstr ""
+
+#. translators: 1: destination, 2: error
+#: includes/clases/class-apg-backup-admin-copias.php:130
+#, php-format
+msgid "%1$s: %2$s"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-copias.php:139
+#: includes/clases/class-apg-backup-help.php:123
+#: includes/clases/class-apg-backup-tabla-copias.php:270
+msgid "Backups made"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-copias.php:145
+msgid "Read the list again from the destination"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-copias.php:170
+msgid "Restore a day"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-copias.php:173
+msgid "Day"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-copias.php:175
+msgid "Find its backup"
+msgstr ""
+
+#. translators: %s: date of the oldest backup
+#: includes/clases/class-apg-backup-admin-copias.php:179
+#, php-format
+msgid "The oldest backup is of %s. When a day has no backup of its own, you get the closest ones."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-copias.php:191
+#: includes/clases/class-apg-backup-help.php:125
+#: includes/clases/class-apg-backup-tabla-copias.php:367
+msgid "Restore…"
+msgstr ""
+
+#. translators: %s: date
+#: includes/clases/class-apg-backup-admin-copias.php:197
+#, php-format
+msgid "Backups of %s, the last one of the day first:"
+msgstr ""
+
+#. translators: %d: number of backups
+#: includes/clases/class-apg-backup-admin-copias.php:211
+#, php-format
+msgid "See the %d backups of that day"
+msgstr ""
+
+#. translators: %s: date
+#: includes/clases/class-apg-backup-admin-copias.php:215
+#, php-format
+msgid "No backup of %s is kept. The closest ones:"
+msgstr ""
+
+#. translators: %s: date and time of a backup
+#: includes/clases/class-apg-backup-admin-copias.php:220
+#, php-format
+msgid "Before: %s"
+msgstr ""
+
+#. translators: %s: date and time of a backup
+#: includes/clases/class-apg-backup-admin-copias.php:220
+#, php-format
+msgid "After: %s"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-copias.php:235
+#: includes/clases/class-apg-backup-admin-copias.php:263
+#: includes/clases/class-apg-backup-tabla-actividad.php:221
+msgid "Restore"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-copias.php:236
+#: includes/clases/class-apg-backup-admin-exportar.php:36
+msgid "Every backup"
+msgstr ""
+
+#. translators: %s: date of the backup
+#: includes/clases/class-apg-backup-admin-copias.php:245
+#, php-format
+msgid "Backup of %s. Choose what to put back as it was then; everything else stays as it is now."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-copias.php:256
+msgid "Restore what you selected? A backup of the current state is made first, so it can be undone."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-copias.php:262
+#: includes/clases/class-apg-backup-help.php:126
+msgid "Back up the current state first (recommended)"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-copias.php:274
+msgid "What to restore"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-copias.php:275
+msgid "All the files of the website"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-copias.php:276
+msgid "The whole database"
+msgstr ""
+
+#. translators: %s: parts of a backup
+#: includes/clases/class-apg-backup-admin-copias.php:307
+#, php-format
+msgid "This backup holds only: %s. Everything is shown as it was at that moment: the other parts come from the newest earlier backup that holds them."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-copias.php:308
+msgid "Everything is shown as it was at that moment: each part comes from the newest backup that holds it."
+msgstr ""
+
+#. translators: 1: parts of a backup, 2: date of the backup it comes from
+#: includes/clases/class-apg-backup-admin-copias.php:315
+#, php-format
+msgid "%1$s: from the backup of %2$s"
+msgstr ""
+
+#. translators: %s: parts of a backup
+#: includes/clases/class-apg-backup-admin-copias.php:320
+#, php-format
+msgid "No backup up to that moment holds: %s."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:22
+msgid "Endpoint of the service. {region} is replaced by the region."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:23
+msgid "Region"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:24
+msgid "Bucket"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:24
+msgid "It must exist. Use a bucket, or a folder, of its own for each website."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:25
+msgid "Access key"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:26
+msgid "Secret key"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:26
+msgid "Keys limited to this bucket are enough: list, read, write and delete objects."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:27
+msgid "Folder inside the bucket."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:28
+msgid "Storage class"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:28
+msgid "Optional, Amazon S3 only: STANDARD_IA, INTELLIGENT_TIERING or GLACIER_IR (Glacier Instant Retrieval) cost less for backups. GLACIER and DEEP_ARCHIVE cannot be read without waiting hours, so they do not work for restores."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:29
+msgid "Bucket in the path"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:29
+msgid "For MinIO and most NAS."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:30
+msgid "Without HTTPS"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:30
+msgid "Only for a NAS in the same network as the server."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:32
+msgid "Folder on the server where the backups go. One folder per website: two websites never share one."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:35
+msgid "Absolute path on this server. Only useful as a second copy or with a mounted NAS: if the server is lost, so is this copy."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:38
+msgid "Server"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:38
+msgid "Name or IP address. For a NAS at home: its public address or its DDNS name (myQNAPcloud, Synology DDNS)."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:39
+msgid "Port"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:40
+#: includes/clases/class-apg-backup-textos.php:311
+msgid "User"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:41
+msgid "Password"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:43
+msgid "Encrypt the connection (FTPS, explicit TLS)"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:43
+msgid "Recommended. The certificate of the server is checked before anything is sent."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:44
+msgid "Accept a certificate that cannot be checked"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:44
+msgid "Only for a server of yours with a certificate of its own (self-signed), such as many NAS: the connection is encrypted, but nothing proves that it reaches your server. SFTP is safer."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:45
+msgid "Passive mode"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:52
+msgid "Folder for the backups of this website. The app only sees its own folder, never the rest of your files."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:127
+#: includes/clases/class-apg-backup-admin-destinos.php:129
+#: includes/clases/class-apg-backup-admin-destinos.php:163
+#: includes/clases/class-apg-backup-admin-destinos.php:234
+#: includes/clases/class-apg-backup-admin-inicio.php:252
+#: includes/clases/class-apg-backup-admin-inicio.php:260
+#: includes/clases/class-apg-backup-admin.php:111
+#: includes/clases/class-apg-backup-help.php:113
+#: includes/clases/class-apg-backup-help.php:141
+#: includes/clases/class-apg-backup-relevo.php:487
+msgid "Destinations"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:131
+msgid "The backups go to the destination switched on: a folder of this server, FTP, Google Drive, Dropbox or Amazon S3. It receives the whole website: files and database."
+msgstr ""
+
+#. translators: %s: parts of a backup
+#: includes/clases/class-apg-backup-admin-destinos.php:136
+#, php-format
+msgid "No destination switched on receives: %s. Those parts are not backed up."
+msgstr ""
+
+#. translators: %s: name of the destination
+#: includes/clases/class-apg-backup-admin-destinos.php:159
+#, php-format
+msgid "The folder of \"%s\" is inside the website, where the web server may hand its backups to anyone who guesses the address. Move it out of the folder of WordPress."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:163
+#: includes/clases/class-apg-backup-admin-destinos.php:248
+#: includes/clases/class-apg-backup-admin-inicio.php:260
+msgid "Name"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:163
+#: includes/clases/class-apg-backup-admin-destinos.php:176
+msgid "Type"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:163
+#: includes/clases/class-apg-backup-admin-destinos.php:176
+#: includes/clases/class-apg-backup-tabla-copias.php:210
+msgid "Where"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:163
+#: includes/clases/class-apg-backup-admin-destinos.php:176
+#: includes/clases/class-apg-backup-admin-inicio.php:260
+#: includes/clases/class-apg-backup-admin-inicio.php:269
+msgid "Receives"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:163
+#: includes/clases/class-apg-backup-admin-destinos.php:176
+#: includes/clases/class-apg-backup-admin-destinos.php:249
+msgid "Status"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:163
+#: includes/clases/class-apg-backup-admin-exportar.php:63
+#: includes/clases/class-apg-backup-tabla-copias.php:213
+msgid "Actions"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:165
+msgid "No destination yet."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:169
+msgid "Media"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:172
+#: includes/clases/class-apg-backup-tabla-copias.php:228
+msgid "The rest"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:176
+#: includes/clases/class-apg-backup-admin-inicio.php:269
+msgid "Everything"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:176
+msgid "On"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:176
+msgid "Off"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:177
+msgid "Edit"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:178
+#: includes/clases/class-apg-backup-admin-destinos.php:300
+#: includes/clases/class-apg-backup-help.php:147
+msgid "Test"
+msgstr ""
+
+#. translators: 1: name of the destination, 2: type of destination
+#: includes/clases/class-apg-backup-admin-destinos.php:232
+#, php-format
+msgid "Edit the destination \"%1$s\""
+msgstr ""
+
+#. translators: 1: name of the destination, 2: type of destination
+#: includes/clases/class-apg-backup-admin-destinos.php:232
+#, php-format
+msgid "Add a destination: %2$s"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:236
+#: includes/clases/class-apg-backup-tabla-copias.php:464
+msgid "Every destination"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:238
+#: includes/clases/class-apg-backup-admin-destinos.php:527
+msgid "That destination does not exist."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:249
+msgid "Send the backups here"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:260
+#: includes/clases/class-apg-backup-admin-destinos.php:262
+msgid "Saved. Leave empty to keep it."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:273
+msgid "Account"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:275
+msgid "Connected."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:275
+msgid "Connect another account (or the same one again) on save"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:277
+msgid "Not connected yet: on save you go to the provider to allow access, and you come back here."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:279
+msgid "APG Backup Suite only sees its own folder in the account, never the rest of your files. The backups go from this website to the cloud directly. Connecting and renewing the access go through the server of APG Backup Suite (artprojectgroup.es), which holds the key of the app with the provider: it sees the permission, never the backups."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:282
+msgid "Set a passphrase for the backups: then nobody with access to this folder of the account can read them."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:287
+msgid "Key of the server"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:287
+msgid "Forget it (the server changed its key on purpose)"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:295
+#: includes/clases/class-apg-backup-help.php:145
+msgid "Save and connect"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:295
+msgid "Save destination"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:319
+#: includes/clases/class-apg-backup-admin-exportar.php:90
+msgid "Delete"
+msgstr ""
+
+#. translators: %s: name of the destination
+#: includes/clases/class-apg-backup-admin-destinos.php:325
+#, php-format
+msgid "Delete the destination \"%s\"?"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:326
+msgid "It stops receiving backups and leaves the list. The backups already on it stay there: add it again to restore them."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:328
+msgid "Delete destination"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:356
+msgid "Unknown type of destination."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-destinos.php:533
+msgid "It works."
+msgstr ""
+
+#. translators: %s: address of the other website
+#: includes/clases/class-apg-backup-admin-destinos.php:539
+#, php-format
+msgid "Careful: this folder already has backups of %s. Use another folder for this website."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-exportar.php:35
+msgid "Download a backup"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-exportar.php:38
+msgid "That backup is not in the list."
+msgstr ""
+
+#. translators: %s: date of the backup
+#: includes/clases/class-apg-backup-admin-exportar.php:42
+#, php-format
+msgid "Backup of %s, as the website was at that moment, in one ZIP file that opens without the plugin: the files in files.tar.gz and the database in database.sql.gz (for MySQL or MariaDB). To keep it offline, hand it over, or look inside it."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-exportar.php:46
+msgid "Prepare the download"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-exportar.php:61
+#: includes/clases/class-apg-backup-admin-exportar.php:63
+msgid "Downloads ready"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-exportar.php:62
+msgid "They are deleted from the server after a day."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-exportar.php:63
+#: includes/clases/class-apg-backup-admin-exportar.php:86
+#: includes/clases/class-apg-backup-tabla-actividad.php:220
+#: includes/clases/class-apg-backup-textos.php:291
+msgid "Backup"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-exportar.php:63
+#: includes/clases/class-apg-backup-admin-exportar.php:86
+#: includes/clases/class-apg-backup-textos.php:277
+msgid "What"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-exportar.php:63
+#: includes/clases/class-apg-backup-admin-exportar.php:86
+#: includes/clases/class-apg-backup-textos.php:284
+msgid "Size"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-exportar.php:65
+#: includes/clases/class-apg-backup-admin-inicio.php:177
+msgid "The whole website"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-exportar.php:66
+msgid "Only the database"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-exportar.php:67
+msgid "Only the files"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-exportar.php:86
+msgid "(encrypted)"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-exportar.php:87
+msgid "Download"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-exportar.php:139
+msgid "That download is no longer on the server: prepare it again."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:51
+#: includes/clases/class-apg-backup-admin-inicio.php:144
+msgid "Your backups are up to date."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:53
+#: includes/clases/class-apg-backup-admin-inicio.php:147
+msgid "Your backups need your attention."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:69
+msgid "A backup is running."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:70
+msgid "A restore is running."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:73
+msgid "A task is running."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:78
+#: includes/clases/class-apg-backup-admin-inicio.php:165
+#: includes/clases/class-apg-backup-health.php:121
+#: includes/clases/class-apg-backup-help.php:110
+msgid "Last backup"
+msgstr ""
+
+#. translators: 1: time ago, 2: date and time
+#: includes/clases/class-apg-backup-admin-inicio.php:82
+#, php-format
+msgid "%1$s ago (%2$s)"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:84
+#: includes/clases/class-apg-backup-admin-inicio.php:168
+msgid "None yet"
+msgstr ""
+
+#. translators: %s: Files, Database, After changes or the name of a destination
+#: includes/clases/class-apg-backup-admin-inicio.php:90
+#, php-format
+msgid "Next: %s"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:92
+#: includes/clases/class-apg-backup-admin-inicio.php:119
+#: includes/clases/class-apg-backup-admin.php:122
+#: includes/clases/class-apg-backup-admin.php:133
+#: includes/clases/class-apg-backup-help.php:107
+msgid "Home"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:144
+#: includes/clases/class-apg-backup-health.php:65
+msgid "There is a destination and a recent backup."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:168
+msgid "Make the first one with the button above: the next ones only copy what changed."
+msgstr ""
+
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-admin-inicio.php:173
+#: includes/clases/class-apg-backup-admin-inicio.php:280
+#: includes/clases/class-apg-backup-admin-inicio.php:327
+#, php-format
+msgid "%s ago"
+msgstr ""
+
+#. translators: %s: size
+#: includes/clases/class-apg-backup-admin-inicio.php:179
+#, php-format
+msgid "%s of new data"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:189
+#: includes/clases/class-apg-backup-help.php:111
+msgid "Next backup"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:191
+msgid "Not scheduled"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:191
+#: includes/clases/class-apg-backup-tabla-copias.php:83
+msgid "Scheduled"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:195
+msgid "Change the schedule"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:211
+#: includes/clases/class-apg-backup-admin-inicio.php:219
+msgid "only by hand"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:215
+msgid "as soon as possible"
+msgstr ""
+
+#. translators: 1: date and time, 2: time from now
+#: includes/clases/class-apg-backup-admin-inicio.php:217
+#, php-format
+msgid "%1$s (in %2$s)"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:230
+#: includes/clases/class-apg-backup-help.php:112
+msgid "Backups kept"
+msgstr ""
+
+#. translators: %s: date
+#: includes/clases/class-apg-backup-admin-inicio.php:236
+#, php-format
+msgid "The oldest one is from %s."
+msgstr ""
+
+#. translators: %s: number of backups
+#: includes/clases/class-apg-backup-admin-inicio.php:239
+#, php-format
+msgid "%s kept forever."
+msgid_plural "%s kept forever."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:242
+msgid "See and restore the backups"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:255
+msgid "There is no destination yet."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:260
+#: includes/clases/class-apg-backup-admin-inicio.php:270
+#: includes/clases/class-apg-backup-textos.php:293
+msgid "Space used"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:260
+#: includes/clases/class-apg-backup-admin-inicio.php:275
+msgid "Last check"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:268
+msgid "switched off"
+msgstr ""
+
+#. translators: 1: size of the last backup, 2: size of the older versions
+#: includes/clases/class-apg-backup-admin-inicio.php:273
+#, php-format
+msgid "%1$s last backup, %2$s history"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:278
+msgid "Damaged"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:278
+msgid "Whole"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:282
+msgid "Not checked yet"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:317
+#: includes/clases/class-apg-backup-help.php:114
+msgid "Latest warnings"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:319
+msgid "No warnings or errors."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:325
+#: includes/clases/class-apg-backup-tabla-actividad.php:202
+msgid "Error"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin-inicio.php:325
+#: includes/clases/class-apg-backup-tabla-actividad.php:201
+msgid "Warning"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:257
+msgid "Sorry, you are not allowed to access this page."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:266
+msgid "APG Backup Suite Options"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:269
+msgid "Truly incremental backups of files and database: only what changed is copied, and you restore the whole website or just a plugin, a table or a site of the network."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:284
+msgid "The passwords, keys and passphrase saved can no longer be read: the secret keys of wp-config.php changed, or the key file wp-content/apg-claves/claves.php is missing. If you can put that file back, everything comes back with it. If not, in Destinations, enter again first the password of each destination and then the passphrase: the backups already made are not affected."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:334
+msgid "Skip to the content"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:335
+msgid "Menu:"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:353
+#: includes/clases/class-apg-backup-admin.php:379
+msgid "Collapse the menu"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:375
+msgid "Testing…"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:376
+msgid "The test got no answer in time: this website does not reach the server of the destination. Check the address, the port and its firewall."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:377
+msgid "Copied."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:380
+msgid "Expand the menu"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:383
+msgid "Choose a ZIP downloaded from APG Backup Suite."
+msgstr ""
+
+#. translators: %s: percentage
+#: includes/clases/class-apg-backup-admin.php:385
+#, php-format
+msgid "Uploading… %s%%"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:386
+msgid "Uploaded. The page reloads to show it."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:387
+msgid "The upload stopped: try again, it goes on where it was."
+msgstr ""
+
+#. translators: %s: path of a folder
+#: includes/clases/class-apg-backup-admin.php:391
+#, php-format
+msgid "Open the folder %s"
+msgstr ""
+
+#. translators: %s: path of a file or folder
+#: includes/clases/class-apg-backup-admin.php:393
+#, php-format
+msgid "Choose %s"
+msgstr ""
+
+#. translators: %s: path of a file or folder
+#: includes/clases/class-apg-backup-admin.php:395
+#, php-format
+msgid "Remove %s"
+msgstr ""
+
+#. translators: %s: number of files
+#: includes/clases/class-apg-backup-admin.php:397
+#, php-format
+msgid "%s files"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:398
+msgid "Up one folder"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:399
+msgid "Loading…"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:400
+msgid "This folder is empty."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:401
+msgid "Nothing in the backup has that name."
+msgstr ""
+
+#. translators: %s: number of items
+#: includes/clases/class-apg-backup-admin.php:403
+#, php-format
+msgid "%s more: open a folder or search to see them."
+msgstr ""
+
+#. translators: %s: number of items
+#: includes/clases/class-apg-backup-admin.php:405
+#, php-format
+msgid "%s found."
+msgstr ""
+
+#. translators: %s: number of items
+#: includes/clases/class-apg-backup-admin.php:407
+#, php-format
+msgid "%s items in this folder."
+msgstr ""
+
+#. translators: %s: number of items
+#: includes/clases/class-apg-backup-admin.php:409
+#, php-format
+msgid "(%s)"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:410
+msgid "whole folder"
+msgstr ""
+
+#. translators: %s: path of a file
+#: includes/clases/class-apg-backup-admin.php:412
+#, php-format
+msgid "Versions of %s"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:413
+#: includes/clases/class-apg-backup-textos.php:297
+msgid "Versions"
+msgstr ""
+
+#. translators: 1: number of backups, 2: total
+#: includes/clases/class-apg-backup-admin.php:415
+#, php-format
+msgid "Looking in the backups… %1$s of %2$s"
+msgstr ""
+
+#. translators: %s: number of versions
+#: includes/clases/class-apg-backup-admin.php:417
+#, php-format
+msgid "%s versions."
+msgstr ""
+
+#. translators: 1: number of backups, 2: oldest date, 3: newest date
+#: includes/clases/class-apg-backup-admin.php:419
+#, php-format
+msgid "%1$s backups, from %2$s to %3$s"
+msgstr ""
+
+#. translators: %s: date of the backup
+#: includes/clases/class-apg-backup-admin.php:421
+#, php-format
+msgid "1 backup, %s"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:422
+msgid "Not in the backup"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:423
+msgid "In this backup: tick it above"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:424
+msgid "Restore this version"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:425
+msgid "A backup could not be read"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:426
+msgid "Same"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:427
+msgid "Changed"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:428
+msgid "Not here"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:429
+msgid "The list could not be read. Reload the page."
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:485
+msgid "No matches found"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:486
+msgid "Searching…"
+msgstr ""
+
+#. translators: %d: number of characters.
+#: includes/clases/class-apg-backup-admin.php:488
+#, php-format
+msgid "Type %d more characters"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:489
+msgid "Remove all"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:490
+msgid "Remove item"
+msgstr ""
+
+#: includes/clases/class-apg-backup-admin.php:491
+msgid "Search"
+msgstr ""
+
+#: includes/clases/class-apg-backup-antes-actualizar.php:100
+msgid "Backing up before the update…"
+msgstr ""
+
+#: includes/clases/class-apg-backup-copias.php:67
+#: includes/clases/class-apg-backup-copias.php:82
+#: includes/clases/class-apg-backup-habilidades.php:158
+#: includes/clases/class-apg-backup-textos.php:127
+msgid "Add a destination for the backups first."
+msgstr ""
+
+#: includes/clases/class-apg-backup-copias.php:73
+#: includes/clases/class-apg-backup-textos.php:111
+msgid "Encryption is required in Privacy and there is no passphrase: set one in Destinations. No backup was made."
+msgstr ""
+
+#. translators: 1: time running, 2: files checked
+#: includes/clases/class-apg-backup-copias.php:477
+#, php-format
+msgid "Restore test running (%1$s): %2$d files checked."
+msgstr ""
+
+#. translators: 1: time running, 2: size brought
+#: includes/clases/class-apg-backup-copias.php:486
+#, php-format
+msgid "Bringing a ZIP to import (%1$s): %2$s so far."
+msgstr ""
+
+#. translators: 1: time running, 2: files written
+#: includes/clases/class-apg-backup-copias.php:495
+#, php-format
+msgid "Export running (%1$s): %2$d files written."
+msgstr ""
+
+#. translators: 1: phase, 2: time running
+#: includes/clases/class-apg-backup-copias.php:504
+#, php-format
+msgid "Restore running: %1$s (%2$s)."
+msgstr ""
+
+#. translators: 1: phase, 2: time running
+#: includes/clases/class-apg-backup-copias.php:506
+#, php-format
+msgid "Backup running: %1$s (%2$s)."
+msgstr ""
+
+#. translators: 1: number of the destination, 2: number of destinations, 3: name of the destination
+#: includes/clases/class-apg-backup-copias.php:514
+#, php-format
+msgid "Destination %1$d of %2$d: %3$s."
+msgstr ""
+
+#. translators: 1: files read, 2: size of the new data
+#: includes/clases/class-apg-backup-copias.php:524
+#, php-format
+msgid "%1$d files read, %2$s new."
+msgstr ""
+
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-copias.php:535
+#, php-format
+msgid "Last restore test: passed %s ago."
+msgstr ""
+
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-copias.php:537
+#, php-format
+msgid "Last restore test: found problems %s ago."
+msgstr ""
+
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-copias.php:539
+#, php-format
+msgid "Last restore test: cancelled %s ago."
+msgstr ""
+
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-copias.php:544
+#, php-format
+msgid "Last export: finished %s ago."
+msgstr ""
+
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-copias.php:546
+#, php-format
+msgid "Last export: failed %s ago."
+msgstr ""
+
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-copias.php:548
+#, php-format
+msgid "Last export: cancelled %s ago."
+msgstr ""
+
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-copias.php:553
+#, php-format
+msgid "Last restore: finished %s ago."
+msgstr ""
+
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-copias.php:555
+#, php-format
+msgid "Last restore: failed %s ago."
+msgstr ""
+
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-copias.php:557
+#, php-format
+msgid "Last restore: cancelled %s ago."
+msgstr ""
+
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-copias.php:561
+#, php-format
+msgid "Last backup: finished %s ago."
+msgstr ""
+
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-copias.php:563
+#, php-format
+msgid "Last backup: failed %s ago."
+msgstr ""
+
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-copias.php:565
+#, php-format
+msgid "Last backup: cancelled %s ago."
+msgstr ""
+
+#: includes/clases/class-apg-backup-copias.php:583
+msgid "preparing"
+msgstr ""
+
+#: includes/clases/class-apg-backup-copias.php:584
+msgid "listing files"
+msgstr ""
+
+#: includes/clases/class-apg-backup-copias.php:585
+msgid "copying files"
+msgstr ""
+
+#: includes/clases/class-apg-backup-copias.php:586
+msgid "copying the database"
+msgstr ""
+
+#: includes/clases/class-apg-backup-copias.php:587
+msgid "closing"
+msgstr ""
+
+#: includes/clases/class-apg-backup-copias.php:588
+msgid "deleting old backups"
+msgstr ""
+
+#: includes/clases/class-apg-backup-copias.php:589
+#: includes/clases/class-apg-backup-copias.php:590
+msgid "going to the next destination"
+msgstr ""
+
+#: includes/clases/class-apg-backup-copias.php:591
+msgid "comparing with the website"
+msgstr ""
+
+#: includes/clases/class-apg-backup-copias.php:592
+msgid "downloading"
+msgstr ""
+
+#: includes/clases/class-apg-backup-copias.php:593
+msgid "restoring tables"
+msgstr ""
+
+#: includes/clases/class-apg-backup-copias.php:594
+msgid "tidying up"
+msgstr ""
+
+#: includes/clases/class-apg-backup-destinos.php:47
+msgid "FTP / FTPS"
+msgstr ""
+
+#: includes/clases/class-apg-backup-destinos.php:55
+msgid "Google Drive"
+msgstr ""
+
+#: includes/clases/class-apg-backup-destinos.php:61
+msgid "Dropbox"
+msgstr ""
+
+#: includes/clases/class-apg-backup-destinos.php:86
+msgid "Amazon S3"
+msgstr ""
+
+#: includes/clases/class-apg-backup-destinos.php:184
+msgid "Media (uploads)"
+msgstr ""
+
+#: includes/clases/class-apg-backup-destinos.php:187
+msgid "The rest (core, configuration, must-use plugins and other folders)"
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:54
+msgid "PHP ran out of memory."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:54
+msgid "Ask your hosting to raise memory_limit (256 MB is enough for most websites), or make the steps shorter in Server load."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:56
+msgid "The server cut a step before it finished."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:56
+msgid "Make the steps shorter in Server load (30 seconds) and keep the light steps on. The next backup goes on where this one stopped."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:58
+msgid "The disk of the server is full."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:58
+msgid "Free space on the hosting (old backups of other plugins, logs, caches) or ask for more: the plugin needs room for a few blocks of work at a time."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:60
+#: includes/clases/class-apg-backup-textos.php:69
+msgid "The destination is full."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:60
+msgid "Free space on it, keep fewer backups in Retention, or give the destination a space limit."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:62
+msgid "The certificate or the key of the destination cannot be checked."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:62
+msgid "If the destination has a certificate of its own (a NAS), tick \"Accept a certificate that cannot be checked\" in it. If its key changed and nobody changed it, check that server before going on."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:64
+msgid "The destination refused the user or the key."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:64
+msgid "Enter the user and the password again, or connect the account again, in Destinations, and press Test."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:66
+msgid "The destination does not answer."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:66
+msgid "Check its address and port in Destinations and press Test. A NAS or a server of your own must let this server through its firewall, and some hostings block outgoing FTP."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:68
+msgid "The passphrase is missing or is not right."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:68
+msgid "Enter it in Destinations › Encryption: without the right one, the encrypted backups cannot be read."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:70
+msgid "A table of the database cannot be read."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:70
+msgid "Turn on \"Damaged tables\" in What to back up › Database, so that it is repaired before the backup, or repair it in the phpMyAdmin of your hosting."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:72
+msgid "The database closed the connection."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:72
+msgid "Its server cut a long query. Ask your hosting to raise max_allowed_packet and wait_timeout, or make the steps shorter in Server load."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:74
+msgid "A piece of a backup is missing or damaged on the destination."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:74
+msgid "Something deleted or changed files on the destination. Make a new backup, which copies again what is missing; the restore test says whether the older ones can still be restored."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:76
+msgid "The server does not let PHP read or write a file."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:76
+msgid "The folder named in the activity must be writable by the web server; check its permissions and the open_basedir limit of the hosting."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:78
+msgid "The hosting lacks a function or an extension of PHP."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:78
+msgid "Ask your hosting to turn it on (the activity says which one), or use another kind of destination."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:80
+msgid "There is no destination turned on."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:80
+msgid "Add one in Destinations, or turn on the one you have."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:82
+msgid "Writing to or reading from the destination failed."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:82
+msgid "It usually passes on its own, and the next backup tries again. If it keeps failing, press Test in Destinations; the activity says which file."
+msgstr ""
+
+#. translators: %s: name of the website
+#: includes/clases/class-apg-backup-emergencia.php:156
+#, php-format
+msgid "[%s] Emergency restore: keep this e-mail"
+msgstr ""
+
+#: includes/clases/class-apg-backup-emergencia.php:158
+msgid "If the website ever breaks so badly that its administration does not open (a plugin that breaks everything, an update gone wrong), this page restores plugins, themes, files or the database without WordPress:"
+msgstr ""
+
+#. translators: %s: address
+#: includes/clases/class-apg-backup-emergencia.php:161
+#, php-format
+msgid "Address: %s"
+msgstr ""
+
+#. translators: %s: key
+#: includes/clases/class-apg-backup-emergencia.php:163
+#, php-format
+msgid "Key: %s"
+msgstr ""
+
+#: includes/clases/class-apg-backup-emergencia.php:165
+msgid "If the hosting is lost, download the restorer in Security and emergency while the website works: it opens with this same key on a new hosting."
+msgstr ""
+
+#: includes/clases/class-apg-backup-emergencia.php:166
+msgid "Keep this e-mail. A new one arrives whenever the key changes; if someone else may have read it, change the key there."
+msgstr ""
+
+#: includes/clases/class-apg-backup-emergencia.php:172
+msgid "The address and the key of the emergency restore could not be sent by e-mail."
+msgstr ""
+
+#: includes/clases/class-apg-backup-exportacion.php:95
+#: includes/clases/class-apg-backup-restauracion.php:79
+#: includes/clases/class-apg-backup-restauracion.php:103
+#: includes/clases/class-apg-backup-textos.php:128
+msgid "Choose what to restore."
+msgstr ""
+
+#: includes/clases/class-apg-backup-exportacion.php:98
+#: includes/clases/class-apg-backup-textos.php:97
+msgid "That site is not in the network any more."
+msgstr ""
+
+#: includes/clases/class-apg-backup-exportacion.php:101
+#: includes/clases/class-apg-backup-textos.php:110
+msgid "This server cannot encrypt ZIP files (PHP without libzip 1.2 or newer): export without a password, or keep the backups encrypted on the destinations."
+msgstr ""
+
+#: includes/clases/class-apg-backup-exportacion.php:105
+#: includes/clases/class-apg-backup-textos.php:107
+msgid "Encryption is required in Privacy: give the ZIP a password."
+msgstr ""
+
+#: includes/clases/class-apg-backup-exportacion.php:108
+#: includes/clases/class-apg-backup-textos.php:109
+msgid "This server cannot make ZIP files (PHP without the zip extension)."
+msgstr ""
+
+#: includes/clases/class-apg-backup-exportacion.php:119
+#: includes/clases/class-apg-backup-textos.php:63
+msgid "This server cannot encrypt (PHP without OpenSSL or AES-256-GCM): passwords and keys are never kept in clear, so nothing was saved."
+msgstr ""
+
+#: includes/clases/class-apg-backup-habilidades.php:46
+msgid "Incremental backups of APG Backup Suite."
+msgstr ""
+
+#: includes/clases/class-apg-backup-habilidades.php:81
+msgid "State of the backups"
+msgstr ""
+
+#: includes/clases/class-apg-backup-habilidades.php:82
+msgid "Says whether a backup or a restore is running, how the last one ended, and when the last backup that finished well was made."
+msgstr ""
+
+#: includes/clases/class-apg-backup-habilidades.php:106
+msgid "List the backups"
+msgstr ""
+
+#: includes/clases/class-apg-backup-habilidades.php:107
+msgid "Lists the backups on the destination, newest first: ID, date, what they hold and why they were made."
+msgstr ""
+
+#: includes/clases/class-apg-backup-health.php:59
+msgid "The backups of APG Backup Suite are up to date"
+msgstr ""
+
+#: includes/clases/class-apg-backup-health.php:59
+msgid "The backups of APG Backup Suite need your attention"
+msgstr ""
+
+#: includes/clases/class-apg-backup-health.php:66
+msgid "Open APG Backup Suite"
+msgstr ""
+
+#: includes/clases/class-apg-backup-health.php:80
+#: includes/clases/class-apg-backup-tabla-copias.php:479
+#: includes/clases/class-apg-backup-textos.php:278
+msgid "Destination"
+msgstr ""
+
+#: includes/clases/class-apg-backup-health.php:83
+msgid "There is no destination: no backup is being made."
+msgstr ""
+
+#: includes/clases/class-apg-backup-health.php:90
+msgid "PHP sodium extension"
+msgstr ""
+
+#: includes/clases/class-apg-backup-health.php:93
+msgid "PHP on this server does not have the sodium extension: backups run very slowly and big files may never be copied. Enable it in the control panel of your hosting (among the extensions of the PHP version), or ask its technical support to enable it."
+msgstr ""
+
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-health.php:126
+#, php-format
+msgid "The last backup was %s ago."
+msgstr ""
+
+#: includes/clases/class-apg-backup-health.php:127
+msgid "No backup has been made yet."
+msgstr ""
+
+#: includes/clases/class-apg-backup-health.php:132
+msgid "Last job"
+msgstr ""
+
+#: includes/clases/class-apg-backup-health.php:139
+msgid "Passwords and keys"
+msgstr ""
+
+#: includes/clases/class-apg-backup-health.php:142
+msgid "The passwords saved can no longer be read (the secret keys of wp-config.php changed, or wp-content/apg-claves/claves.php is missing): enter again the password of each destination, and then the passphrase."
+msgstr ""
+
+#: includes/clases/class-apg-backup-health.php:146
+msgid "Encryption"
+msgstr ""
+
+#: includes/clases/class-apg-backup-health.php:151
+msgid "The backups are not encrypted: whoever has access to a destination can read the personal data in them."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:39
+msgid "More help"
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:40
+msgid "Full documentation"
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:52
+msgid "Technical support"
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:99
+msgid "Four questions to start backing up; everything can be changed later in Settings. It is offered in Home until the first backup."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:100
+msgid "Where the backups go"
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:100
+msgid "a folder of this server, added at once, or another destination, whose form opens already chosen."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:101
+msgid "How often"
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:101
+msgid "one clock for files and database, and the time of day."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:102
+msgid "What goes in them"
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:102
+msgid "the folders of files; the database always goes."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:103
+msgid "How they are protected"
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:103
+msgid "in the full version, a passphrase that encrypts the backups. Empty: not encrypted."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:109
+msgid "The state of the backups at a glance: whether something needs your attention, the last and the next backup, how many are kept and the space each destination holds."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:110
+msgid "when the last one finished and whether it went well."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:111
+msgid "when the schedule makes the next one."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:112
+msgid "how many restore points there are now, after the retention."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:113
+msgid "what the backups of this website take on each destination, after removing repeated data and compressing."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:114
+msgid "the last warnings and errors of the activity."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:115
+msgid "Dashboard"
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:115
+msgid "the WordPress Dashboard shows a box with the last backup, the next ones and what needs your attention, to whoever can manage the backups."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:121
+msgid "Each backup copies only what changed since the last one, and still restores the whole website on its own."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:122
+msgid "a backup of files and database in the background, so you can leave the page. \"Files only\" and \"Database only\" make half of it; \"Cancel\" stops the one running."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:123
+msgid "every restore point with its date, content, destination, reason and new data. \"Read the list again from the destination\" after moving the website, or when the destination holds backups of another installation of it."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:124
+#: includes/clases/class-apg-backup-tabla-copias.php:370
+msgid "Download…"
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:124
+msgid "the website as it was at that backup in one ZIP that opens without the plugin (files in tar.gz, database in SQL). It is kept a day."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:125
+msgid "opens the backup: everything as it was at that moment, each part from the newest backup that holds it, and the screen says which. Choose all the files of the website, the whole database or both."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:126
+msgid "a backup of now before the restore, so it can be undone."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:132
+msgid "What every backup and restore did, newest first, with its warnings and errors. Open a job to see all its steps."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:133
+#: includes/clases/class-apg-backup-tabla-actividad.php:311
+#: includes/clases/class-apg-backup-tabla-copias.php:485
+msgid "Filter"
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:133
+msgid "by level, by job (backups, restores, outside a job) and by dates, with the entries per page you want."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:134
+msgid "finds a word in the messages and their details."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:135
+msgid "the rows of the filters of now, for a spreadsheet or the support."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:136
+msgid "\"Delete the activity older than\" so many days, once a day. The activity is never in the backups, so a restore does not erase it."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:137
+msgid "empties it at once; it cannot be undone."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:143
+msgid "Where the backups go: one destination, which receives the whole website. Use one folder per website: two websites never share one."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:144
+msgid "Add destination"
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:144
+msgid "FTP or FTPS (a NAS, a hosting account), Amazon S3, Google Drive, Dropbox or a folder of this server, with a mounted NAS (if the server is lost, so is that copy). Uploads resume where they stopped. To change it, delete it and add another one."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:145
+msgid "for Google Drive and Dropbox: takes you to the provider to allow access. The plugin only sees its own folder, and the files go from the website to the cloud directly."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:146
+msgid "State"
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:146
+msgid "\"Send the backups here\": switched off, the destination keeps its backups but receives no new ones."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:147
+msgid "writes, reads and deletes a small file on the destination."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:148
+msgid "Delete this destination"
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:148
+msgid "removes it from the list; the backups on it are not deleted."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:154
+msgid "How often a backup of files and database is made. Every backup is a complete restore point, but after the first one only what changed is copied."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:155
+msgid "how often files and database are backed up: daily, weekly or only by hand."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:156
+msgid "daily and longer schedules start at this time, in the time zone of the site."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:157
+msgid "for weekly and fortnightly backups, or a week after the last one."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:158
+msgid "backs up a plugin, theme or WordPress and the database right before it is updated, also from the automatic updates, WP-CLI and MainWP."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:164
+msgid "The database is backed up whole, every table of every site, except the tables left out. The files can leave out the core, the configuration or folders."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:165
+msgid "plugins, themes, uploads, other folders of wp-content, wp-config.php and .htaccess, and the core of WordPress."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:166
+msgid "one per line: a folder or file name, a path inside wp-content or a pattern such as *.log."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:167
+msgid "videos, dumps or archives left by other plugins; 0 for no limit. Those left out are listed in the activity."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:168
+msgid "not backed up at all, and a restore leaves them as they are."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:175
+msgid "the newest ones, whatever their date."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:181
+msgid "A report by e-mail after a backup or a restore."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:182
+msgid "e-mail addresses separated by commas; empty, the address of the administrator."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:183
+msgid "never, only when something fails, or after every backup."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:190
+msgid "how long a step works; shorter steps load the server less."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:191
+msgid "a pause between steps."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:192
+msgid "the steps load only this plugin, with a small must-use plugin that does nothing in any other request."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:193
+msgid "the automatic updates wait for it to finish, so a backup never mixes two versions of a plugin."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:199
+msgid "The way back when WordPress does not start, and how the plugin sees the address of a visitor behind a proxy."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:200
+msgid "visitors see a maintenance page; administrators see the website."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:201
+msgid "if the website is behind Cloudflare, another CDN or a load balancer, choose the header it sends with the address of the visitor, so the limits of attempts lock that visitor and not the proxy. \"None\" when visitors reach the server directly."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:202
+msgid "the addresses of your proxies, one per line; empty, those of your own network and, with Cloudflare, its ranges. The header of any other address is ignored. Below the box, your address as the plugin sees it."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:203
+msgid "a page that restores plugins, themes, files or the database without WordPress when the website does not open. Its \"Address\" and its \"Key\" go by e-mail as soon as there is a destination and whenever the key changes; \"Send them again\" sends them once more, and \"New key\" makes the old one useless."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:204
+msgid "\"Download the restorer\" gives a ZIP with the folder apg-restore for an empty hosting: upload it, create an empty database and open /apg-restore/ with the emergency key. It brings WordPress when needed, puts back the files and the database, writes wp-config.php and deletes itself. After a new emergency key, download it again."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:210
+msgid "The backups hold personal data, so the GDPR applies to them too."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:211
+msgid "a text about the backups is suggested in the policy guide of WordPress."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:217
+msgid "What most websites never need to touch."
+msgstr ""
+
+#: includes/clases/class-apg-backup-help.php:218
+msgid "when the plugin is deleted, also the activity and the catalogue. The backups on the destinations are never touched."
+msgstr ""
+
+#: includes/clases/class-apg-backup-informes.php:49
+msgid "Restore test failed: a backup cannot be restored whole"
+msgstr ""
+
+#: includes/clases/class-apg-backup-informes.php:49
+#: includes/clases/class-apg-backup-textos.php:242
+msgid "Restore test passed"
+msgstr ""
+
+#: includes/clases/class-apg-backup-informes.php:51
+msgid "Restore failed"
+msgstr ""
+
+#: includes/clases/class-apg-backup-informes.php:51
+#: includes/clases/class-apg-backup-textos.php:233
+msgid "Restore finished"
+msgstr ""
+
+#: includes/clases/class-apg-backup-informes.php:53
+msgid "Backup failed"
+msgstr ""
+
+#: includes/clases/class-apg-backup-informes.php:53
+#: includes/clases/class-apg-backup-textos.php:207
+msgid "Backup finished"
+msgstr ""
+
+#. translators: 1: website, 2: what happened
+#: includes/clases/class-apg-backup-informes.php:57
+#, php-format
+msgid "[%1$s] %2$s"
+msgstr ""
+
+#. translators: %s: address
+#: includes/clases/class-apg-backup-informes.php:64
+#, php-format
+msgid "Website: %s"
+msgstr ""
+
+#. translators: %s: date
+#: includes/clases/class-apg-backup-informes.php:65
+#, php-format
+msgid "Started: %s"
+msgstr ""
+
+#. translators: %s: duration
+#: includes/clases/class-apg-backup-informes.php:66
+#, php-format
+msgid "Duration: %s"
+msgstr ""
+
+#. translators: %s: ID
+#: includes/clases/class-apg-backup-informes.php:68
+#, php-format
+msgid "Backup ID: %s"
+msgstr ""
+
+#: includes/clases/class-apg-backup-informes.php:72
+msgid "Error:"
+msgstr ""
+
+#. translators: 1: files, 2: size
+#: includes/clases/class-apg-backup-informes.php:85
+#, php-format
+msgid "Files in the backup: %1$s (%2$s)"
+msgstr ""
+
+#. translators: 1: files, 2: size
+#: includes/clases/class-apg-backup-informes.php:86
+#, php-format
+msgid "Files read because they changed: %1$s (%2$s)"
+msgstr ""
+
+#. translators: 1: files, 2: size in MB
+#: includes/clases/class-apg-backup-informes.php:90
+#, php-format
+msgid "Files left out because they are bigger than %2$d MB: %1$s (listed in the activity)"
+msgstr ""
+
+#. translators: %d: tables
+#: includes/clases/class-apg-backup-informes.php:92
+#, php-format
+msgid "Tables: %d"
+msgstr ""
+
+#. translators: %d: blocks
+#: includes/clases/class-apg-backup-informes.php:93
+#, php-format
+msgid "Blocks of tables that changed: %d"
+msgstr ""
+
+#. translators: %s: number of files
+#: includes/clases/class-apg-backup-informes.php:95
+#, php-format
+msgid "Older versions moved to the history: %s"
+msgstr ""
+
+#. translators: %s: size
+#: includes/clases/class-apg-backup-informes.php:97
+#, php-format
+msgid "New data sent: %s"
+msgstr ""
+
+#. translators: 1: written, 2: equal, 3: deleted
+#: includes/clases/class-apg-backup-informes.php:101
+#, php-format
+msgid "Files: %1$d written, %2$d already equal, %3$d deleted"
+msgstr ""
+
+#. translators: 1: written, 2: equal
+#: includes/clases/class-apg-backup-informes.php:102
+#, php-format
+msgid "Tables: %1$d restored, %2$d already equal"
+msgstr ""
+
+#. translators: %s: number of files
+#: includes/clases/class-apg-backup-informes.php:107
+#, php-format
+msgid "Files not written because a filter refused them: %s (listed in the activity)"
+msgstr ""
+
+#: includes/clases/class-apg-backup-informes.php:129
+msgid "Warnings and errors:"
+msgstr ""
+
+#: includes/clases/class-apg-backup-programador.php:47
+msgid "Every 15 minutes (APG Backup Suite)"
+msgstr ""
+
+#: includes/clases/class-apg-backup-programador.php:110
+msgid "Every hour"
+msgstr ""
+
+#: includes/clases/class-apg-backup-programador.php:111
+msgid "Every 2 hours"
+msgstr ""
+
+#: includes/clases/class-apg-backup-programador.php:112
+msgid "Every 4 hours"
+msgstr ""
+
+#: includes/clases/class-apg-backup-programador.php:113
+msgid "Every 8 hours"
+msgstr ""
+
+#: includes/clases/class-apg-backup-programador.php:114
+msgid "Every 12 hours"
+msgstr ""
+
+#: includes/clases/class-apg-backup-programador.php:117
+msgid "Fortnightly"
+msgstr ""
+
+#: includes/clases/class-apg-backup-programador.php:118
+msgid "Monthly"
+msgstr ""
+
+#: includes/clases/class-apg-backup-proteccion.php:127
+msgid "The website is being restored and will be back in a few minutes."
+msgstr ""
+
+#: includes/clases/class-apg-backup-proteccion.php:128
+msgid "Maintenance"
+msgstr ""
+
+#: includes/clases/class-apg-backup-prueba.php:67
+msgid "There are no backups to test yet."
+msgstr ""
+
+#. translators: 1: names of plugins, 2: number of destinations.
+#: includes/clases/class-apg-backup-relevo.php:455
+#, php-format
+msgid "APG Backup Suite brought the settings of %1$s: schedule, retention, what is backed up, reports and %2$d destination."
+msgid_plural "APG Backup Suite brought the settings of %1$s: schedule, retention, what is backed up, reports and %2$d destinations."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: names of destinations.
+#: includes/clases/class-apg-backup-relevo.php:458
+#, php-format
+msgid "Connect these clouds again with «Save and connect» in Destinations: their permission belonged to the other plugin. %s"
+msgstr ""
+
+#. translators: %s: names of destinations.
+#: includes/clases/class-apg-backup-relevo.php:462
+#, php-format
+msgid "These destinations use implicit FTPS (port 990), which PHP cannot use: they stay switched off. %s"
+msgstr ""
+
+#. translators: %s: names of storages of the other plugin.
+#: includes/clases/class-apg-backup-relevo.php:466
+#, php-format
+msgid "Storages with no equivalent here were not brought: %s."
+msgstr ""
+
+#: includes/clases/class-apg-backup-relevo.php:470
+msgid "There was no destination to bring: add one in Destinations and the first backup will be made there."
+msgstr ""
+
+#. translators: %s: names of plugins.
+#: includes/clases/class-apg-backup-relevo.php:476
+#, php-format
+msgid "The first backup was made and passed its test, so %s has been deactivated."
+msgstr ""
+
+#. translators: %s: names of plugins.
+#: includes/clases/class-apg-backup-relevo.php:479
+#, php-format
+msgid "%s stays on until the first backup of APG Backup Suite is made and passes its test; then it is deactivated on its own."
+msgstr ""
+
+#: includes/clases/class-apg-backup-relevo.php:489
+msgid "Close"
+msgstr ""
+
+#: includes/clases/class-apg-backup-relevo.php:501
+msgid "You are not allowed to do this."
+msgstr ""
+
+#. translators: %s: parts of a backup
+#: includes/clases/class-apg-backup-restauracion.php:168
+#, php-format
+msgid "Those parts of that backup are on no destination now: %s. Add the destination that has them again, or read the list again."
+msgstr ""
+
+#: includes/clases/class-apg-backup-runner.php:154
+msgid "Unknown type of job."
+msgstr ""
+
+#: includes/clases/class-apg-backup-runner.php:167
+#: includes/clases/class-apg-backup-runner.php:177
+#: includes/clases/class-apg-backup-textos.php:126
+msgid "Another backup or restore is running. Wait for it to finish or cancel it."
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:134
+#: includes/clases/class-apg-backup-tabla-copias.php:208
+msgid "Date"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:135
+#: includes/clases/class-apg-backup-tabla-actividad.php:291
+msgid "Level"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:136
+#: includes/clases/class-apg-backup-tabla-actividad.php:223
+#: includes/clases/class-apg-backup-tabla-actividad.php:296
+msgid "Job"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:137
+msgid "What happened"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:138
+msgid "Details"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:174
+msgid "Nothing matches these filters."
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:176
+msgid "Nothing yet: the backups and restores will show here what they do."
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:199
+msgid "Detail"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:200
+#: includes/clases/class-apg-backup-tabla-actividad.php:278
+msgid "Information"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:216
+msgid "None"
+msgstr ""
+
+#. translators: %s: ID of the job
+#: includes/clases/class-apg-backup-tabla-actividad.php:232
+#, php-format
+msgid "Show only the job %s"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:276
+msgid "All but details"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:277
+msgid "Everything, with details"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:279
+msgid "Warnings"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:280
+msgid "Errors"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:283
+msgid "All the jobs"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:285
+msgid "Restores"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:286
+msgid "Outside a job"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:301
+#: includes/clases/class-apg-backup-tabla-copias.php:481
+#: includes/clases/class-apg-backup-textos.php:306
+msgid "From"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:302
+#: includes/clases/class-apg-backup-tabla-copias.php:482
+msgid "to"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:303
+#: includes/clases/class-apg-backup-tabla-copias.php:484
+msgid "Entries per page"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-actividad.php:313
+#: includes/clases/class-apg-backup-tabla-copias.php:487
+msgid "Clear the filters"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:69
+msgid "Files and database"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:82
+msgid "Manual"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:84
+msgid "After changes"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:85
+msgid "Before an update"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:86
+msgid "Before a restore"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:87
+msgid "Before a search and replace"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:88
+msgid "Before a push to production"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:89
+msgid "Sent to another website"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:90
+msgid "First backup after the switch"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:91
+msgid "Old backup of the plugin replaced, converted"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:209
+#: includes/clases/class-apg-backup-tabla-copias.php:477
+msgid "Content"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:211
+#: includes/clases/class-apg-backup-tabla-copias.php:476
+msgid "Why"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:212
+#: includes/clases/class-apg-backup-textos.php:288
+msgid "New data"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:252
+msgid "No backup matches these filters."
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:254
+msgid "No backups yet."
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:267
+msgid "Search the backups"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:291
+msgid "A note, a plugin…"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:306
+msgid "Kept forever"
+msgstr ""
+
+#. translators: 1: files, 2: tables
+#: includes/clases/class-apg-backup-tabla-copias.php:319
+#, php-format
+msgid "%1$d files, %2$d tables"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:403
+msgid "Show more details"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:462
+msgid "Every reason"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:463
+msgid "Any content"
+msgstr ""
+
+#: includes/clases/class-apg-backup-tabla-copias.php:483
+msgid "Only those kept forever"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:25
+msgid "Settings saved."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:26
+msgid "Destination saved."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:27
+msgid "Destination deleted. Its backups are still on it."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:28
+msgid "Passphrase saved."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:29
+msgid "Passphrase restored: it opens the backups of every destination, and the next backups use it again."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:30
+msgid "That passphrase does not open the backups of the destinations. Write the one you had before, exactly as it was."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:31
+msgid "Write the passphrase the backups have."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:32
+msgid "First enter again the password of each destination (Edit), and then the passphrase: without it the backups cannot be checked."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:33
+msgid "The current passphrase is not right."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:34
+msgid "The passphrase was not saved: a destination does not answer, and its backups have to change with it. Check each one with \"Test\", fix it or delete it, and save the passphrase again."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:35
+msgid "A backup was asked from this site less than an hour ago: try again later."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:36
+msgid "The passphrase needs at least 12 characters, and both must be the same."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:37
+msgid "That folder cannot be used: give an absolute path where the server can write."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:38
+msgid "Settings saved. Fill in the destination and save it; then make the first backup from Backups."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:39
+msgid "Preview started: the result appears below when it ends. Nothing is written."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:40
+msgid "A backup of the database is being made; then the text is replaced."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:41
+msgid "Database added: it goes in the next backups."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:42
+msgid "Database removed: the backups made keep it."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:43
+msgid "Fill in the server, the database and the user (at most 10 databases)."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:44
+msgid "That database cannot be reached with those details."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:45
+msgid "That is the database of WordPress, which is already backed up."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:46
+msgid "An external database of the backup cannot be reached or is no longer in the settings: add it again in Settings, What to back up."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:47
+msgid "Passphrase saved, but there are destinations that already had backups without encryption and go on without it. Below you can see which ones and how to encrypt them."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:48
+msgid "The passphrase was not saved: it needs at least 12 characters."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:49
+msgid "Settings imported: the settings were replaced and the destinations of the file added."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:50
+msgid "Settings imported. Some destinations came without their passwords and stay switched off: write them in Destinations."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:51
+msgid "That file is not an export of the settings of APG Backup Suite."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:52
+msgid "That file comes from a newer version of APG Backup Suite: update this one first."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:53
+msgid "That password does not open the passwords of the file. Write the one used to export it, or leave it empty to import without them."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:54
+msgid "That address cannot be used: it must be a link on the Internet (https://…) to the ZIP, never one of this server or of a private network."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:55
+msgid "The ZIP could not be brought from that address: check that the link works without signing in."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:56
+msgid "The file at that address is bigger than the room left on the disk of this server: free some room, or upload the ZIP by hand."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:57
+msgid "Bringing the ZIP: when it is here it appears in the list of ZIPs to restore."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:58
+msgid "Note saved."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:59
+msgid "Started: the test environment goes on in the background."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:60
+msgid "The last push was undone: production is as it was before it."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:61
+msgid "The test environment will be refreshed from production on its own."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:62
+msgid "The test environment is no longer refreshed on its own."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:64
+msgid "Account connected. The backups can go there now."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:65
+msgid "The connection was not authorised. Nothing was changed."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:66
+msgid "The account could not be connected. Try again in a few minutes."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:67
+msgid "The cloud account is not connected, or it refused the connection: open the destination and connect it again."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:68
+msgid "The connection service of APG Backup Suite does not answer. The backup tries again later."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:70
+msgid "Key changed: the old one no longer works."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:71
+msgid "The address and the key of the emergency restore were sent by e-mail."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:72
+msgid "The e-mail could not be sent: check that this server sends mail (an SMTP plugin, for instance)."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:73
+msgid "The restorer for a new hosting could not be built: see the log."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:74
+msgid "Backup started. It runs in the background: you can leave this page."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:75
+msgid "Restore started. First a backup of the current state is made, then the restore runs."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:76
+msgid "Cancelled."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:77
+msgid "Activity deleted."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:78
+msgid "Restore of the backup of UpdraftPlus started: first a backup of the current state is made."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:79
+msgid "That backup of UpdraftPlus is no longer in its folder."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:80
+msgid "A backup of UpdraftPlus of a network is restored only on a network, and that of a website that is not one, only on a website that is not one either."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:81
+msgid "The database of that backup is encrypted by UpdraftPlus: write its passphrase (the one set in UpdraftPlus when the backup was made) to restore it."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:82
+msgid "That passphrase does not open the database of that backup of UpdraftPlus. Write the one set in UpdraftPlus when the backup was made."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:83
+msgid "The encrypted database of the backup of UpdraftPlus cannot be decrypted in the working folder: check the free space."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:84
+msgid "That backup of UpdraftPlus has no database."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:85
+msgid "A zip of the backup of UpdraftPlus cannot be read: it may be cut. Download it again into its folder."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:86
+msgid "The database of the backup of UpdraftPlus cannot be read: it may be cut. Download it again into its folder."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:87
+msgid "Restore of the ZIP started: first a backup of the current state is made."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:88
+msgid "ZIP deleted from the server."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:89
+msgid "That ZIP is no longer in the folder of imports."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:90
+msgid "That file is not a download of APG Backup Suite: make it with \"Download\" in the list of backups."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:91
+msgid "The ZIP is encrypted and its password is not right."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:92
+msgid "The ZIP cannot be read: it may be cut. Upload it again."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:93
+msgid "The database of the ZIP cannot be read: it may be cut. Upload it again."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:94
+msgid "A ZIP of a website is restored on a website, and one of a network on a network. On a network, a ZIP of a website can become one of its sites."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:95
+msgid "The main site is not replaced alone: restore the whole network, or choose another site."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:96
+msgid "The new site cannot be created with that address."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:98
+msgid "The test of the restore found problems in the backup: see them on Home."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:99
+msgid "Testing the restore in the background: every piece of the backup is read and checked, and nothing of the website is touched."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:100
+msgid "Preparing the download in the background. When it is ready, it shows here to download."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:101
+msgid "Download deleted from the server."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:102
+msgid "Choose what to move."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:103
+msgid "The media of that content take more than 500 MB: choose fewer months or fewer types."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:104
+msgid "That file is not content exported by APG Backup Suite."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:105
+msgid "Install and activate the WordPress Importer (from WordPress.org) to bring content."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:106
+msgid "The ZIP did not arrive: it may be bigger than this server takes in one upload."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:108
+msgid "The password of the ZIP must have at least 8 characters. Nothing was done."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:112
+msgid "Migration key created. Paste it on the website to bring here."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:113
+msgid "Receiving stopped: the key no longer works."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:114
+msgid "Sending started. It runs in the background: when it finishes, restore it on the other website, in Migrate."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:115
+msgid "That is not a migration key of APG Backup Suite, or it points to this server or a private network. Copy it whole from the other website."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:116
+msgid "Transfer key created: copy it and paste it on the other website."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:117
+msgid "Transfer key stopped: it no longer works."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:118
+msgid "The other website is sending a backup. When it has arrived it shows in \"Receive a website here\": reload this page in a while."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:119
+msgid "That is not a transfer key of APG Backup Suite, or it points to this server or a private network. Copy it whole from the other website."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:120
+msgid "That is the transfer key of this website: paste it on the other one."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:121
+msgid "The other website refused the transfer key: it expired, or it was stopped or changed there."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:122
+msgid "The other website could not start sending. Look at its activity."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:123
+msgid "That is the key of this website: paste it on the other one."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:124
+msgid "The other website refused the key: it stopped receiving or made a new key. Ask for the current one."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:125
+msgid "List read again from the destination."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:129
+msgid "There is no destination for the backups."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:130
+msgid "The key of the SFTP server is not known yet: open the destination and save it again."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:131
+msgid "Destination saved. Check that the key of the server shown below is the one of your server: from now on, a different key stops the backups."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:132
+msgid "Choose at least one thing for the destination to receive. Nothing was saved."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:133
+msgid "This backup was made on another website (another address, folders or prefix of tables). Restoring it here is a migration, which this version does not do: restore it on the website where it was made."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:134
+msgid "A destination was changed or deleted while the job ran: it stopped so as not to mix two places. Start it again."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:135
+msgid "Some parts of that backup are on no destination now. Add the destination that has them again, or read the list again."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:136
+msgid "The disk of this server is full or over its quota: a restored file did not fit. The files in place were kept."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:137
+msgid "The backups of this destination were encrypted, and now the destination says they are not: somebody without the key changed it. Nothing was read from it."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:138
+msgid "There are no backups of APG Backup Suite on the destination."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:139
+msgid "The backups were made by a newer version of APG Backup Suite: update the plugin."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:140
+msgid "The backups are encrypted and there is no passphrase: set it in Destinations."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:141
+msgid "The passphrase is not the one of the backups on the destination."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:142
+msgid "The destination does not answer. Check the server, the port and that it is reachable from the internet."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:143
+msgid "The destination refused the user, the password or the key."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:144
+msgid "The destination cannot be written: check the folder and its permissions."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:145
+msgid "A file of the destination cannot be read."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:146
+msgid "The destination is not complete."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:147
+msgid "The key of the SFTP server has changed. If you did not change it, somebody may be in the middle. If you did, forget the old key in the destination."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:148
+msgid "This server has no FTP support in PHP. Use SFTP."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:149
+msgid "This server cannot encrypt FTP connections. Use SFTP, or FTP without encryption."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:150
+msgid "The FTP server does not offer encryption (FTPS). Use SFTP, or FTP without encryption."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:151
+msgid "The certificate of the FTP server cannot be checked: it may be a certificate of its own (self-signed), expired, or for another name, or someone may be between the two servers. If the server is yours, mark \"Accept a certificate that cannot be checked\", or use SFTP."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:152
+msgid "The SFTP library of the plugin is missing: install the plugin again."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:153
+msgid "A file arrived incomplete to the destination; it is sent again."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:154
+msgid "Pieces of the backup are missing on the destination: it cannot be restored whole."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:155
+msgid "A piece of the backup is damaged: nothing was written with it."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:156
+msgid "The backup cannot be read."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:157
+msgid "That backup no longer exists on the destination."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:158
+msgid "The database of that backup uses another prefix of tables: it belongs to another website."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:159
+msgid "A table cannot be created: see the activity."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:160
+msgid "Rows of a table cannot be written: see the activity."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:161
+msgid "The restored tables cannot be put in place: the website was not changed."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:162
+msgid "This server cannot write its working files: check the free space."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:163
+msgid "The working files of the backup disappeared from the server. Start it again."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:164
+msgid "An unexpected error stopped it: see the activity."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:197
+msgid "Job started"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:198
+msgid "Job finished"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:199
+msgid "Job cancelled"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:200
+msgid "The passphrase was not saved: a destination does not answer"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:201
+msgid "The server is busy: the backup waits"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:202
+msgid "Phase finished"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:203
+msgid "Backup prepared"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:204
+msgid "Files listed"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:205
+msgid "Files stored"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:206
+msgid "Database stored"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:208
+msgid "Old backups deleted"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:209
+msgid "Backup asked by the administrator of a site"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:210
+msgid "Restore of a site asked by its administrator"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:211
+msgid "Permissions of the administrators of the sites saved"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:212
+msgid "Permissions of the roles saved"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:213
+msgid "The backups take more than the space limit and no more can be deleted"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:214
+msgid "Backups on the destination checked"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:215
+msgid "The backups on the destination are damaged"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:216
+msgid "Some pieces of the backups kept are in no index: nothing more is deleted"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:217
+msgid "A folder cannot be read and is not in the backup"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:218
+msgid "File gone before being read"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:219
+msgid "Table deleted during the backup"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:220
+msgid "The copy by e-mail needs a passphrase: the database never travels in clear"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:221
+msgid "The copy by e-mail could not start"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:222
+msgid "The copy by e-mail could not be made"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:223
+msgid "The copy by e-mail is bigger than the size allowed: not sent"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:224
+msgid "Copy of the database sent by e-mail"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:225
+msgid "The copy by e-mail could not be sent"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:226
+msgid "Content exported"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:227
+msgid "Content imported"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:228
+msgid "Damaged table repaired"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:229
+msgid "A damaged table could not be repaired"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:230
+msgid "Restore prepared"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:231
+msgid "Restore compared"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:232
+msgid "Tables restored"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:234
+msgid "Sites put back in the network"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:235
+msgid "A foreign key could not be put back"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:236
+msgid "User of the site not restored: its name or e-mail belongs now to another user"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:237
+msgid "Backup of another website: addresses, folders and prefix are changed"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:238
+msgid "Restore not started: the backup before it failed"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:239
+msgid "Restore stopped: a part before it did not finish"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:240
+msgid "Personal data anonymized"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:241
+msgid "Backup exported"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:243
+msgid "Restore of a downloaded backup started"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:244
+msgid "Restore of a downloaded backup finished"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:245
+msgid "Backup uploaded to import"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:246
+msgid "Site created to receive a backup"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:247
+msgid "Restore of a backup of UpdraftPlus started"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:248
+msgid "Restore of a backup of UpdraftPlus finished"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:249
+msgid "Restore test found problems"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:250
+msgid "The test reads again what it found wrong"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:251
+msgid "No backup before the update: another job is running"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:252
+msgid "The job gives way to a more urgent one and goes on after it"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:253
+msgid "The job set aside goes on"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:254
+msgid "Old backups are not deleted while a conversion waits for this backup: the next one does it"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:255
+msgid "The backup before the update did not finish in time; the update goes on"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:256
+msgid "File not written: a filter refused it"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:257
+msgid "More files refused by a filter are not listed"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:276
+msgid "Kind"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:279
+msgid "Parts"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:280
+msgid "Phase"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:281
+msgid "Time"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:282
+msgid "Steps"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:285
+#: includes/clases/class-apg-backup-textos.php:286
+msgid "Files read"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:287
+#: includes/clases/class-apg-backup-textos.php:296
+msgid "Files uploaded"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:289
+msgid "Tables"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:290
+msgid "Changed blocks"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:294
+msgid "Limit"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:295
+msgid "Versions moved to the history"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:298
+msgid "Files deleted from the website"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:299
+msgid "Backups deleted"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:300
+msgid "Old versions deleted"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:301
+msgid "Files already equal"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:302
+msgid "Tables already equal"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:304
+msgid "File"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:305
+msgid "Table"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:307
+msgid "To"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:308
+msgid "Update"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:309
+msgid "Sites"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:310
+msgid "Site"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:312
+msgid "Permissions"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:313
+msgid "Roles"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:314
+msgid "Users created"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:315
+msgid "Code"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:316
+msgid "Attempt"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:317
+msgid "Missing files"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:318
+msgid "Damaged files"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:319
+msgid "Rows anonymized"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:320
+msgid "Rows"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:321
+msgid "Problems"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:322
+msgid "Pieces"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:323
+msgid "Zip files"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:325
+msgid "Files refused by a filter"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:326
+msgid "Origin"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:334
+msgid "yes"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:334
+msgid "no"
+msgstr ""
+
+#. translators: 1: minutes, 2: seconds
+#: includes/clases/class-apg-backup-textos.php:338
+#, php-format
+msgid "%1$d min %2$d s"
+msgstr ""
+
+#. translators: %d: seconds
+#: includes/clases/class-apg-backup-textos.php:338
+#, php-format
+msgid "%d s"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:355
+msgid "a piece is on no destination"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:356
+msgid "a piece is damaged or cannot be decrypted"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:357
+msgid "the file does not add up to its size"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:371
+msgid "APG Backup Suite makes backups of the website, its database included. Adapt this text to your destinations, their country and how long you keep the backups."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:372
+msgid "Suggested text:"
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:373
+msgid "To protect your data against loss, we keep backups of this website, which include the personal data you give us. The backups are kept for a limited time; after that they are deleted. They are only used to restore the website after a failure, and are never shared with anyone else."
+msgstr ""
+
+#: includes/clases/class-apg-backup-textos.php:374
+msgid "If the backups go to Google Drive, Dropbox, OneDrive or Box: the access to the account is granted and renewed through the server of APG Backup Suite (artprojectgroup.es), which sees that permission but never the backups. Name the provider and its country in your text."
+msgstr ""
+
+#. translators: %s: name of a plugin.
+#: includes/clases/class-apg-backup-vecinos.php:115
+#, php-format
+msgid "%s is changing this website right now. Wait until it ends and try again."
+msgstr ""
+
+#: includes/clases/class-apg-backup-vecinos.php:132
+msgid "The test environment of APG Backup Suite"
+msgstr ""
+
+#: includes/clases/relevo/class-apg-backup-relevo-snapshot.php:108
+msgid "the cloud of WPMU DEV (stop the schedule of Snapshot in its Hub too)"
+msgstr ""
+
+#. translators: %s: name of the destination.
+#: includes/clases/relevo/class-apg-backup-relevo-updraft.php:357
+#, php-format
+msgid "%s (from UpdraftPlus)"
+msgstr ""
+
+#: includes/clases/relevo/class-apg-backup-relevo-updraft.php:389
+msgid "Email"
+msgstr ""
+
+#: includes/cuadro-informacion.php:20
+msgid "Follow us:"
+msgstr ""
+
+#: includes/cuadro-informacion.php:27
+msgid "More plugins:"
+msgstr ""
+
+#: includes/cuadro-informacion.php:34
+msgid "Contact us:"
+msgstr ""
+
+#: includes/integraciones/class-apg-backup-mainwp.php:142
+msgid "Unknown APG Backup Suite action."
+msgstr ""
+
+#: includes/integraciones/class-apg-backup-mainwp.php:214
+msgid "This needs the full version of APG Backup Suite with an active license."
+msgstr ""
+
+#: includes/integraciones/class-apg-backup-mainwp.php:384
+msgid "The backup must be full, files or db."
+msgstr ""
+
+#: includes/integraciones/class-apg-backup-mainwp.php:397
+msgid "Backup started. It goes on in the background on the site."
+msgstr ""
+
+#: includes/integraciones/class-apg-backup-mainwp.php:408
+msgid "Nothing is running on the site."
+msgstr ""
+
+#: includes/integraciones/class-apg-backup-mainwp.php:410
+msgid "Cancelled. The step that is running finishes and stops."
+msgstr ""

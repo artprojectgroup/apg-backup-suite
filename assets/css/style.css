@@ -1,0 +1,678 @@
+@charset "UTF-8";
+@import url(../fonts/stylesheet.css);
+
+/* Icon fonts made with IcoMoon and the prefix "apg-" (an Avada custom icon set, for example) give
+   every class that starts with apg- their icon font with !important, and text turns into missing
+   glyphs. The classes of the plugin keep the font of the page around them; not the Dashicons,
+   which carry a class of the plugin for their colour and need their own font. */
+:root [class^="apg-backup"]:not(.dashicons):not(.dashicons-before),
+:root [class*=" apg-backup"]:not(.dashicons):not(.dashicons-before) {
+    font-family: inherit !important;
+}
+:root .dashicons[class*=" apg-backup"],
+:root .dashicons[class*=" apg-backup"]::before,
+:root .dashicons-before[class*=" apg-backup"]::before {
+    font-family: dashicons !important;
+}
+
+/*General*/
+table.apg-backup-table,
+.cabecera {
+    clear: none;
+    width: 79%;
+    max-width: 586px;
+}
+
+.imagen {
+    border-left: 4px solid #d9001d;
+    max-width: 100%;
+    display: block;
+}
+
+.imagen:hover,
+div.informacion a:hover {
+    opacity: 0.8;
+}
+
+/* White label of an agency: its logo, without the red line of Art Project Group, or its name. */
+.apg-backup-marca-cabecera .imagen {
+    border-left: 0;
+    max-height: 120px;
+    width: auto;
+}
+
+.apg-backup-marca-cabecera .imagen:hover {
+    opacity: 1;
+}
+
+.apg-backup-marca-nombre {
+    font-size: 23px;
+    font-weight: 600;
+    margin: 0 0 12px;
+}
+
+div.informacion .genericon,
+div.informacion .artprojectgroup {
+    width: 15px;
+    height: 15px;
+    font-size: 15px;
+}
+
+div.informacion {
+    background-color: #101254;
+    padding: 10px;
+    text-align: center;
+    border-left: 4px solid #d9001d;
+    color: #fff;
+}
+
+div.informacion div.fila {
+    padding: 10px 10px 0px;
+    margin: 10px auto 0px;
+    max-width: 190px;
+}
+
+div.informacion div.fila,
+div.informacion div.columna:nth-child(2n) {
+    border-top: 1px solid #fff;
+}
+
+div.informacion div.fila:first-child {
+    border: none;
+    margin-top: 0px;
+}
+
+div.informacion div.fila.final {
+    padding: 10px;
+    margin: 0px auto 10px;
+}
+
+div.informacion a {
+    text-decoration: none;
+    color: #fff;
+}
+
+.genericon-x-alt::before {
+    content: "𝕏";
+    display: block;
+    line-height: 11px;
+}
+
+table.apg-backup-table textarea,
+table.apg-backup-table input[type=text],
+table.apg-backup-table input[type=password],
+table.apg-backup-table input[type=number] {
+    min-width: auto;
+    max-width: 100%;
+}
+
+table.apg-backup-table textarea {
+    min-height: 200px;
+}
+
+/* The info box, as in WPOptimizing: a column on the right that stays in view while the page
+   scrolls; on a phone, under the content, so that the screen opens on what it is for. */
+.apg-backup-page {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.rtl .apg-backup-page {
+    flex-direction: row-reverse;
+}
+
+#formulario {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.apg-backup-aside {
+    order: 2;
+    flex: 0 0 15%;
+    max-width: 220px;
+    position: sticky;
+    top: calc( var( --wp-admin--admin-bar--height, 32px ) + 18px );
+}
+
+@media screen and (max-width: 806px) {
+    .apg-backup-page {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    table.apg-backup-table,
+    .cabecera {
+        width: 100%;
+    }
+
+    .apg-backup-aside {
+        position: static;
+        flex: 0 0 auto;
+        max-width: none;
+    }
+
+    div.informacion {
+        display: table;
+        margin: 0px 0px 10px 0px;
+        width: min(calc(100vw - 20px), 586px);
+        max-width: 586px;
+        box-sizing: border-box;
+    }
+
+    div.informacion div.fila {
+        display: table-row;
+        width: 100%;
+    }
+
+    div.informacion div.columna {
+        display: table-cell;
+        width: 50%;
+        padding: 10px;
+    }
+
+    div.informacion div.fila,
+    div.informacion div.columna {
+        border-top: 1px solid #fff;
+    }
+
+    div.informacion div.fila:first-child,
+    div.informacion div.fila:first-child div.columna {
+        border: none;
+        margin-top: 0px;
+    }
+}
+
+/* Colours of the plugin: the accent of the admin colour scheme of the user (see
+   apg_backup_color_del_esquema()) and the colours of WordPress for success and errors. */
+.apg-backup {
+    --apg-backup-ok: #00a32a;
+    --apg-backup-error: #d63638;
+    --apg-backup-warning-bg: #fcf9e8;
+    --apg-backup-error-bg: #fcf0f1;
+}
+
+/* Backups */
+.apg-backup-status .spinner {
+    float: none;
+    margin: 0 4px 0 0;
+}
+
+.apg-backup-status.card {
+    max-width: none;
+}
+
+.apg-backup-inline {
+    display: inline;
+}
+
+.apg-backup-test-result.is-ok {
+    color: var(--apg-backup-ok);
+}
+
+.apg-backup-test-result.is-error {
+    color: var(--apg-backup-error);
+}
+
+
+
+.apg-backup details summary {
+    cursor: pointer;
+    margin: 8px 0;
+}
+
+/* Destinations: every cell on one line; the table scrolls sideways when it does not fit
+   (.apg-backup-table-scroll). Only the answer of a test wraps, under the buttons. */
+.apg-backup-destinations th,
+.apg-backup-destinations td {
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.apg-backup-destinations .apg-backup-test-result {
+    white-space: normal;
+    min-width: 16em;
+    max-width: 28em;
+}
+
+/* Edit, Test and Delete in one row; the answer of the test under them. */
+.apg-backup-row-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px 10px;
+}
+
+.apg-backup-row-actions .apg-backup-dialog {
+    flex-basis: 100%;
+}
+
+.apg-backup-test-result {
+    margin-top: 6px;
+}
+
+.apg-backup-test-result:empty {
+    display: none;
+}
+
+table.apg-backup-table textarea.code {
+    font-family: Consolas, Monaco, monospace;
+    min-height: 100px;
+}
+
+/* Lists on small screens: every row a card, every cell a line with its label. */
+@media screen and (max-width: 782px) {
+    table.apg-backup-responsive thead {
+        display: none;
+    }
+
+    table.apg-backup-responsive,
+    table.apg-backup-responsive tbody,
+    table.apg-backup-responsive tr,
+    table.apg-backup-responsive td {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    table.apg-backup-responsive td {
+        padding: 4px 10px;
+    }
+
+    table.apg-backup-responsive td[data-label]::before {
+        content: attr(data-label) ": ";
+        font-weight: 600;
+    }
+}
+
+/* SelectWoo with the size, border and focus of the native fields of the administration. */
+#formulario .select2-container .select2-selection--single,
+#formulario .select2-container .select2-selection--multiple {
+	min-height: 40px;
+	border: 1px solid #949494;
+	border-radius: 2px;
+	font-size: 14px;
+}
+#formulario .select2-container .select2-selection--single {
+	height: 40px;
+}
+#formulario .select2-container .select2-selection--single .select2-selection__rendered {
+	line-height: 38px;
+	padding-left: 12px;
+	padding-right: 32px;
+	color: #1e1e1e;
+}
+#formulario .select2-container .select2-selection--single .select2-selection__arrow {
+	height: 38px;
+	right: 6px;
+}
+#formulario .select2-container .select2-selection--multiple .select2-selection__rendered {
+	padding: 4px 8px;
+}
+#formulario .select2-container .select2-search--inline .select2-search__field {
+	min-height: 28px;
+	margin-top: 2px;
+	font-size: 14px;
+}
+#formulario .select2-container--focus .select2-selection,
+#formulario .select2-container--open .select2-selection {
+	border-color: var(--wp-admin-theme-color, #3858e9);
+	box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #3858e9);
+	outline: 2px solid transparent;
+}
+.select2-container--open .select2-dropdown {
+	border-color: #949494;
+	border-radius: 2px;
+}
+.select2-container .select2-results__option {
+	font-size: 14px;
+	padding: 8px 12px;
+}
+.select2-container .select2-search--dropdown .select2-search__field {
+	min-height: 32px;
+	border: 1px solid #949494;
+	border-radius: 2px;
+}
+/* The selector and its button, on one line and with the same height. */
+#formulario .apg-backup-add p {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+/* Activity: the level as a badge with its word, the data as a compact list. */
+.apg-backup-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 10px;
+	font-size: 12px;
+	line-height: 1.6;
+	font-weight: 600;
+	white-space: nowrap;
+	background: #f0f0f1;
+	color: #1d2327;
+}
+.apg-backup-badge-info { background: #e5f2fa; color: #0a4b78; }
+.apg-backup-badge-warning { background: #fcf0d7; color: #6e4500; }
+.apg-backup-badge-error { background: #fbe7e7; color: #8a1f1f; }
+.apg-backup-badge-debug { background: #f0f0f1; color: #50575e; }
+.apg-backup-details {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 2px 10px;
+	margin: 0;
+	font-size: 12px;
+}
+.apg-backup-details dt { color: #50575e; }
+.apg-backup-details dd { margin: 0; word-break: break-word; }
+.apg-backup-run { font-size: 11px; }
+/* The columns take what their content needs: the message never ends up one letter wide. */
+.apg-backup-activity table.wp-list-table { table-layout: auto; }
+.apg-backup-activity .column-created { width: 10em; }
+.apg-backup-activity .apg-backup-time { color: #50575e; }
+.apg-backup-activity .column-level { width: 1%; white-space: nowrap; }
+.apg-backup-activity .column-kind { width: 1%; min-width: 9em; }
+.apg-backup-activity .column-message { min-width: 10em; font-weight: 500; }
+.apg-backup-activity .column-context { min-width: 12em; max-width: 26em; }
+.apg-backup-activity .apg-backup-details { grid-template-columns: minmax(6em, max-content) minmax(0, 1fr); }
+/* List of backups: the same list as Activity, with its own columns. */
+.apg-backup-points .column-created { width: 9em; white-space: nowrap; }
+.apg-backup-points .column-content { min-width: 9em; }
+.apg-backup-points .column-why { min-width: 12em; }
+.apg-backup-points .column-size { width: 1%; white-space: nowrap; }
+.apg-backup-points .column-actions { min-width: 16em; }
+.apg-backup-points .apg-backup-kept-filter { display: inline-flex; align-items: center; gap: 4px; }
+.apg-backup-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.apg-backup-filters input[type="date"] { min-height: 30px; }
+.apg-backup-inline-form p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+/* Side menu, copied from WPOptimizing: the screens in groups on the left, the content on the
+   right, a button at the foot that folds the menu to its icons, and a dark button on a phone. */
+.apg-backup-layout { display: flex; gap: 20px; align-items: flex-start; margin-top: 14px; }
+.apg-backup-sidebar { flex: 0 0 210px; }
+.apg-backup-sidebar ul { margin: 0; padding: 0; list-style: none; }
+.apg-backup-sidebar li { margin: 0 0 2px; }
+.apg-backup-nav-group { margin: 0 0 10px; }
+.apg-backup-nav-label { display: block; margin: 0 0 2px; padding: 0 12px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #646970; }
+.apg-backup-nav-item {
+	display: flex; align-items: center; gap: 8px; padding: 9px 12px;
+	border: 1px solid transparent; border-left: 3px solid transparent; border-radius: 4px;
+	background: none; color: #1d2327; text-decoration: none; font-size: 13px; line-height: 1.3;
+}
+.apg-backup-nav-item:hover { background: #f0f0f1; color: #1d2327; }
+.apg-backup-nav-item:focus { box-shadow: 0 0 0 2px #2271b1; outline: 2px solid transparent; }
+.apg-backup-nav-item .dashicons { flex: 0 0 20px; color: #787c82; }
+.apg-backup-nav-item.is-active,
+.apg-backup-nav-item.is-active:hover { background: #fff; border-color: #c3c4c7; border-left-color: #2271b1; font-weight: 600; }
+.apg-backup-nav-item.is-active .dashicons { color: #2271b1; }
+.apg-backup-sidebar .skip-link:focus { position: static; display: block; width: auto; height: auto; clip: auto; clip-path: none; margin: 0 0 8px; padding: 8px 12px; background: #fff; box-shadow: 0 0 0 2px #2271b1; }
+.apg-backup-content { flex: 1 1 auto; min-width: 0; }
+.apg-backup-content:focus { outline: none; }
+.apg-backup-content > h2:first-child { margin-top: 0; }
+/* Each part of a screen with its own button (a form of its own) starts with a line above its
+   heading, so it reads apart from the one before; not the first part, right under the title. */
+.apg-backup-content > h3 { margin: 2.5em 0 .75em; padding-top: 1.5em; border-top: 1px solid #dcdcde; font-size: 1.15em; }
+.apg-backup-content > h2 + h3,
+.apg-backup-content > h2 + p + h3,
+.apg-backup-content > h2 + .notice + h3 { margin-top: 1em; padding-top: 0; border-top: 0; }
+/* The sub-menu of a tab with several parts, as in WPOptimizing: the bar between the links drawn
+   here (as text it would sit loose inside the <ul>), and the part below it without the line. */
+.apg-backup-content .apg-backup-subsubsub { margin: 4px 0 14px; float: none; }
+.apg-backup-content .apg-backup-subsubsub li + li::before { content: "|"; margin: 0 .4em; color: #646970; }
+.apg-backup-content > br.clear + h3,
+.apg-backup-content > br.clear + p + h3 { margin-top: 1em; padding-top: 0; border-top: 0; }
+/* The button at the foot that folds and unfolds the menu. */
+.apg-backup-sidebar-toggle { display: flex; align-items: center; gap: 8px; width: 100%; margin: 10px 0 0; padding: 9px 12px; border: 1px solid transparent; border-radius: 4px; background: none; color: #646970; cursor: pointer; font-size: 13px; text-align: left; }
+.apg-backup-sidebar-toggle[hidden] { display: none; }
+.apg-backup-sidebar-toggle:hover { border-color: #c3c4c7; background: #f0f0f1; color: #1d2327; }
+.apg-backup-sidebar-toggle:focus { box-shadow: 0 0 0 2px #2271b1; outline: 2px solid transparent; }
+.apg-backup-sidebar-toggle .dashicons { transition: transform .2s ease; }
+/* Folded: only the icons, each with its name as a tooltip and for screen readers; a thin line
+   between the groups instead of their names. */
+.apg-backup-layout.is-collapsed .apg-backup-sidebar { flex-basis: 48px; }
+.apg-backup-layout.is-collapsed .apg-backup-nav-label { display: none; }
+.apg-backup-layout.is-collapsed .apg-backup-nav-text { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.apg-backup-layout.is-collapsed .apg-backup-nav-group + .apg-backup-nav-group { border-top: 1px solid #dcdcde; padding-top: 6px; }
+.apg-backup-layout.is-collapsed .apg-backup-nav-item { justify-content: center; padding: 9px 0; }
+.apg-backup-layout.is-collapsed .apg-backup-sidebar-toggle { justify-content: center; padding: 9px 0; }
+.apg-backup-layout.is-collapsed .apg-backup-sidebar-toggle .dashicons { transform: rotate(180deg); }
+.apg-backup-mobile-toggle { display: none; }
+@media (prefers-reduced-motion: reduce) {
+	.apg-backup-sidebar-toggle .dashicons { transition: none; }
+}
+/* Phone: a full-width dark button with the name of the screen; it opens the menu as a dark list
+   of large lines, the current screen in blue. */
+@media screen and (max-width: 782px) {
+	.apg-backup-layout, .apg-backup-layout.is-collapsed { flex-direction: column; gap: 6px; }
+	.apg-backup-sidebar, .apg-backup-layout.is-collapsed .apg-backup-sidebar, .apg-backup-content { flex-basis: auto; width: 100%; }
+	.apg-backup-sidebar-toggle { display: none !important; }
+	.apg-backup-layout .apg-backup-nav-text { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
+	/* The button stays at the top of the screen while the page scrolls, under the admin bar. */
+	.apg-backup-js .apg-backup-sidebar { position: sticky; top: var( --wp-admin--admin-bar--height, 46px ); z-index: 50; }
+	.apg-backup-js.is-mobile-open .apg-backup-menu { max-height: calc( 100vh - var( --wp-admin--admin-bar--height, 46px ) - 60px ); overflow-y: auto; overscroll-behavior: contain; }
+	.apg-backup-js .apg-backup-mobile-toggle { display: flex; justify-content: flex-start; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 12px 14px; border: 0; border-radius: 4px; background: #1d2327; font-size: 15px; color: #fff; text-align: left; cursor: pointer; }
+	.apg-backup-js .apg-backup-mobile-toggle .dashicons { color: #fff; }
+	.apg-backup-js .apg-backup-mobile-toggle:focus { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #2271b1; outline: 2px solid transparent; }
+	.apg-backup-js .apg-backup-menu { display: none; }
+	.apg-backup-js.is-mobile-open .apg-backup-menu { display: block; margin: 4px 0 0; padding: 4px; border-radius: 4px; background: #1d2327; }
+	.apg-backup-js.is-mobile-open .apg-backup-nav-group { margin: 0; padding: 0; border: 0; }
+	.apg-backup-js.is-mobile-open .apg-backup-nav-label { display: block; padding: 10px 16px 2px; color: #a7aaad; }
+	.apg-backup-js.is-mobile-open .apg-backup-nav-item { justify-content: flex-start; gap: 10px; min-height: 44px; padding: 11px 16px; border: 0; border-radius: 3px; color: #f0f0f1; font-size: 15px; box-sizing: border-box; }
+	.apg-backup-js.is-mobile-open .apg-backup-nav-item .dashicons { color: #f0f0f1; }
+	.apg-backup-js.is-mobile-open .apg-backup-nav-item:hover,
+	.apg-backup-js.is-mobile-open .apg-backup-nav-item:focus { background: #2c3338; color: #72aee6; }
+	.apg-backup-js.is-mobile-open .apg-backup-nav-item:hover .dashicons { color: #72aee6; }
+	.apg-backup-js.is-mobile-open .apg-backup-nav-item:focus { box-shadow: inset 0 0 0 2px #72aee6; }
+	.apg-backup-js.is-mobile-open .apg-backup-nav-item.is-active { background: #2271b1; color: #fff; }
+	.apg-backup-js.is-mobile-open .apg-backup-nav-item.is-active .dashicons { color: #fff; }
+}
+
+/* Settings: every field as wide as its column and as tall as the others, every description
+   across the whole column, every action (a password and its button) on one line. */
+.apg-backup-content table.apg-backup-table { width: 100%; max-width: none; }
+.apg-backup-content .form-table td input[type="text"],
+.apg-backup-content .form-table td input[type="email"],
+.apg-backup-content .form-table td input[type="url"],
+.apg-backup-content .form-table td input[type="password"],
+.apg-backup-content .form-table td input[type="number"],
+.apg-backup-content .form-table td input[type="time"],
+.apg-backup-content .form-table td input[type="date"],
+.apg-backup-content .form-table td select,
+.apg-backup-content .form-table td textarea,
+/* One width for every field, as in WPOptimizing: 420 px, the whole column on a phone. */
+.apg-backup-content .form-table td .select2-container { width: 100% !important; max-width: 420px; }
+@media screen and (max-width: 782px) {
+	.apg-backup-content .form-table td input, .apg-backup-content .form-table td select, .apg-backup-content .form-table td textarea,
+	.apg-backup-content .form-table td .select2-container { max-width: none; }
+	.apg-backup-content .form-table td .apg-backup-with-unit input,
+	.apg-backup-content .form-table td .apg-backup-range input { flex: 1 1 auto; width: auto; }
+	.apg-backup-content .form-table td .apg-backup-range .select2-container { flex: 1 1 auto; width: auto !important; }
+}
+.apg-backup-content .form-table td p.description,
+.apg-backup-content p.description { max-width: none; }
+.apg-backup-content .form-table td fieldset label { display: inline-block; margin: 2px 0; }
+.apg-backup-with-unit, .apg-backup-range { display: flex; align-items: center; gap: 8px; }
+/* A field with text after it (days, an hour to another) keeps a fixed width: the text stays by
+   the number instead of at the far end of the row. */
+.apg-backup-content .form-table td .apg-backup-with-unit input,
+.apg-backup-content .form-table td .apg-backup-range input { flex: 0 0 12rem; width: 12rem; max-width: 100%; min-width: 0; }
+/* The two lists of hours of a window, side by side and as wide as a field with its unit. */
+.apg-backup-content .form-table td .apg-backup-range select,
+.apg-backup-content .form-table td .apg-backup-range .select2-container { flex: 0 1 12rem; width: 12rem !important; max-width: 100%; min-width: 0; }
+.apg-backup-unit { flex: 0 0 auto; color: #50575e; }
+.apg-backup-action-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.apg-backup-action-row .button { min-height: 40px; min-width: 12em; text-align: center; }
+.apg-backup-action-row > p.description { flex: 1 0 100%; margin: 0; }
+.apg-backup-action-row .submit { margin: 0; padding: 0; }
+/* Save, Test and Delete of a destination, in one row. */
+.apg-backup-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.apg-backup-form-actions + .apg-backup-test-result { margin-top: 0; }
+.apg-backup-content .form-table .button { min-height: 40px; }
+
+
+/* Home: the state in one line, three cards and the destinations. */
+.apg-backup-health { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 16px; padding: 12px 16px; border: 1px solid #c3c4c7; border-left-width: 4px; border-radius: 4px; background: #fff; }
+.apg-backup-health p { margin: 0; }
+.apg-backup-health ul { margin: 6px 0 0; padding-left: 0; list-style: none; }
+.apg-backup-health li { margin: 4px 0; }
+.apg-backup-health .dashicons { font-size: 24px; width: 24px; height: 24px; }
+.apg-backup-health.is-good { border-left-color: #00a32a; }
+.apg-backup-health.is-good .dashicons { color: #00a32a; }
+.apg-backup-health.is-recommended { border-left-color: #dba617; }
+.apg-backup-health.is-recommended .dashicons { color: #996800; }
+.apg-backup-health.is-critical { border-left-color: #d63638; }
+.apg-backup-health.is-critical .dashicons { color: #d63638; }
+.apg-backup-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 16px 0; }
+.apg-backup-card { padding: 14px 16px; border: 1px solid #c3c4c7; border-radius: 4px; background: #fff; }
+.apg-backup-card h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: #50575e; }
+.apg-backup-card p { margin: 4px 0; }
+.apg-backup-card .apg-backup-big { font-size: 22px; line-height: 1.3; font-weight: 600; color: #1d2327; }
+.apg-backup-recent { margin: 0; }
+.apg-backup-recent li { margin: 6px 0; }
+
+/* Explorer of the files of a backup. */
+.apg-backup-explorer { margin: 8px 0 16px; }
+.apg-backup-explorer-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 8px; }
+.apg-backup-explorer-bar .search-box { float: none; margin: 0; }
+.apg-backup-explorer-search { min-width: 320px; }
+.apg-backup-crumbs { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.apg-backup-crumbs li { margin: 0; }
+.apg-backup-crumbs li + li::before { content: "/"; margin: 0 6px; color: #787c82; }
+.apg-backup-crumbs [aria-current] { font-weight: 600; }
+.apg-backup-explorer-table { table-layout: auto; }
+.apg-backup-explorer-table .check-column { width: 2.2em; }
+.apg-backup-explorer-name { word-break: break-all; }
+.apg-backup-explorer-name .dashicons { color: #787c82; font-size: 18px; width: 18px; height: 18px; vertical-align: text-bottom; }
+.apg-backup-explorer-table tbody { display: table-row-group; }
+.apg-backup-explorer-status { margin: 6px 0; color: #50575e; }
+.apg-backup-chosen { margin-top: 12px; padding: 10px 14px; border: 1px solid #c3c4c7; border-left: 4px solid #2271b1; background: #fff; }
+.apg-backup-chosen h4 { margin: 0 0 6px; font-size: 13px; }
+.apg-backup-chosen ul { margin: 0; max-height: 220px; overflow: auto; }
+.apg-backup-chosen li { margin: 3px 0; }
+.apg-backup-unpick { color: #b32d2e; font-size: 16px; line-height: 1; text-decoration: none; }
+@media screen and (max-width: 782px) { .apg-backup-explorer-search { min-width: 0; width: 100%; } }
+.apg-backup-card .apg-backup-ok { color: #00a32a; font-size: 22px; width: 22px; height: 22px; vertical-align: -3px; }
+.apg-backup-card .apg-backup-bad { color: #d63638; font-size: 22px; width: 22px; height: 22px; vertical-align: -3px; }
+.apg-backup-problems { margin: 6px 0 0; font-size: 12px; }
+.apg-backup-ud-kinds { margin: 12px 0; } .apg-backup-ud-kinds legend { font-weight: 600; margin-bottom: 4px; } .apg-backup-ud-kinds label { margin-right: 12px; }
+
+/* A fieldset is as wide as its widest content by default: never wider than its column. */
+.apg-backup-content fieldset { min-width: 0; }
+.apg-backup-content .select2-container { max-width: 100%; }
+.apg-backup-content select.apg-backup-select[multiple] + .select2-container { width: 100% !important; max-width: 420px; }
+
+/* Windows (a destination to delete), as the dialogs of WPOptimizing. */
+/* Closed, hidden whatever another plugin says of dialog (a dialog { display: block } of a
+   plugin loaded on every screen left it open and over the form). Open, centred in the window. */
+.apg-backup-dialog:not([open]) { display: none !important; }
+.apg-backup-dialog[open] { display: block !important; position: fixed !important; inset: 0 !important; margin: auto !important; height: fit-content; max-height: calc(100vh - 64px); overflow: auto; z-index: 100100; }
+.apg-backup-dialog { max-width: 520px; width: calc(100% - 32px); padding: 20px 24px; border: 1px solid #dcdcde; border-radius: 8px; background: #fff; color: inherit; box-shadow: 0 8px 30px rgba(0, 0, 0, .2); }
+.apg-backup-dialog::backdrop { background: rgba(0, 0, 0, .45); }
+.apg-backup-dialog h2 { margin-top: 0; font-size: 1.3em; overflow-wrap: anywhere; }
+.apg-backup-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.apg-backup-dialog-actions .button { min-height: 40px; }
+.wp-core-ui .apg-backup-dialog .apg-backup-button-delete { background: #d63638; border-color: #d63638; color: #fff; }
+.wp-core-ui .apg-backup-dialog .apg-backup-button-delete:hover,
+.wp-core-ui .apg-backup-dialog .apg-backup-button-delete:focus { background: #b32d2e; border-color: #b32d2e; color: #fff; }
+.wp-core-ui .apg-backup-dialog .apg-backup-button-delete:focus { box-shadow: 0 0 0 1px #fff, 0 0 0 3px #b32d2e; }
+@media screen and (max-width: 480px) { .apg-backup-dialog-actions .button { flex: 1 1 100%; } }
+/* "Copied" beside a read-only field after a click. */
+.apg-backup-copied { display: inline-block; margin-top: 4px; color: #1a7a34; font-weight: 600; }
+.apg-backup-copied:empty { display: none; }
+
+/* Activity: the list of WPOptimizing. Compact filters side by side, all 32 px tall and aligned
+   to the top so the Filter button never drops below them; the table scrolls sideways inside its
+   box while the filters and the pages stay in view. */
+.apg-backup-activity .tablenav { height: auto; }
+.apg-backup-activity .tablenav .actions.apg-backup-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 8px 4px 0; overflow: visible; }
+/* The filters take their own line and the pages go under them on the right: side by side they
+   pushed the Filter button to a line of its own. */
+.apg-backup-activity .tablenav.top .actions.apg-backup-filters { float: none; width: 100%; box-sizing: border-box; margin-bottom: 6px; }
+#formulario .apg-backup-activity .apg-backup-filters .select2-container { display: inline-block; width: auto !important; min-width: 120px; max-width: 320px; vertical-align: top; }
+#formulario .apg-backup-activity .apg-backup-filters .select2-container .select2-selection--single { min-height: 32px; height: 32px; }
+#formulario .apg-backup-activity .apg-backup-filters .select2-container .select2-selection--single .select2-selection__rendered { line-height: 30px; }
+#formulario .apg-backup-activity .apg-backup-filters .select2-container .select2-selection--single .select2-selection__arrow { height: 30px; }
+.apg-backup-activity .apg-backup-filters select { max-width: 220px; min-height: 32px; }
+.apg-backup-activity .apg-backup-dates { display: inline-flex; align-items: center; gap: 6px; }
+.apg-backup-activity .apg-backup-dates input[type="date"] { width: 10.5em; min-height: 32px; }
+.apg-backup-activity .apg-backup-filters .button { min-height: 32px; margin: 0; }
+.apg-backup-activity .apg-backup-search { display: flex; justify-content: flex-end; }
+.apg-backup-activity .search-box #search-submit { display: inline-flex; align-items: center; gap: 5px; }
+.apg-backup-activity .search-box #search-submit .dashicons { display: none; }
+.apg-backup-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; clear: both; }
+.apg-backup-table-scroll > .wp-list-table { width: auto; min-width: 100%; table-layout: auto; }
+@media screen and (max-width: 782px) {
+	.apg-backup-activity .search-box { float: none; display: flex; flex-wrap: nowrap; gap: 8px; align-items: stretch; width: 100%; margin-bottom: 10px; position: static; height: auto; }
+	.apg-backup-activity .search-box input[type="search"] { flex: 1 1 0; min-width: 0; height: 40px; box-sizing: border-box; width: auto; margin: 0; }
+	.apg-backup-activity .search-box #search-submit { flex: 0 0 auto; justify-content: center; height: 40px; box-sizing: border-box; padding: 0 14px; margin: 0; }
+	.apg-backup-activity .search-box #search-submit .dashicons { display: inline-block; }
+	.apg-backup-activity .search-box #search-submit .apg-backup-search-label { display: none; }
+	.apg-backup-activity .tablenav .actions.apg-backup-filters { display: flex; float: none; width: 100%; padding-right: 0; }
+	.apg-backup-activity .apg-backup-dates { display: flex; flex: 1 1 100%; min-width: 0; }
+	.apg-backup-activity .apg-backup-dates input[type="date"] { flex: 1 1 0; width: auto; min-width: 0; }
+	.apg-backup-activity .tablenav-pages { display: flex !important; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 4px; white-space: nowrap; float: none; width: 100%; height: auto; margin: 10px 0; }
+	.apg-backup-activity .tablenav-pages .pagination-links { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 4px; }
+	.apg-backup-activity .tablenav-pages .paging-input { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+	.apg-backup-activity .tablenav-pages .current-page { width: 3em !important; padding: 4px; }
+	/* Every column visible and the table scrolling sideways, not the columns of WordPress
+	   folded behind a toggle. */
+	.apg-backup-table-scroll .wp-list-table { display: table !important; }
+	.apg-backup-table-scroll .wp-list-table thead,
+	.apg-backup-table-scroll .wp-list-table tfoot { display: table-header-group !important; }
+	.apg-backup-table-scroll .wp-list-table tfoot { display: table-footer-group !important; }
+	.apg-backup-table-scroll .wp-list-table tbody { display: table-row-group !important; }
+	.apg-backup-table-scroll .wp-list-table tr { display: table-row !important; }
+	.apg-backup-table-scroll .wp-list-table tr > * { display: table-cell !important; position: static !important; width: auto !important; float: none !important; }
+	.apg-backup-activity .column-created, .apg-backup-activity .column-kind { white-space: nowrap; }
+	.apg-backup-activity .column-message { min-width: 12em; }
+	.apg-backup-activity .column-context { min-width: 16em; }
+	.apg-backup-table-scroll .wp-list-table .toggle-row { display: none !important; }
+	.apg-backup-table-scroll .wp-list-table td::before { display: none !important; }
+	.apg-backup-table-scroll .wp-list-table td { padding: 8px 10px !important; }
+}
+/* The number per page needs only two digits of room. */
+#formulario .apg-backup-activity .apg-backup-filters #apg-backup-pp + .select2-container { min-width: 70px; }
+/* On a phone the fields with text after them share the line with it. */
+@media screen and (max-width: 782px) {
+	.apg-backup-content .form-table td .apg-backup-with-unit input,
+	.apg-backup-content .form-table td .apg-backup-range input { flex: 1 1 0; width: auto; min-width: 0; }
+}
+
+/* First steps assistant: one block per question, the sub-options under their choice. */
+.apg-backup-wizard-step { margin: 0 0 1.5em; padding: 0 0 1em; border-bottom: 1px solid #dcdcde; }
+/* Without the side padding of the browsers the title starts where its fields do. */
+.apg-backup-wizard-step legend { padding: 0; }
+.apg-backup-wizard-step legend h3 { margin: 0.5em 0; }
+/* One width for every field, as in the settings. With !important and the id: plugins that load
+   their styles on every screen force the selectors to 100 %, over the width they ask for. */
+#formulario .apg-backup-wizard-step input[type="text"],
+#formulario .apg-backup-wizard-step input[type="password"],
+#formulario .apg-backup-wizard-step input[type="time"],
+#formulario .apg-backup-wizard-step select:not(.select2-hidden-accessible) { box-sizing: border-box; width: 100%; max-width: 420px; min-height: 40px; margin: 0; }
+#formulario .apg-backup-wizard-step .select2-container,
+#formulario .apg-backup-add .select2-container { width: 100% !important; max-width: 420px !important; }
+@media screen and (max-width: 782px) {
+	#formulario .apg-backup-wizard-step input[type="text"],
+	#formulario .apg-backup-wizard-step input[type="password"],
+	#formulario .apg-backup-wizard-step input[type="time"],
+	#formulario .apg-backup-wizard-step select:not(.select2-hidden-accessible) { max-width: none; }
+	#formulario .apg-backup-wizard-step .select2-container,
+	#formulario .apg-backup-add .select2-container { max-width: none !important; }
+	/* The boxes are bigger on a phone than the line they are on. */
+	.apg-backup-wizard-step input[type="checkbox"] { margin-top: 5px; margin-bottom: 5px; }
+}
+.apg-backup-wizard-sub { margin-left: 24px; }
+.apg-backup-wizard-offer .apg-backup-inline-form p { margin: 0.5em 0; }
+
+/* Restore a day: the date and its button in a line, and under them the backups found. */
+.apg-backup-day { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.apg-backup-day input[type="date"] { width: 11em; min-height: 32px; }
+.apg-backup-day-found { max-width: 620px; padding: 4px 16px; }
+.apg-backup-day-found ul { margin: 0; }
+.apg-backup-day-found li { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 10px 0; border-top: 1px solid #dcdcde; }
+.apg-backup-day-found li .button { flex: 0 0 auto; }
+@media screen and (max-width: 782px) {
+	.apg-backup-day input[type="date"] { flex: 1 1 0; width: auto; min-width: 0; min-height: 40px; }
+}

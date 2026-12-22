@@ -1,0 +1,774 @@
+<?php
+/**
+ * Runner of the jobs: backups and restores, in short steps that resume.
+ *
+ * @package APG_Backup_Suite
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Runs one job at a time across as many requests as it takes.
+ *
+ * A job is a list of phases (APG_Backup_Fase). Each request runs the current phase until the
+ * step is spent (the setting "seconds per step"), saves the state and asks for the next request.
+ * No request ever runs long enough to hit the time limit of the host, and a request that dies
+ * halfway (a timeout, a restart of PHP) only loses its own step: the next one starts again from
+ * the last saved state.
+ *
+ * The next request is asked for in two ways, because neither is always available:
+ *
+ * - A request of the site to itself (loopback), answered at once and run in the background.
+ * - A scheduled event a little later, the watchdog: if the loopback never arrives, WP-Cron (or a
+ *   real cron calling wp-cron.php, or the external trigger) carries on.
+ *
+ * The job is kept in APG_Backup_State, never in an option: see there why.
+ *
+ * Only one step runs at a time: a lock of the database (GET_LOCK) is held during the step. The
+ * database frees it by itself if the request dies, so a crashed step never blocks the job.
+ */
+final class APG_Backup_Runner {
+
+	/**
+	 * Name of the current job in APG_Backup_State.
+	 */
+	const OPTION = 'job';
+
+	/**
+	 * Name of the last finished job in APG_Backup_State, for the screens.
+	 */
+	const OPTION_LAST = 'last_job';
+
+	/**
+	 * State key of a request to cancel (the ID of the job).
+	 */
+	const OPTION_CANCEL = 'cancel';
+
+	/**
+	 * State key of a job set aside for a more urgent one, taken up again when that one ends.
+	 */
+	const OPTION_PARKED = 'parked';
+
+	/**
+	 * Types of job that give way to an urgent one: they only read, so stopping them between two
+	 * steps and going on later changes nothing. A restore test of a big site lasts hours, and while
+	 * it ran every update went on without its backup (seen on a real site: six, the core among them).
+	 */
+	const YIELDS = array( 'verify' );
+
+	/**
+	 * Phases in which a conversion of an old backup gives way too: until it writes its snapshot,
+	 * what it puts on the destination goes only to the history of its own run (backwards), never
+	 * to the mirror a backup reads and changes. A backup in between does not delete old backups
+	 * while it waits (APG_Backup_Fase_Retener), so nothing it relies on goes. Seen on a real site:
+	 * eight updates without their backup, one of them the core, while the old backups converted.
+	 */
+	const YIELDS_CONVERT = array( 'fetch', 'prepare', 'scan', 'files', 'database' );
+
+	/**
+	 * Watchdog event.
+	 */
+	const CRON_HOOK = 'apg_backup_paso';
+
+	/**
+	 * AJAX action of the loopback.
+	 */
+	const AJAX = 'apg_backup_paso';
+
+	/**
+	 * Seconds after which the watchdog takes over.
+	 */
+	const WATCHDOG = 90;
+
+	/**
+	 * Seconds a step may last beyond its own length before PHP ends it: far more than any
+	 * single call to a destination needs, so only one that hangs reaches it.
+	 */
+	const STEP_LIMIT = 300;
+
+	/**
+	 * Times a temporary error is retried before the job fails.
+	 */
+	const MAX_RETRIES = 5;
+
+	/**
+	 * Registers the hooks.
+	 *
+	 * @return void
+	 */
+	public static function hooks() {
+		add_action( self::CRON_HOOK, array( __CLASS__, 'step' ) );
+		add_action( 'wp_ajax_' . self::AJAX, array( __CLASS__, 'ajax' ) );
+		add_action( 'wp_ajax_nopriv_' . self::AJAX, array( __CLASS__, 'ajax' ) );
+	}
+
+	/**
+	 * Types of job and their phases.
+	 *
+	 * @return array Type => list of phase name => class name (or factory callable).
+	 */
+	public static function types() {
+		/**
+		 * Types of job and their phases, in order.
+		 *
+		 * @param array $types Type => array( phase name => class name or callable returning an
+		 *                     APG_Backup_Fase ).
+		 */
+		return (array) apply_filters( 'apg_backup_tipos', array() );
+	}
+
+	/**
+	 * The current job, or null.
+	 *
+	 * @return array|null
+	 */
+	public static function current() {
+		$job = APG_Backup_State::get( self::OPTION );
+		return is_array( $job ) && ! empty( $job['id'] ) ? $job : null;
+	}
+
+	/**
+	 * Whether a job is running.
+	 *
+	 * @return bool
+	 */
+	public static function busy() {
+		$job = self::current();
+		return $job && 'running' === $job['status'];
+	}
+
+	/**
+	 * Starts a job.
+	 *
+	 * @param string $type    Type of job (a key of types()).
+	 * @param array  $args    Arguments, kept in the state as $state['args'].
+	 * @param bool   $urgent  Whether a running job of YIELDS is set aside for this one (it goes on
+	 *                        when this one ends).
+	 * @param int    $patience Most seconds an urgent job waits for the step that is running (null =
+	 *                        a whole step): an update waits less, with the site in maintenance.
+	 * @return array|WP_Error The job, or why it did not start.
+	 */
+	public static function start( $type, array $args = array(), $urgent = false, $patience = null ) {
+		$types = self::types();
+		if ( empty( $types[ $type ] ) ) {
+			return new WP_Error( 'apg_backup_unknown_type', __( 'Unknown type of job.', 'apg-backup-suite' ) );
+		}
+		// Checking that nothing runs and writing the new job happen under the lock of the steps:
+		// a scheduled backup started by WP-Cron and a manual one started at the same instant
+		// would otherwise both see "free" and overwrite each other.
+		global $wpdb;
+		$lock = self::lock_name();
+		// An urgent job waits for the step that is running to end: a step lasts "seconds per step".
+		$wait = $urgent ? (int) APG_Backup_Settings::get( 'step_seconds' ) + 30 : 5;
+		if ( $urgent && null !== $patience ) {
+			$wait = max( 0, min( $wait, (int) $patience ) );
+		}
+		if ( ! (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, $wait ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Named lock.
+			return new WP_Error( 'apg_backup_busy', __( 'Another backup or restore is running. Wait for it to finish or cancel it.', 'apg-backup-suite' ) );
+		}
+		try {
+			$current = self::current();
+			if ( self::busy() ) {
+				// A scheduled backup that only waits for its hours gives way to any job, not only to an
+				// urgent one: on a real shop it took the slot back at the end of a backup
+				// before an update, and the test of the switch, started right after, found it busy.
+				$yields = $urgent ? self::yields( $current ) : self::waits_window( $current );
+				if ( ! $yields || APG_Backup_State::get( self::OPTION_PARKED ) || self::cancelled( $current ) ) {
+					return new WP_Error( 'apg_backup_busy', __( 'Another backup or restore is running. Wait for it to finish or cancel it.', 'apg-backup-suite' ) );
+				}
+				APG_Backup_State::set( self::OPTION_PARKED, $current );
+				APG_Backup_Log::add( 'info', 'The job gives way to a more urgent one and goes on after it', array( 'type' => $type ), $current['id'] );
+			}
+			$job = self::create( $type, $args );
+		} finally {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Named lock.
+		}
+
+		APG_Backup_Log::add( 'info', 'Job started', array( 'type' => $type ), $job['id'] );
+		/**
+		 * A backup or a restore started.
+		 *
+		 * @param array $job Job.
+		 */
+		do_action( 'apg_backup_trabajo_empezado', $job );
+		self::kick( $job );
+
+		return $job;
+	}
+
+	/**
+	 * Whether a running job may be set aside for an urgent one: one that only reads, or a
+	 * conversion before it writes its snapshot.
+	 *
+	 * @param array $job Job.
+	 * @return bool
+	 */
+	public static function yields( array $job ) {
+		$type = isset( $job['type'] ) ? (string) $job['type'] : '';
+		if ( in_array( $type, self::YIELDS, true ) ) {
+			return true;
+		}
+		// A scheduled backup that waits for its hours and has not taken a step yet has written
+		// nothing. On a real shop one started at 09:35 with hours from 01:00 to 07:00
+		// kept the place all day, and every backup before an update was refused.
+		if ( self::waits_window( $job ) ) {
+			return true;
+		}
+		$phase = isset( $job['phases'], $job['phase'] ) && isset( $job['phases'][ (int) $job['phase'] ] ) ? (string) $job['phases'][ (int) $job['phase'] ] : '';
+		return 'convert' === $type && in_array( $phase, self::YIELDS_CONVERT, true );
+	}
+
+	/**
+	 * Whether a job is a scheduled backup that waits for its hours and has not taken a step yet:
+	 * it has written nothing, so any other job may set it aside.
+	 *
+	 * @param array $job Job.
+	 * @return bool
+	 */
+	public static function waits_window( array $job ) {
+		$reason = isset( $job['state']['args']['reason'] ) ? (string) $job['state']['args']['reason'] : '';
+		return isset( $job['type'] ) && 'backup' === $job['type'] && empty( $job['steps'] ) && self::window_wait( $reason ) > 0;
+	}
+
+	/**
+	 * Writes a new job.
+	 *
+	 * @param string $type Type.
+	 * @param array  $args Arguments.
+	 * @return array
+	 */
+	private static function create( $type, array $args ) {
+		$types = self::types();
+		$job   = array(
+			'id'      => gmdate( 'YmdHis' ) . '-' . strtolower( wp_generate_password( 6, false, false ) ),
+			'type'    => $type,
+			'phases'  => array_keys( $types[ $type ] ),
+			'phase'   => 0,
+			'status'  => 'running',
+			'started' => time(),
+			'updated' => time(),
+			'steps'   => 0,
+			'retries' => 0,
+			'error'   => '',
+			'state'   => array( 'args' => $args ),
+		);
+		APG_Backup_State::set( self::OPTION, $job );
+		return $job;
+	}
+
+	/**
+	 * Cancels the running job. The phase that is running finishes its step and stops.
+	 *
+	 * @param string $id Only this job ('' for whichever runs).
+	 * @return bool Whether a job was cancelled.
+	 */
+	public static function cancel( $id = '' ) {
+		global $wpdb;
+		$job = self::current();
+		if ( ! $job || 'running' !== $job['status'] || ( '' !== (string) $id && (string) $job['id'] !== (string) $id ) ) {
+			return false;
+		}
+		// The request stays until the job really stops: a step running now sees it after its
+		// current phase call and closes the job itself; it can never bring it back.
+		APG_Backup_State::set( self::OPTION_CANCEL, $job['id'] );
+		APG_Backup_Log::add( 'warning', 'Job cancelled', array(), $job['id'] );
+
+		$lock = self::lock_name();
+		if ( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Named lock.
+			try {
+				// Only the job that was asked to stop: another one started meanwhile goes on.
+				$asked = $job['id'];
+				$job   = self::current();
+				if ( $job && 'running' === $job['status'] && $job['id'] === $asked ) {
+					$job['status'] = 'cancelled';
+					self::finish( $job );
+				}
+			} finally {
+				$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Named lock.
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Whether the job was asked to stop.
+	 *
+	 * @param array $job Job.
+	 * @return bool
+	 */
+	private static function cancelled( array $job ) {
+		return (string) APG_Backup_State::get( self::OPTION_CANCEL, '' ) === (string) $job['id'];
+	}
+
+	/**
+	 * Asks for the next step: the loopback now, and the watchdog a little later.
+	 *
+	 * @param array $job Job.
+	 * @return void
+	 */
+	public static function kick( array $job ) {
+		wp_clear_scheduled_hook( self::CRON_HOOK );
+		wp_schedule_single_event( time() + self::WATCHDOG, self::CRON_HOOK );
+
+		// In low-load mode the steps are spaced out: only the watchdog carries on.
+		if ( APG_Backup_Settings::get( 'low_load' ) ) {
+			return;
+		}
+
+		wp_remote_post(
+			admin_url( 'admin-ajax.php' ),
+			array(
+				'timeout'   => 0.01,
+				'blocking'  => false,
+				'sslverify' => apply_filters( 'https_local_ssl_verify', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Hook of WordPress core.
+				'body'      => array(
+					'action' => self::AJAX,
+					'job'    => $job['id'],
+					'key'    => self::key( $job['id'] ),
+					'light'  => APG_Backup_Settings::get( 'light_steps' ) ? APG_Backup_Proteccion::mu_signature( $job['id'] ) : '',
+				),
+			)
+		);
+	}
+
+	/**
+	 * Takes up a running job whose next step is no longer scheduled. On a real site the event of the
+	 * watchdog vanished from the cron of WordPress (the cron array saved again by another request)
+	 * and the job waited for ever; the scheduler, every 15 minutes, puts it back.
+	 *
+	 * @return void
+	 */
+	public static function revive() {
+		if ( self::busy() && ! wp_next_scheduled( self::CRON_HOOK ) ) {
+			wp_schedule_single_event( time() + 5, self::CRON_HOOK );
+		}
+	}
+
+	/**
+	 * Key of the loopback of a job: nobody else can make the site run a step.
+	 *
+	 * @param string $job_id ID of the job.
+	 * @return string
+	 */
+	private static function key( $job_id ) {
+		return hash_hmac( 'sha256', 'apg_backup_paso|' . $job_id, wp_salt( 'auth' ) );
+	}
+
+	/**
+	 * Answers the loopback and runs the step after closing the connection.
+	 *
+	 * @return void
+	 */
+	public static function ajax() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Authenticated with an HMAC of the job: the loopback has no user and no nonce.
+		$job_id = isset( $_POST['job'] ) ? sanitize_text_field( wp_unslash( $_POST['job'] ) ) : '';
+		$key    = isset( $_POST['key'] ) ? sanitize_text_field( wp_unslash( $_POST['key'] ) ) : '';
+		// phpcs:enable
+
+		$job = self::current();
+		if ( ! $job || $job['id'] !== $job_id || ! hash_equals( self::key( $job_id ), $key ) ) {
+			wp_die( '', '', array( 'response' => 403 ) );
+		}
+
+		// Hosts may disable it, and then it does not exist (PHP 8): the step runs anyway.
+		if ( function_exists( 'ignore_user_abort' ) ) {
+			ignore_user_abort( true );
+		}
+		if ( function_exists( 'fastcgi_finish_request' ) ) {
+			fastcgi_finish_request();
+		}
+
+		self::step();
+		wp_die( '', '', array( 'response' => 200 ) );
+	}
+
+	/**
+	 * Runs one step of the current job.
+	 *
+	 * Who drives a job in a loop (an update waiting for its backup, WP-CLI) needs to know whether
+	 * the step did anything: with the server busy, or the step taken by another request, it comes
+	 * back at once, and calling it again straight away only spins and loads the server more.
+	 *
+	 * @param float $budget Most seconds the step may take (0 = those of the settings). It is
+	 *                      also what the cron passes ('' with no arguments).
+	 * @return string 'worked', 'waiting' (it has to wait: the server busy, out of its hours),
+	 *                'locked' (another request runs the step) or 'idle' (no job running).
+	 */
+	public static function step( $budget = 0 ) {
+		global $wpdb;
+
+		$job = self::current();
+		if ( ! $job || 'running' !== $job['status'] ) {
+			wp_clear_scheduled_hook( self::CRON_HOOK );
+			return 'idle';
+		}
+
+		$lock = self::lock_name();
+		if ( ! (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Named lock.
+			// Another request is running the step. The watchdog stays scheduled: if that request
+			// dies (a hosting that kills it, a connection that never answers), this event was the
+			// one that would have taken the job up again, and it has just been spent.
+			if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
+				wp_schedule_single_event( time() + self::WATCHDOG + (int) APG_Backup_Settings::get( 'step_seconds' ), self::CRON_HOOK );
+			}
+			return 'locked';
+		}
+
+		// The state may have changed while waiting for the lock.
+		$job = self::current();
+
+		// The watchdog first: if this step dies (a timeout, a fatal error, PHP restarted), it is
+		// what takes the job up again.
+		wp_clear_scheduled_hook( self::CRON_HOOK );
+		wp_schedule_single_event( time() + self::WATCHDOG + (int) APG_Backup_Settings::get( 'step_seconds' ), self::CRON_HOOK );
+
+		// Outside the hours of the scheduled backups, or with the server busy: wait, without work.
+		$wait = $job && 'running' === $job['status'] ? self::wait( $job ) : 0;
+		if ( $wait ) {
+			wp_clear_scheduled_hook( self::CRON_HOOK );
+			wp_schedule_single_event( time() + $wait, self::CRON_HOOK );
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Named lock.
+			return 'waiting';
+		}
+
+		try {
+			if ( $job && 'running' === $job['status'] ) {
+				$job = self::run_step( $job, (float) $budget );
+			}
+		} finally {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Named lock.
+		}
+
+		if ( $job && 'running' === $job['status'] ) {
+			if ( ! empty( $job['retries'] ) ) {
+				// After a failure the next try waits: 1, 2, 4, 8 and 15 minutes. Straight away, a
+				// destination that refuses at once spent every retry in a second (seen on a real
+				// site), and a server that blocks repeated connections got more of them.
+				wp_clear_scheduled_hook( self::CRON_HOOK );
+				wp_schedule_single_event( time() + self::retry_wait( (int) $job['retries'] ), self::CRON_HOOK );
+			} else {
+				self::kick( $job );
+			}
+		}
+		return 'worked';
+	}
+
+	/**
+	 * Seconds to wait before the next try of a job that failed.
+	 *
+	 * @param int $retries Tries already failed.
+	 * @return int
+	 */
+	public static function retry_wait( $retries ) {
+		return min( 15, 2 ** max( 0, $retries - 1 ) ) * MINUTE_IN_SECONDS;
+	}
+
+	/**
+	 * Seconds until the hours of the settings in which a scheduled backup works (0 = now, or a
+	 * backup that is not scheduled, or no hours set). A window that crosses midnight works too.
+	 *
+	 * @param string $reason Why the backup runs (scheduled, manual, before-update...).
+	 * @return int
+	 */
+	public static function window_wait( $reason ) {
+		if ( 'scheduled' !== $reason ) {
+			return 0;
+		}
+		$s = APG_Backup_Settings::all();
+		if ( '' === $s['window_from'] || '' === $s['window_to'] || $s['window_from'] === $s['window_to'] ) {
+			return 0;
+		}
+		$now  = (int) wp_date( 'G' ) * 60 + (int) wp_date( 'i' );
+		$from = (int) substr( $s['window_from'], 0, 2 ) * 60 + (int) substr( $s['window_from'], 3, 2 );
+		$to   = (int) substr( $s['window_to'], 0, 2 ) * 60 + (int) substr( $s['window_to'], 3, 2 );
+		$in   = $from < $to ? ( $now >= $from && $now < $to ) : ( $now >= $from || $now < $to );
+		if ( $in ) {
+			return 0;
+		}
+		return max( 60, ( ( $from - $now + 1440 ) % 1440 ) * 60 );
+	}
+
+	/**
+	 * Seconds a step has to wait before working (0 = it works now).
+	 *
+	 * - A scheduled backup works only in the hours of the settings (a window that crosses midnight,
+	 *   22:00 to 06:00, works too). Backups started by hand, before updates and restores do not wait.
+	 * - Any backup waits a minute while the load of the server per processor is above the limit
+	 *   (only where PHP can read it), up to an hour in all: then it goes on anyway.
+	 *
+	 * @param array $job Job.
+	 * @return int
+	 */
+	private static function wait( array $job ) {
+		if ( 'backup' !== $job['type'] ) {
+			return 0;
+		}
+		$s    = APG_Backup_Settings::all();
+		$args = isset( $job['state']['args'] ) ? $job['state']['args'] : array();
+
+		$window = self::window_wait( isset( $args['reason'] ) ? (string) $args['reason'] : '' );
+		if ( $window ) {
+			return $window;
+		}
+
+		$max = (int) $s['max_load'];
+		// A value that is not one of the list is what the screen shows: not checked. On
+		// a real shop a 2 had reached the database (from where is not known), the
+		// screen said «Do not check», and every job waited up to an hour above «2%».
+		if ( ! in_array( $max, APG_Backup_Settings::CARGAS, true ) ) {
+			$max = 0;
+		}
+		// The load is per processor: where their number cannot be read, it is not checked
+		// (taking one processor would make a server with several wait for nothing).
+		if ( $max && self::processors() && function_exists( 'sys_getloadavg' ) && ( time() - (int) $job['started'] ) < HOUR_IN_SECONDS ) {
+			$load = sys_getloadavg();
+			$pct  = is_array( $load ) ? (int) round( $load[0] / self::processors() * 100 ) : 0;
+			if ( $pct > $max ) {
+				// Once per job and once every 15 minutes: the activity says why the backup waits,
+				// instead of a backup that seems stuck "preparing".
+				$aviso = 'load_wait:' . $job['id'];
+				if ( (int) APG_Backup_State::get( $aviso, 0 ) < time() - 15 * MINUTE_IN_SECONDS ) {
+					APG_Backup_State::set( $aviso, time() );
+					APG_Backup_Log::add(
+						'info',
+						'The server is busy: the backup waits',
+						array(
+							'load'  => $pct . '%',
+							'limit' => $max . '%',
+						),
+						$job['id']
+					);
+				}
+				return MINUTE_IN_SECONDS;
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * Processors of the server (0 when they cannot be read: only Linux tells PHP).
+	 *
+	 * @return int
+	 */
+	private static function processors() {
+		$n = get_site_transient( 'apg_backup_cpus' );
+		if ( false === $n ) {
+			$n = 0;
+			if ( is_readable( '/proc/cpuinfo' ) ) {
+				$n = substr_count( (string) file_get_contents( '/proc/cpuinfo' ), "\nprocessor" ) + ( 0 === strpos( (string) file_get_contents( '/proc/cpuinfo' ), 'processor' ) ? 1 : 0 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- File of the system.
+			}
+			set_site_transient( 'apg_backup_cpus', (int) $n, DAY_IN_SECONDS );
+		}
+		return (int) $n;
+	}
+
+	/**
+	 * Runs the phases until the step is spent.
+	 *
+	 * @param array $job    Job.
+	 * @param float $budget Most seconds of the step (0 = those of the settings).
+	 * @return array The job, updated and saved.
+	 */
+	private static function run_step( array $job, $budget = 0.0 ) {
+		// The step stops itself after step_seconds, but a call to a destination can hang on its
+		// own (an FTP data connection that never opens, with TLS in active mode, waits forever).
+		// With no limit that request would keep the lock of the jobs for good. With this one PHP
+		// ends it, the lock is freed and the watchdog takes the job up again.
+		// A function the host disabled does not exist since PHP 8: @ alone would not save the step.
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( self::STEP_LIMIT + (int) APG_Backup_Settings::get( 'step_seconds' ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,Squiz.PHP.DiscouragedFunctions.Discouraged -- Some hosts forbid it.
+		}
+
+		$types    = self::types();
+		$phases   = isset( $types[ $job['type'] ] ) ? $types[ $job['type'] ] : array();
+		$seconds  = (int) APG_Backup_Settings::get( 'step_seconds' );
+		$deadline = microtime( true ) + ( $budget > 0 ? min( $seconds, $budget ) : $seconds );
+
+		++$job['steps'];
+
+		try {
+			if ( self::cancelled( $job ) ) {
+				$job['status'] = 'cancelled';
+			}
+			while ( microtime( true ) < $deadline && 'running' === $job['status'] ) {
+				$name = isset( $job['phases'][ $job['phase'] ] ) ? $job['phases'][ $job['phase'] ] : null;
+
+				if ( null === $name ) {
+					$job['status'] = 'done';
+					break;
+				}
+				if ( ! isset( $phases[ $name ] ) ) {
+					throw new APG_Backup_Error( 'unknown_phase', 'Unknown phase: ' . $name );
+				}
+
+				$phase = self::make_phase( $phases[ $name ] );
+				$done  = $phase->run( $job['state'], $deadline );
+
+				$job['retries'] = 0;
+				if ( $done ) {
+					APG_Backup_Log::add( 'debug', 'Phase finished', array( 'phase' => $name ), $job['id'] );
+					++$job['phase'];
+					// A phase may send the job back to an earlier one: the next destination.
+					if ( ! empty( $job['state']['goto'] ) ) {
+						$to = array_search( $job['state']['goto'], $job['phases'], true );
+						unset( $job['state']['goto'] );
+						if ( false !== $to ) {
+							$job['phase'] = (int) $to;
+						}
+					}
+				}
+
+				if ( self::cancelled( $job ) ) {
+					$job['status'] = 'cancelled';
+					break;
+				}
+
+				// Saved after every call: a request that dies now loses nothing that was done.
+				$job['updated'] = time();
+				self::save_if_running( $job );
+			}
+		} catch ( APG_Backup_Error $e ) {
+			if ( $e->temporal() && $job['retries'] < self::MAX_RETRIES ) {
+				++$job['retries'];
+				APG_Backup_Log::add(
+					'warning',
+					$e->getMessage(),
+					array(
+						'code'  => $e->codigo(),
+						'retry' => $job['retries'],
+					),
+					$job['id']
+				);
+			} else {
+				$job['status'] = 'failed';
+				$job['error']  = $e->codigo();
+				APG_Backup_Log::add( 'error', $e->getMessage(), array( 'code' => $e->codigo() ), $job['id'] );
+			}
+		} catch ( Throwable $e ) {
+			$job['status'] = 'failed';
+			$job['error']  = 'php_error';
+			APG_Backup_Log::add(
+				'error',
+				$e->getMessage(),
+				array(
+					'file' => $e->getFile(),
+					'line' => $e->getLine(),
+				),
+				$job['id']
+			);
+		}
+
+		if ( 'running' === $job['status'] ) {
+			self::save_if_running( $job );
+		} else {
+			self::finish( $job );
+		}
+
+		return $job;
+	}
+
+	/**
+	 * Builds a phase.
+	 *
+	 * @param string|callable $definition Class name or factory.
+	 * @return APG_Backup_Fase
+	 * @throws APG_Backup_Error When it is not a phase.
+	 */
+	private static function make_phase( $definition ) {
+		$phase = is_string( $definition ) && class_exists( $definition ) ? new $definition() : ( is_callable( $definition ) ? call_user_func( $definition ) : null );
+		if ( ! $phase instanceof APG_Backup_Fase ) {
+			throw new APG_Backup_Error( 'unknown_phase', 'Not a phase.' );
+		}
+		return $phase;
+	}
+
+	/**
+	 * Saves the job, unless somebody cancelled it in the meantime.
+	 *
+	 * @param array $job Job.
+	 * @return void
+	 */
+	private static function save_if_running( array $job ) {
+		$saved = self::current();
+		// Only over itself, still running: a job that was closed meanwhile is never written back.
+		if ( ! $saved || $saved['id'] !== $job['id'] || 'running' !== $saved['status'] || self::cancelled( $job ) ) {
+			return;
+		}
+		APG_Backup_State::set( self::OPTION, $job );
+	}
+
+	/**
+	 * Closes a job: keeps it as the last one and frees the slot.
+	 *
+	 * @param array $job Job.
+	 * @return void
+	 */
+	private static function finish( array $job ) {
+		if ( self::cancelled( $job ) ) {
+			APG_Backup_State::delete( self::OPTION_CANCEL );
+		}
+		$job['finished'] = time();
+		// A job cancelled or failed never goes on from its working files: they go now, not a
+		// day later (a done job tidies up its own).
+		if ( 'done' !== $job['status'] ) {
+			APG_Backup_Storage::drop_work( $job );
+		}
+		APG_Backup_State::set( self::OPTION_LAST, $job );
+		APG_Backup_State::delete( self::OPTION );
+		wp_clear_scheduled_hook( self::CRON_HOOK );
+
+		// A job set aside takes the slot back before anybody sees it free: what reacts to the end
+		// of this one (the queue of conversions, the switch) waits for it, as for any other job.
+		$parked = APG_Backup_State::get( self::OPTION_PARKED );
+		if ( is_array( $parked ) && ! empty( $parked['id'] ) && $parked['id'] !== $job['id'] ) {
+			APG_Backup_State::delete( self::OPTION_PARKED );
+			$parked['updated'] = time();
+			// The backup that ran meanwhile moved versions to the history: the map of where each one
+			// is, kept by a test or an export that reads a backup, is old now. With it the test of
+			// hellotax.com/blog looked for the blocks of two tables where they no longer were, and
+			// took them for missing. Made again from the destination at the next step.
+			foreach ( array( 'v', 'x' ) as $work ) {
+				if ( isset( $parked['state'][ $work ] ) && is_array( $parked['state'][ $work ] ) ) {
+					APG_Backup_Restaurador::forget_moves( $parked['state'][ $work ] );
+				}
+			}
+			APG_Backup_State::set( self::OPTION, $parked );
+			APG_Backup_Log::add( 'info', 'The job set aside goes on', array(), $parked['id'] );
+		} else {
+			$parked = null;
+		}
+
+		if ( 'done' === $job['status'] ) {
+			APG_Backup_Log::add(
+				'info',
+				'Job finished',
+				array(
+					'seconds' => $job['finished'] - $job['started'],
+					'steps'   => $job['steps'],
+				),
+				$job['id']
+			);
+		}
+
+		/**
+		 * After a job ends, whatever the outcome (done, failed, cancelled).
+		 *
+		 * @param array $job The job.
+		 */
+		do_action( 'apg_backup_trabajo_terminado', $job );
+
+		if ( $parked ) {
+			self::kick( $parked );
+		}
+	}
+
+	/**
+	 * Name of the lock, unique per installation.
+	 *
+	 * @return string
+	 */
+	private static function lock_name() {
+		global $wpdb;
+		return substr( 'apg_backup_' . md5( DB_NAME . $wpdb->base_prefix ), 0, 64 );
+	}
+}

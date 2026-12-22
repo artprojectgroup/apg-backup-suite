@@ -1,0 +1,104 @@
+# APG Backup Suite
+
+**Versión:** 0.1.0 · **Requiere:** WordPress 6.6, PHP 7.4 · **Licencia:** GPL v3 o posterior
+
+Copias de seguridad incrementales de verdad, de archivos y base de datos, a FTP, Amazon S3, Google Drive, Dropbox o una carpeta, con restaurador de emergencia.
+
+## Descripción
+
+**APG Backup Suite** copia solo lo que ha cambiado desde la última copia, tanto archivos como tablas de la base de datos. Por eso funciona en alojamientos que prohíben las copias completas y conserva cada punto de restauración ocupando solo los cambios. Aun así, cada copia está completa: cualquiera restaura la web entera.
+
+### Incremental de verdad
+
+- Archivos: solo se leen y se suben los nuevos o cambiados; la versión que sustituyen pasa al historial.
+- Base de datos: cada tabla se divide en bloques y solo se exportan los bloques cuya huella ha cambiado.
+- Copias que se abren sin el plugin: la última está en `files/` archivo a archivo, cada tabla en su carpeta de `database/` como SQL comprimido, y las versiones anteriores en `history/` con la misma ruta.
+- Se conservan las últimas copias, y lo que ya no necesita ninguna copia conservada se borra del historial.
+- Los archivos mayores del tamaño que elijas y las tablas que excluyas se quedan fuera.
+
+### Ligero para la web
+
+- Pasos cortos reanudables que se ejecutan con solo APG Backup Suite cargado (los demás plugins se quedan fuera).
+- Las actualizaciones automáticas esperan mientras se hace una copia: una copia nunca mezcla dos versiones de un plugin.
+
+### Destinos
+
+- Una carpeta del servidor (útil con un NAS montado).
+- FTP y FTPS (TLS explícito), con subidas reanudables y alternativa para servidores que no reanudan.
+- Amazon S3, con subidas por partes.
+- Google Drive y Dropbox, conectados con un clic: el plugin solo ve su propia carpeta.
+
+### Restauración
+
+- La web entera, toda su base de datos o ambas, como estaban en el momento de cualquier copia.
+- Solo se escribe lo que difiere, y antes se hace una copia del estado actual para poder deshacer cualquier restauración.
+- Restaurador de emergencia que funciona aunque WordPress no arranque, protegido con su propia clave.
+- Restaurador para un alojamiento nuevo: un ZIP que se sube a un alojamiento vacío, trae WordPress, devuelve los archivos y la base de datos y escribe el wp-config.php, en la misma dirección.
+- Los visitantes ven una página de mantenimiento mientras se restaura.
+- Restaurar, descargar, borrar un destino y mostrar una clave piden tu contraseña.
+- Descarga cualquier copia como un ZIP que se abre sin el plugin: los archivos en tar.gz y la base de datos en SQL.
+
+### Automático
+
+- Una copia diaria o semanal a la hora que elijas.
+- Copia de un plugin, un tema o WordPress justo antes de actualizarlo (pantallas, actualizaciones automáticas, WP-CLI y MainWP).
+- Si vienes de otro plugin de copias (UpdraftPlus, WPvivid, Duplicator Pro, Backuply, Akeeba Backup, BackupBuddy, My WP Backup o Snapshot), al activarlo trae sus ajustes y destinos, hace y prueba la primera copia y solo entonces lo desactiva.
+- Informes por correo después de cada copia, o solo cuando algo falla.
+- Primeros pasos: cuatro preguntas configuran las copias y lanzan la primera.
+- Se gestiona desde MainWP con la extensión gratuita [APG Backup Suite for MainWP](https://github.com/artprojectgroup/apg-backup-suite-mainwp).
+- Una pantalla de inicio con el estado de las copias de un vistazo, y la actividad de cada copia y restauración con filtros y búsqueda.
+- Habilidades para la Abilities API de WordPress: los agentes de IA y los clientes MCP pueden consultar el estado y la lista de copias.
+- Un texto sugerido para la política de privacidad de la web.
+
+### Versión completa
+
+La [versión completa](https://artprojectgroup.es/tienda/apg-backup-suite) añade más destinos (SFTP, OneDrive, Azure, WebDAV, Backblaze B2, Cloudflare R2, Wasabi y cualquier almacenamiento compatible con S3), varios destinos a la vez, cifrado, restauración de plugins, archivos, tablas o sitios de la red sueltos, migración, entornos de pruebas, redes, copias casi en tiempo real, WP-CLI y un año de soporte.
+
+### Traducciones
+
+- Español ([**Art Project Group**](https://artprojectgroup.es/)).
+- English ([**Art Project Group**](https://artprojectgroup.com/)).
+
+### Más información
+
+- [Documentación en español](https://artprojectgroup.es/documentacion/apg-backup-suite) y [en inglés](https://artprojectgroup.com/documentation/apg-backup-suite).
+- [Soporte técnico](https://artprojectgroup.es/tienda/soporte-tecnico) para la instalación y configuración.
+- Más [plugins para WordPress](https://artprojectgroup.es/plugins-para-wordpress) y [para WooCommerce](https://artprojectgroup.es/plugins-para-woocommerce).
+
+## Servicios externos
+
+El plugin se conecta a estos servicios, solo para los destinos que añadas:
+
+- **Tu destino.** Las copias van de tu web al servidor FTP, al bucket de Amazon S3 ([condiciones](https://aws.amazon.com/service-terms/), [privacidad](https://aws.amazon.com/privacy/)), a la cuenta de Google Drive ([condiciones](https://policies.google.com/terms), [privacidad](https://policies.google.com/privacy)) o a la de Dropbox ([condiciones](https://www.dropbox.com/terms), [privacidad](https://www.dropbox.com/privacy)) que elijas, y se leen de ahí para restaurarlas.
+- **Servicio de conexión de Art Project Group**, en `artprojectgroup.es`, solo para Google Drive y Dropbox. Al conectar una cuenta, te lleva a Google o Dropbox para autorizar el acceso y entrega a tu web su token de renovación; después, tu web le envía ese token y su dirección para obtener un token de acceso de una hora. Nunca recibe un archivo ni una copia.
+- **WordPress.org**, solo en la pantalla de Plugins, para mostrar la valoración del plugin.
+
+## Instalación
+
+1. Descarga `apg-backup-suite.zip` del [último lanzamiento](https://github.com/artprojectgroup/apg-backup-suite/releases/latest) y súbelo desde *Plugins → Añadir nuevo → Subir plugin*.
+2. Actívalo en *Plugins*.
+3. Ve a *Ajustes → APG Backup Suite*, añade un destino y haz la primera copia.
+
+## Preguntas frecuentes
+
+### ¿Funciona en alojamientos que prohíben los plugins de copias?
+
+Prohíben las copias completas. **APG Backup Suite** solo copia lo que ha cambiado, archivos y tablas, y trabaja en pasos cortos que apenas cargan el servidor.
+
+### ¿Y si WordPress no arranca?
+
+Abre la dirección del restaurador de emergencia (*Seguridad y emergencia → Restauración de emergencia*) e introduce su clave: restaura la web sin WordPress.
+
+### ¿Funciona en una red (multisitio)?
+
+Esta versión es para webs individuales. La completa copia y restaura redes, también un sitio solo.
+
+### ¿Art Project Group ve mis copias?
+
+No. Las copias van de tu web a tu destino directamente. Con Google Drive y Dropbox, el servicio de conexión de Art Project Group solo le da a tu web sus tokens de acceso: nunca ve un archivo.
+
+## Registro de cambios
+
+### 0.1.0
+
+- Versión inicial.
