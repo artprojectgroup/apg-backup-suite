@@ -38,13 +38,12 @@ Truly incremental backups of files and database to FTP, Amazon S3, Google Drive,
 * Emergency restorer that works even when WordPress does not start, protected with its own key.
 * Restorer for a new host: a ZIP that is uploaded to an empty host, brings WordPress, puts back the files and the database and writes wp-config.php, at the same address.
 * Visitors see a maintenance page while a restore runs.
-* Restoring, downloading, deleting a destination and showing a key ask for your password.
 * Download any backup as a ZIP that opens without the plugin: the files in tar.gz and the database in SQL.
 
 = Automatic =
 * A daily or weekly backup at the time you choose.
 * A backup of a plugin, a theme or WordPress right before updating it (screens, automatic updates, WP-CLI and MainWP).
-* Coming from another backup plugin (UpdraftPlus, WPvivid, Duplicator Pro, Backuply, Akeeba Backup, BackupBuddy, My WP Backup or Snapshot): on activation it brings its settings and destinations, makes and tests the first backup and only then deactivates it.
+* Coming from another backup plugin (UpdraftPlus, WPvivid, Duplicator, Duplicator Pro, BackWPup, All-in-One WP Migration, Backuply, Akeeba Backup, BackupBuddy, My WP Backup, Snapshot, Total Upkeep, Backup Migration, Backup Guard, JetBackup, XCloner, Everest Backup, WP STAGING, Prime Mover, WP Time Capsule, BackUpWordPress or WP Database Backup): on activation it brings its settings and destinations, makes and tests the first backup and only then deactivates it.
 * Reports by e-mail after every backup, or only when something fails.
 * First steps: four questions set up the backups and start the first one.
 * Managed from MainWP with the free APG Backup Suite for MainWP extension.
@@ -71,7 +70,7 @@ Find more about [**APG Backup Suite**](https://artprojectgroup.com/shop/apg-back
 = Comments =
 Do not forget to leave your comment on:
 
-* [APG Backup Suite](https://wordpress.org/support/plugin/apg-backup-suite/reviews/) on WordPress.org.
+* [APG Backup Suite](https://github.com/artprojectgroup/apg-backup-suite/issues) on GitHub.
 * [Art Project Group](https://www.facebook.com/artprojectgroup) on Facebook.
 * [@artprojectgroup](https://x.com/artprojectgroup) on X.
 
@@ -102,7 +101,7 @@ The configuration is in *Settings -> APG Backup Suite*:
 * *Retention*: how many of the latest backups are kept.
 * *Reports and alerts*: who receives the e-mails and when.
 * *Server load*: seconds per step, low load, light steps and updates while a backup runs.
-* *Security and emergency*: confirmation with your password, maintenance while a restore runs and the *Emergency restore* address and key.
+* *Security and emergency*: maintenance while a restore runs and the *Emergency restore* address and key.
 * *Privacy (GDPR)*: the suggested text for the privacy policy.
 * *Advanced*: *Remove all data* when the plugin is deleted.
 

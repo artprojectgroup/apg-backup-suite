@@ -36,14 +36,13 @@ Copias de seguridad incrementales de verdad, de archivos y base de datos, a FTP,
 - Restaurador de emergencia que funciona aunque WordPress no arranque, protegido con su propia clave.
 - Restaurador para un alojamiento nuevo: un ZIP que se sube a un alojamiento vacío, trae WordPress, devuelve los archivos y la base de datos y escribe el wp-config.php, en la misma dirección.
 - Los visitantes ven una página de mantenimiento mientras se restaura.
-- Restaurar, descargar, borrar un destino y mostrar una clave piden tu contraseña.
 - Descarga cualquier copia como un ZIP que se abre sin el plugin: los archivos en tar.gz y la base de datos en SQL.
 
 ### Automático
 
 - Una copia diaria o semanal a la hora que elijas.
 - Copia de un plugin, un tema o WordPress justo antes de actualizarlo (pantallas, actualizaciones automáticas, WP-CLI y MainWP).
-- Si vienes de otro plugin de copias (UpdraftPlus, WPvivid, Duplicator Pro, Backuply, Akeeba Backup, BackupBuddy, My WP Backup o Snapshot), al activarlo trae sus ajustes y destinos, hace y prueba la primera copia y solo entonces lo desactiva.
+- Si vienes de otro plugin de copias (UpdraftPlus, WPvivid, Duplicator, Duplicator Pro, BackWPup, All-in-One WP Migration, Backuply, Akeeba Backup, BackupBuddy, My WP Backup, Snapshot, Total Upkeep, Backup Migration, Backup Guard, JetBackup, XCloner, Everest Backup, WP STAGING, Prime Mover, WP Time Capsule, BackUpWordPress o WP Database Backup), al activarlo trae sus ajustes y destinos, hace y prueba la primera copia y solo entonces lo desactiva.
 - Informes por correo después de cada copia, o solo cuando algo falla.
 - Primeros pasos: cuatro preguntas configuran las copias y lanzan la primera.
 - Se gestiona desde MainWP con la extensión gratuita [APG Backup Suite for MainWP](https://github.com/artprojectgroup/apg-backup-suite-mainwp).
