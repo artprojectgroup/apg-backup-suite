@@ -53,6 +53,7 @@ final class APG_Backup {
 		APG_Backup_Programador::hooks();
 		APG_Backup_Exportacion::hooks();
 		APG_Backup_Prueba::hooks();
+		APG_Backup_Regenerables::hooks();
 		add_action( 'admin_init', array( 'APG_Backup_Textos', 'privacy_policy' ) );
 		APG_Backup_Antes_Actualizar::hooks();
 		APG_Backup_Emergencia::hooks();
@@ -93,6 +94,11 @@ final class APG_Backup {
 		// of objects of the development versions before it is of no use any more.
 		if ( $from > 0 && $from < 4 ) {
 			APG_Backup_Catalogo::drop_old();
+		}
+		// Schema 7: every backup of the last 48 hours and then one a day, instead of the latest 200.
+		// Before the next one, which saves every setting and would make this one look done.
+		if ( $from > 0 && $from < 7 ) {
+			APG_Backup_Settings::thin_retention();
 		}
 		// Schema 6: the default retention reaches a whole year back.
 		if ( $from > 0 && $from < 6 ) {

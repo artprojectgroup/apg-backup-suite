@@ -506,6 +506,7 @@ table.apg-backup-table textarea.code {
 .apg-backup-action-row .button { min-height: 40px; min-width: 12em; text-align: center; }
 .apg-backup-action-row > p.description { flex: 1 0 100%; margin: 0; }
 .apg-backup-action-row .submit { margin: 0; padding: 0; }
+.apg-backup-free { margin-top: 14px; }
 /* Save, Test and Delete of a destination, in one row. */
 .apg-backup-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .apg-backup-form-actions + .apg-backup-test-result { margin-top: 0; }

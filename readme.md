@@ -13,6 +13,7 @@ Copias de seguridad incrementales de verdad, de archivos y base de datos, a FTP,
 - Archivos: solo se leen y se suben los nuevos o cambiados; la versión que sustituyen pasa al historial.
 - Base de datos: cada tabla se divide en bloques y solo se exportan los bloques cuya huella ha cambiado.
 - Copias que se abren sin el plugin: la última está en `files/` archivo a archivo, cada tabla en su carpeta de `database/` como SQL comprimido, y las versiones anteriores en `history/` con la misma ruta.
+- Los archivos que se vuelven a generar solos (estilos y scripts de Avada y WPOptimizing, registros de errores) se quedan fuera de las copias, y un botón libera lo que guardan de ellos las antiguas.
 - Se conservan las últimas copias, y lo que ya no necesita ninguna copia conservada se borra del historial.
 - Los archivos mayores del tamaño que elijas y las tablas que excluyas se quedan fuera.
 

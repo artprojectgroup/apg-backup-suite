@@ -131,6 +131,7 @@ final class APG_Backup_Fase_Retener implements APG_Backup_Fase {
 			}
 			$r['weekly'] = false;
 		}
+		APG_Backup_Regenerables::space( $repo->id(), true );
 
 		if ( $r['deleted'] || $r['gone'] ) {
 			$state['stats']['deleted_snapshots'] = count( $r['deleted'] );

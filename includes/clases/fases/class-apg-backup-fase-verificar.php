@@ -82,12 +82,13 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 			$known  = empty( $state['args']['known'] ) ? array() : self::known( $repo, (string) $state['args']['known'], $v );
 			$nf     = count( $files );
 			$nt     = count( $tables );
+			$made   = APG_Backup_Regenerables::rules();
 			while ( $v['f'] < $nf ) {
 				if ( $done && microtime( true ) >= $deadline ) {
 					return false;
 				}
 				$file = $files[ $v['f'] ];
-				if ( ! in_array( APG_Backup_Fuentes::part( $file[0] ), $item['files'], true ) || in_array( (string) $file[3], array( 'd', 'l' ), true ) ) {
+				if ( ! in_array( APG_Backup_Fuentes::part( $file[0] ), $item['files'], true ) || in_array( (string) $file[3], array( 'd', 'l' ), true ) || $made( $file[0] ) ) {
 					++$v['f'];
 					continue;
 				}

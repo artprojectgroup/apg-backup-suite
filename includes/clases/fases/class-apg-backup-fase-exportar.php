@@ -180,6 +180,7 @@ final class APG_Backup_Fase_Exportar implements APG_Backup_Fase {
 		if ( $item['files'] && $x['f'] < count( $manifest['files'] ) ) {
 			$gz   = $this->open( $x, 'tar' );
 			$done = 0;
+			$made = APG_Backup_Regenerables::rules();
 			while ( $x['f'] < count( $manifest['files'] ) ) {
 				if ( $done && microtime( true ) >= $deadline ) {
 					$this->close( $x, 'tar', $gz );
@@ -187,7 +188,7 @@ final class APG_Backup_Fase_Exportar implements APG_Backup_Fase {
 				}
 				$file = $manifest['files'][ $x['f'] ];
 				$name = $x['site'] ? APG_Backup_Exportacion::site_path( $file[0], $x['site'], ! empty( $x['shared'] ) ) : $file[0];
-				if ( null === $name || ! in_array( APG_Backup_Fuentes::part( $file[0] ), $item['files'], true ) ) {
+				if ( null === $name || $made( $file[0] ) || ! in_array( APG_Backup_Fuentes::part( $file[0] ), $item['files'], true ) ) {
 					++$x['f'];
 					continue;
 				}

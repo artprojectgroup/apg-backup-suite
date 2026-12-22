@@ -18,6 +18,7 @@ Truly incremental backups of files and database to FTP, Amazon S3, Google Drive,
 * Files: only new or changed files are read and uploaded; the version they replace goes to the history.
 * Database: every table is split into blocks; only the blocks whose fingerprint changed are exported.
 * Backups that open without the plugin: the last one is in `files/` file by file, each table in its folder of `database/` as compressed SQL, and the older versions in `history/` under the same path.
+* Files that are made again by themselves (styles and scripts of Avada and WPOptimizing, error logs) left out of the backups, and a button to free what the older backups hold of them.
 * The latest backups are kept, and what no kept backup needs any more is deleted from the history.
 * Files bigger than the size you choose and the tables you exclude are left out.
 

@@ -25,6 +25,24 @@ defined( 'ABSPATH' ) || exit;
 final class APG_Backup_Escaner {
 
 	/**
+	 * Pattern of the exclusions that stands for every file of REGENERABLES.
+	 */
+	const REGENERADOS = '@regenerated';
+
+	/**
+	 * Files made again by themselves when they are missing: the stylesheets and scripts of Avada,
+	 * the ones WPOptimizing reduces (not its critical CSS, ccss-…, which is not written again
+	 * until its caches are emptied), the data WPOptimizing downloads, and the error logs of PHP.
+	 * Against the path from wp-content, or from the folder of WordPress.
+	 */
+	const REGENERABLES = array(
+		'#^uploads/(?:sites/\d+/)?fusion-(?:scripts|styles)(?:/|$)#',
+		'#^uploads/(?:sites/\d+/)?wpopt-assets/(?:site-\d+/)?(?!ccss-)[^/]+\.(?:css|js|json)$#',
+		'#^wpoptimizing/(?:sites/\d+/)?(?:[^/]+-distrib\.csv|protected/(?:db|files)\.enc)$#',
+		'#(?:^|/)error_log$#',
+	);
+
+	/**
 	 * Roots: name => absolute folder, with a trailing slash.
 	 *
 	 * @var array
@@ -324,6 +342,22 @@ final class APG_Backup_Escaner {
 	}
 
 	/**
+	 * Whether a file is one of those made again by themselves (REGENERABLES).
+	 *
+	 * @param string $path Path from a root (content/…, uploads/…) or on the destination (files/…).
+	 * @return bool
+	 */
+	public static function regenerates( $path ) {
+		$path = preg_replace( '#^(?:files/wp-content/|files/|content/|abspath/)#', '', (string) $path );
+		foreach ( self::REGENERABLES as $re ) {
+			if ( preg_match( $re, $path ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Whether a path matches one of some patterns.
 	 *
 	 * @param string $path     Path from a root.
@@ -333,6 +367,12 @@ final class APG_Backup_Escaner {
 	private static function matches( $path, array $patterns ) {
 		$name = basename( $path );
 		foreach ( $patterns as $pattern ) {
+			if ( self::REGENERADOS === $pattern ) {
+				if ( self::regenerates( $path ) ) {
+					return true;
+				}
+				continue;
+			}
 			// A regular expression between ~: against the path without its root (uploads/2024/a.zip,
 			// plugins/akismet/readme.txt) and against the name.
 			if ( '~' === $pattern[0] ) {

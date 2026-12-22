@@ -114,9 +114,14 @@ final class APG_Backup_Fase_R_Preparar implements APG_Backup_Fase {
 		// Files of the selection, never the plugin itself nor its working folder.
 		$own   = array( 'content/plugins/' . dirname( APG_BACKUP_DIRECCION ), 'plugins/' . dirname( APG_BACKUP_DIRECCION ), 'content/' . basename( rtrim( APG_Backup_Storage::base(), '/' ) ) );
 		$lines = '';
+		$made  = APG_Backup_Regenerables::rules();
 		foreach ( $args['files'] ? $manifest['files'] : array() as $file ) {
 			// The entry file of the emergency restorer is of this installation, never of the backup.
 			if ( 0 === strpos( $file[0], 'content/apg-backup-emergencia-' ) ) {
+				continue;
+			}
+			// Made again by the website itself, and maybe no longer on the destination.
+			if ( $made( $file[0] ) ) {
 				continue;
 			}
 			foreach ( $own as $skip ) {

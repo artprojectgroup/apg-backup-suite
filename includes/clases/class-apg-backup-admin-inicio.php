@@ -258,10 +258,12 @@ final class APG_Backup_Admin_Inicio {
 		$types  = APG_Backup_Destinos::types();
 		$labels = APG_Backup_Destinos::part_labels();
 		echo '<table class="widefat striped apg-backup-responsive"><caption class="screen-reader-text">' . esc_html__( 'Destinations', 'apg-backup-suite' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Name', 'apg-backup-suite' ) . '</th><th scope="col">' . esc_html__( 'Receives', 'apg-backup-suite' ) . '</th><th scope="col">' . esc_html__( 'Space used', 'apg-backup-suite' ) . '</th><th scope="col">' . esc_html__( 'Last check', 'apg-backup-suite' ) . '</th></tr></thead><tbody>';
+		$free = 0;
 		foreach ( $all as $dest ) {
 			$repo = (string) APG_Backup_State::get( 'repo:' . $dest['id'], '' );
 			// The last backup (the mirror) and the older versions kept in history/.
 			$space = '' === $repo ? array( 0, 0 ) : APG_Backup_Catalogo::space( $repo );
+			$free += $space[0] + $space[1] ? APG_Backup_Regenerables::space( $repo ) : 0;
 			$parts = APG_Backup_Destinos::parts( $dest );
 			$check = '' === $repo ? null : APG_Backup_State::get( 'verified:' . $repo );
 			$type  = isset( $types[ $dest['type'] ] ) ? $types[ $dest['type'] ]['label'] : $dest['type'];
@@ -284,6 +286,26 @@ final class APG_Backup_Admin_Inicio {
 			echo '</td></tr>';
 		}
 		echo '</tbody></table>';
+		if ( $free >= MB_IN_BYTES && current_user_can( apg_backup_capacidad() ) ) {
+			self::render_free( $free );
+		}
+	}
+
+	/**
+	 * The button that frees what the files made again by themselves take on the destinations.
+	 *
+	 * @param int $bytes What they take.
+	 * @return void
+	 */
+	private static function render_free( $bytes ) {
+		$size = size_format( $bytes, 1 );
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="apg-backup-confirm apg-backup-action-row apg-backup-free" data-confirm="' . esc_attr__( 'Free this space? Those files are deleted from the destinations and cannot be recovered. No backup is deleted, and all of them can still be restored.', 'apg-backup-suite' ) . '">';
+		echo '<input type="hidden" name="action" value="apg_backup_free">';
+		wp_nonce_field( 'apg_backup_free' );
+		/* translators: %s: size */
+		echo '<p class="description">' . esc_html( sprintf( __( '%s are files that are made again by themselves (styles, scripts, downloaded data and error logs). New backups leave them out; those already stored go as their backups expire, or now.', 'apg-backup-suite' ), $size ) ) . '</p>';
+		/* translators: %s: size */
+		echo '<p class="submit"><button type="submit" class="button"' . disabled( APG_Backup_Runner::busy(), true, false ) . '>' . esc_html( sprintf( __( 'Free %s', 'apg-backup-suite' ), $size ) ) . '</button></p></form>';
 	}
 
 	/**

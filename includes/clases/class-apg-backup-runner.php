@@ -50,11 +50,11 @@ final class APG_Backup_Runner {
 	const OPTION_PARKED = 'parked';
 
 	/**
-	 * Types of job that give way to an urgent one: they only read, so stopping them between two
+	 * Types of job that give way to an urgent one: they only read, or (free) delete what no backup needs, so stopping them between two
 	 * steps and going on later changes nothing. A restore test of a big site lasts hours, and while
 	 * it ran every update went on without its backup (seen on a real site: six, the core among them).
 	 */
-	const YIELDS = array( 'verify' );
+	const YIELDS = array( 'verify', 'free' );
 
 	/**
 	 * Phases in which a conversion of an old backup gives way too: until it writes its snapshot,

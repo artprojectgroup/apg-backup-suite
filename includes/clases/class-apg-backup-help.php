@@ -109,6 +109,7 @@ class APG_Backup_Help {
 					__( 'The state of the backups at a glance: whether something needs your attention, the last and the next backup, how many are kept and the space each destination holds.', 'apg-backup-suite' ),
 					__( 'Last backup', 'apg-backup-suite' ) => __( 'when the last one finished and whether it went well.', 'apg-backup-suite' ),
 					__( 'Next backup', 'apg-backup-suite' ) => __( 'when the schedule makes the next one.', 'apg-backup-suite' ),
+					__( 'Free space', 'apg-backup-suite' ) => __( 'deletes from the destinations the files that are made again by themselves and that older backups still hold. No backup is deleted.', 'apg-backup-suite' ),
 					__( 'Backups kept', 'apg-backup-suite' ) => __( 'how many restore points there are now, after the retention.', 'apg-backup-suite' ),
 					__( 'Destinations', 'apg-backup-suite' ) => __( 'what the backups of this website take on each destination, after removing repeated data and compressing.', 'apg-backup-suite' ),
 					__( 'Latest warnings', 'apg-backup-suite' ) => __( 'the last warnings and errors of the activity.', 'apg-backup-suite' ),
@@ -163,7 +164,7 @@ class APG_Backup_Help {
 				'items' => array(
 					__( 'The database is backed up whole, every table of every site, except the tables left out. The files can leave out the core, the configuration or folders.', 'apg-backup-suite' ),
 					__( 'Folders', 'apg-backup-suite' ) => __( 'plugins, themes, uploads, other folders of wp-content, wp-config.php and .htaccess, and the core of WordPress.', 'apg-backup-suite' ),
-					__( 'Exclude', 'apg-backup-suite' ) => __( 'one per line: a folder or file name, a path inside wp-content or a pattern such as *.log.', 'apg-backup-suite' ),
+					__( 'Exclude', 'apg-backup-suite' ) => __( 'one per line: a folder or file name, a path inside wp-content or a pattern such as *.log. Files that are made again by themselves (styles and scripts of Avada and WPOptimizing, error_log) are always left out, unless you write them with ! in front.', 'apg-backup-suite' ),
 					__( 'Leave out files bigger than', 'apg-backup-suite' ) => __( 'videos, dumps or archives left by other plugins; 0 for no limit. Those left out are listed in the activity.', 'apg-backup-suite' ),
 					__( 'Tables left out', 'apg-backup-suite' ) => __( 'not backed up at all, and a restore leaves them as they are.', 'apg-backup-suite' ),
 				),

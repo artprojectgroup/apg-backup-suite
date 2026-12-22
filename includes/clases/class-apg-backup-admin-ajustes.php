@@ -328,6 +328,7 @@ final class APG_Backup_Admin_Ajustes {
 		echo '<tr><th scope="row"><label for="apg-backup-exclude">' . esc_html__( 'Exclude', 'apg-backup-suite' ) . '</label></th><td>';
 		echo '<textarea id="apg-backup-exclude" name="apg_backup[exclude]" rows="5" cols="50" class="code" aria-describedby="apg-backup-exclude-help">' . esc_textarea( $s['exclude'] ) . '</textarea>';
 		self::help( 'apg-backup-exclude', __( 'One per line: a folder or file name, a path inside wp-content, a pattern such as *.log, or a regular expression between ~ such as ~\.(zip|bak)$~.', 'apg-backup-suite' ) );
+		self::help( 'apg-backup-exclude-made', __( 'Files that are made again by themselves are always left out: the styles and scripts Avada and WPOptimizing generate, the data WPOptimizing downloads and the error_log files. To back one up, write it with ! in front, such as !uploads/fusion-styles.', 'apg-backup-suite' ) );
 		echo '</td></tr>';
 		self::number_row( $s, 'max_file_mb', __( 'Leave out files bigger than', 'apg-backup-suite' ), 0, 102400, __( 'MB', 'apg-backup-suite' ), __( 'Videos, dumps or archives left by other plugins. 0: no limit. The files left out are listed in the activity of each backup.', 'apg-backup-suite' ) );
 		self::close();
@@ -361,7 +362,8 @@ final class APG_Backup_Admin_Ajustes {
 		$intro = __( 'The latest backups are kept. The space that no backup uses any more is freed after each backup.', 'apg-backup-suite' );
 		echo '<p>' . esc_html( $intro ) . '</p>';
 		self::open( 'retention' );
-		self::number_row( $s, 'keep_last', __( 'Latest backups kept', 'apg-backup-suite' ), 0, 1000, __( 'backups', 'apg-backup-suite' ) );
+		$help = '';
+		self::number_row( $s, 'keep_last', __( 'Latest backups kept', 'apg-backup-suite' ), 1, 1000, __( 'backups', 'apg-backup-suite' ), $help );
 		self::close();
 	}
 

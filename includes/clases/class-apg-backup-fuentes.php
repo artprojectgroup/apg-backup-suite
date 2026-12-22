@@ -41,6 +41,8 @@ final class APG_Backup_Fuentes {
 		'content/debug.log',
 		'.DS_Store',
 		'*.part',
+		// What Avada, WPOptimizing and PHP write again by themselves (APG_Backup_Regenerables).
+		APG_Backup_Escaner::REGENERADOS,
 	);
 
 	/**
@@ -159,10 +161,16 @@ final class APG_Backup_Fuentes {
 				continue;
 			}
 			$line = trim( str_replace( '\\', '/', $line ), "/ \t" );
+			// "!" keeps what comes after it, a path as well as a name.
+			$keep = '';
+			if ( '' !== $line && '!' === $line[0] ) {
+				$keep = '!';
+				$line = ltrim( $line, "!/ \t" );
+			}
 			if ( '' === $line ) {
 				continue;
 			}
-			$exclude[] = ( false === strpos( $line, '/' ) || isset( $roots[ strtok( $line, '/' ) ] ) ) ? $line : 'content/' . $line;
+			$exclude[] = $keep . ( ( false === strpos( $line, '/' ) || isset( $roots[ strtok( $line, '/' ) ] ) ) ? $line : 'content/' . $line );
 		}
 
 		$content_name = basename( self::norm( WP_CONTENT_DIR ) );

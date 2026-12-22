@@ -90,6 +90,10 @@ final class APG_Backup_Restaurador {
 
 		$files = array();
 		foreach ( $manifest['files'] as $file ) {
+			// Made again by the website itself, and maybe no longer on the destination.
+			if ( APG_Backup_Escaner::regenerates( $file[0] ) ) {
+				continue;
+			}
 			if ( 'l' !== $file[3] && $this->selected( $file[0], $selection ) && ( $own || 0 !== strpos( $file[0], 'content/plugins/apg-backup-suite' ) ) ) {
 				$files[] = $file;
 			}

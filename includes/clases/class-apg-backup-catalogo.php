@@ -278,15 +278,34 @@ final class APG_Backup_Catalogo {
 	 *
 	 * @param string $repo Repository.
 	 * @param string $run  Run.
-	 * @return array List of array( remote, since, reach ).
+	 * @return array List of array( remote, since, reach, size ).
 	 */
 	public static function moves_of( $repo, $run ) {
 		global $wpdb;
 		$t    = self::tables();
-		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT remote, since, reach FROM {$t['moves']} WHERE repo = %s AND run = %s ORDER BY since", $repo, $run ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT remote, since, reach, size FROM {$t['moves']} WHERE repo = %s AND run = %s ORDER BY since", $repo, $run ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
 		$out  = array();
 		foreach ( $rows as $r ) {
-			$out[] = array( (string) $r->remote, (string) $r->since, '' === (string) $r->reach ? (string) $r->since : (string) $r->reach );
+			$out[] = array( (string) $r->remote, (string) $r->since, '' === (string) $r->reach ? (string) $r->since : (string) $r->reach, (int) $r->size );
+		}
+		return $out;
+	}
+
+	/**
+	 * Versions whose path looks like one of the files made again by themselves: the caller asks
+	 * APG_Backup_Regenerables::rules() for each one. The query only narrows them down.
+	 *
+	 * @param string $repo        Repository.
+	 * @param bool   $only_mirror Only those of the last backup, not those of the histories.
+	 * @return array List of array( remote, size ).
+	 */
+	public static function regenerables( $repo, $only_mirror = false ) {
+		global $wpdb;
+		$t    = self::tables();
+		$like = "( remote LIKE '%%/fusion-s%%' OR remote LIKE '%%/wpopt-assets/%%' OR remote LIKE 'files/wp-content/wpoptimizing/%%' OR remote LIKE '%%error_log' )";
+		$out  = array();
+		foreach ( $only_mirror ? array( $t['mirror'] ) : array( $t['mirror'], $t['moves'] ) as $table ) {
+			$out = array_merge( $out, (array) $wpdb->get_results( $wpdb->prepare( "SELECT remote, size FROM {$table} WHERE repo = %s AND {$like}", $repo ), ARRAY_N ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- Own table; fixed patterns.
 		}
 		return $out;
 	}

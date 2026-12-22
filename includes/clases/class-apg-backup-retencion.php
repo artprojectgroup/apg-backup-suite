@@ -11,6 +11,7 @@ defined( 'ABSPATH' ) || exit;
  * The rules of the settings, applied to the list of snapshots:
  *
  * - the latest "keep_last", whatever their age;
+ * - every one of the last "keep_hours" hours (a shop makes one a few minutes after each change);
  * - then the newest of each day for "keep_daily" days, of each week for "keep_weekly" weeks and
  *   of each month for "keep_monthly" months;
  * - and every snapshot marked to keep forever.
@@ -23,7 +24,7 @@ final class APG_Backup_Retencion {
 	 * Snapshots to delete.
 	 *
 	 * @param array $snapshots List of array( id, created timestamp, kept forever ).
-	 * @param array $rules     keep_last, keep_daily, keep_weekly, keep_monthly, max_age_days.
+	 * @param array $rules     keep_last, keep_hours, keep_daily, keep_weekly, keep_monthly, max_age_days.
 	 * @param int   $now       Now.
 	 * @return array IDs to delete.
 	 */
@@ -31,13 +32,24 @@ final class APG_Backup_Retencion {
 		usort(
 			$snapshots,
 			function ( $a, $b ) {
-				return $b[1] - $a[1];
+				// Two of the same second: the ID, which grows with the time, tells the newest.
+				return $b[1] !== $a[1] ? $b[1] - $a[1] : strcmp( (string) $b[0], (string) $a[0] );
 			}
 		);
 
 		$keep = array();
 		foreach ( array_slice( $snapshots, 0, max( 1, (int) $rules['keep_last'] ) ) as $s ) {
 			$keep[ $s[0] ] = true;
+		}
+
+		$hours = isset( $rules['keep_hours'] ) ? (int) $rules['keep_hours'] : 0;
+		if ( $hours > 0 ) {
+			foreach ( $snapshots as $s ) {
+				if ( $s[1] < $now - $hours * HOUR_IN_SECONDS ) {
+					break;
+				}
+				$keep[ $s[0] ] = true;
+			}
 		}
 
 		$zone    = wp_timezone();

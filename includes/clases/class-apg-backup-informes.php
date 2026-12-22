@@ -33,7 +33,7 @@ final class APG_Backup_Informes {
 		if ( 'backup' === $job['type'] && 'done' === $job['status'] ) {
 			update_site_option( 'apg_backup_ultima_ok', time() );
 		}
-		if ( 'export' === $job['type'] ) {
+		if ( in_array( $job['type'], array( 'export', 'free' ), true ) ) {
 			return false; // Asked for on the screen, and shown there.
 		}
 		$when = APG_Backup_Settings::get( 'report_on' );

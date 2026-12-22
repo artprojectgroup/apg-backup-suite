@@ -46,7 +46,7 @@ final class APG_Backup_Settings {
 	 * @return array
 	 */
 	public static function defaults() {
-		return array(
+		$defaults = array(
 			// Schedule: files and database each on their own clock, as UpdraftPlus does.
 			'files_every'        => 24,
 			'db_every'           => 24,
@@ -84,9 +84,10 @@ final class APG_Backup_Settings {
 			'check_tables'       => true,
 			// Retention: the latest N backups, plus one a day / week / month for as long. Always one
 			// at least a year old: the month in course counts, so 12 months reach 10 or 11 back, and
-			// 14 are needed. The latest are 200 because a shop makes one a few minutes after each
-			// change: fewer would be only some hours.
+			// 14 are needed. The latest 200 are for the free version, which has nothing else; the
+			// full one keeps every backup of the last 48 hours and a few whatever their age (below).
 			'keep_last'          => 200,
+			'keep_hours'         => 0,
 			'keep_daily'         => 30,
 			'keep_weekly'        => 26,
 			'keep_monthly'       => 14,
@@ -148,6 +149,7 @@ final class APG_Backup_Settings {
 			// Uninstalling removes the tables of the plugin too.
 			'remove_data'        => false,
 		);
+		return $defaults;
 	}
 
 	/**
@@ -173,6 +175,24 @@ final class APG_Backup_Settings {
 			}
 		}
 		self::save( array_intersect_key( self::defaults(), $old ) );
+		return true;
+	}
+
+	/**
+	 * Changes the default retention of before (the latest 200) for the one of now on a website
+	 * that still has it: with a backup after each change, 200 were ten days of some twenty a day,
+	 * and a third of the history of a real network was only for those in between. A retention
+	 * somebody changed is left as it is, without the hours it did not have.
+	 *
+	 * @return bool Whether it changed.
+	 */
+	public static function thin_retention() {
+		$saved = get_site_option( self::OPTION, array() );
+		if ( ! is_array( $saved ) || ! isset( $saved['keep_last'] ) || isset( $saved['keep_hours'] ) ) {
+			return false;
+		}
+		$new = array( 'keep_hours' => 0 );
+		self::save( $new );
 		return true;
 	}
 
@@ -239,6 +259,7 @@ final class APG_Backup_Settings {
 		);
 		// The latest backups, by number.
 		$retention = array(
+			'keep_hours'   => 0,
 			'keep_daily'   => 0,
 			'keep_weekly'  => 0,
 			'keep_monthly' => 0,
@@ -345,6 +366,10 @@ final class APG_Backup_Settings {
 
 				case 'keep_last':
 					$clean[ $key ] = min( 1000, max( 1, absint( $value ) ) );
+					break;
+
+				case 'keep_hours':
+					$clean[ $key ] = min( 8760, absint( $value ) );
 					break;
 
 				case 'keep_daily':

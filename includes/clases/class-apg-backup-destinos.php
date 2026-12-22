@@ -345,7 +345,7 @@ final class APG_Backup_Destinos {
 			$shared = $shared || ( '' !== $repo && (string) APG_Backup_State::get( 'repo:' . $other, '' ) === $repo );
 		}
 		if ( '' !== $repo && ! $shared ) {
-			foreach ( array( 'sweep', 'verified', 'snapshots' ) as $what ) {
+			foreach ( array( 'sweep', 'verified', 'snapshots', 'regenerated' ) as $what ) {
 				APG_Backup_State::delete( $what . ':' . $repo ); // Its lists and its checks: worked out again if it comes back.
 			}
 		}

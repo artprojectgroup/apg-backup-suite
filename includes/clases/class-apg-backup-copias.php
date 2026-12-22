@@ -480,6 +480,16 @@ final class APG_Backup_Copias {
 				);
 				return $out + array( 'last' => '' );
 			}
+			if ( 'free' === $job['type'] ) {
+				$out['text'] = sprintf(
+					/* translators: 1: time running, 2: files deleted, 3: size freed */
+					__( 'Freeing space (%1$s): %2$s files deleted, %3$s freed.', 'apg-backup-suite' ),
+					human_time_diff( (int) $job['started'] ),
+					number_format_i18n( isset( $job['state']['free']['files'] ) ? (int) $job['state']['free']['files'] : 0 ),
+					size_format( isset( $job['state']['free']['bytes'] ) ? (int) $job['state']['free']['bytes'] : 0, 1 )
+				);
+				return $out + array( 'last' => '' );
+			}
 			if ( 'fetch' === $job['type'] ) {
 				$out['text'] = sprintf(
 					/* translators: 1: time running, 2: size brought */
@@ -564,6 +574,16 @@ final class APG_Backup_Copias {
 					/* translators: %s: time ago */
 					'cancelled' => __( 'Last backup: cancelled %s ago.', 'apg-backup-suite' ),
 				) ) );
+			if ( 'free' === $last['type'] ) {
+				$texts = array(
+					/* translators: %s: time ago */
+					'done'      => __( 'Last space clean-up: finished %s ago.', 'apg-backup-suite' ),
+					/* translators: %s: time ago */
+					'failed'    => __( 'Last space clean-up: failed %s ago.', 'apg-backup-suite' ),
+					/* translators: %s: time ago */
+					'cancelled' => __( 'Last space clean-up: cancelled %s ago.', 'apg-backup-suite' ),
+				);
+			}
 			$out['last'] = sprintf( isset( $texts[ $last['status'] ] ) ? $texts[ $last['status'] ] : $texts['done'], $ago );
 			if ( 'failed' === $last['status'] ) {
 				$out['last'] .= ' ' . APG_Backup_Textos::error( $last['error'], '' );

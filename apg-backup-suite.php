@@ -26,7 +26,7 @@ define( 'APG_BACKUP_DIRECCION', plugin_basename( __FILE__ ) );
 define( 'APG_BACKUP_VERSION', '0.1.0' );
 // Version of the tables and working files of the plugin. The plugin version does not change until
 // a release, so updates of the tables follow this number instead: raise it whenever a table changes.
-define( 'APG_BACKUP_ESQUEMA', 6 );
+define( 'APG_BACKUP_ESQUEMA', 7 );
 define( 'APG_BACKUP_FILE', __FILE__ );
 define( 'APG_BACKUP_PATH', plugin_dir_path( __FILE__ ) );
 define( 'APG_BACKUP_URL', plugin_dir_url( __FILE__ ) );
@@ -103,6 +103,8 @@ require_once APG_BACKUP_PATH . 'includes/clases/fases/class-apg-backup-fase-rete
 require_once APG_BACKUP_PATH . 'includes/clases/fases/class-apg-backup-fase-siguiente.php';
 require_once APG_BACKUP_PATH . 'includes/clases/fases/class-apg-backup-fase-r-siguiente.php';
 require_once APG_BACKUP_PATH . 'includes/clases/class-apg-backup-retencion.php';
+require_once APG_BACKUP_PATH . 'includes/clases/class-apg-backup-regenerables.php';
+require_once APG_BACKUP_PATH . 'includes/clases/fases/class-apg-backup-fase-liberar.php';
 require_once APG_BACKUP_PATH . 'includes/clases/class-apg-backup-programador.php';
 require_once APG_BACKUP_PATH . 'includes/clases/class-apg-backup-cron.php';
 require_once APG_BACKUP_PATH . 'includes/clases/class-apg-backup-copias.php';
