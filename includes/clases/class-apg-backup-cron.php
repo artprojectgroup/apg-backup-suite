@@ -126,10 +126,13 @@ final class APG_Backup_Cron {
 				continue;
 			}
 			if ( ! isset( $minutes[ (int) $t->format( 'i' ) ] ) ) {
-				$t = $t->modify( '+1 minute' );
+				// Advance by elapsed time so the repeated hour at the end of DST is not skipped.
+				$next = (int) $t->format( 'U' ) + 60;
+				$t    = ( new DateTimeImmutable( '@' . $next ) )->setTimezone( $t->getTimezone() );
 				continue;
 			}
-			return $t->getTimestamp();
+			// PHP 7.4 can resolve getTimestamp() to the first occurrence of a repeated minute.
+			return (int) $t->format( 'U' );
 		}
 		return null;
 	}
