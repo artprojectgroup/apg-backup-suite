@@ -200,6 +200,7 @@ final class APG_Backup_Textos {
 			'Job finished'                                 => __( 'Job finished', 'apg-backup-suite' ),
 			'Job cancelled'                                => __( 'Job cancelled', 'apg-backup-suite' ),
 			'The passphrase was not saved: a destination does not answer' => __( 'The passphrase was not saved: a destination does not answer', 'apg-backup-suite' ),
+			'The last step was cut halfway: the job goes on' => __( 'The last step was cut halfway: the job goes on', 'apg-backup-suite' ),
 			'The server is busy: the backup waits'         => __( 'The server is busy: the backup waits', 'apg-backup-suite' ),
 			'Phase finished'                               => __( 'Phase finished', 'apg-backup-suite' ),
 			'Backup prepared'                              => __( 'Backup prepared', 'apg-backup-suite' ),

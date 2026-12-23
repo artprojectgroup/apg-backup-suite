@@ -87,6 +87,23 @@ final class APG_Backup_Runner {
 	const STEP_LIMIT = 300;
 
 	/**
+	 * State: the step that is running, array( job, when it began, whether nudge() already asked
+	 * for another ). Gone when the step ends; still there with the lock free, the step was cut.
+	 */
+	const OPTION_OPEN = 'step_open';
+
+	/**
+	 * State: where the step that is running was (the last thing said to APG_Backup_Http::$rastro)
+	 * and the error PHP ended it with, if it told: for the activity, when it is cut.
+	 */
+	const OPTION_WHERE = 'step_where';
+
+	/**
+	 * Seconds after which the screen takes a step whose lock is free for one that was cut.
+	 */
+	const CUT_AFTER = 10;
+
+	/**
 	 * Times a temporary error is retried before the job fails.
 	 */
 	const MAX_RETRIES = 5;
@@ -345,6 +362,80 @@ final class APG_Backup_Runner {
 	}
 
 	/**
+	 * Asks for a new step at once when the server cut the last one halfway: the lock of a request
+	 * that dies is freed with its connection to the database, but its mark stays. Without this
+	 * the job stood still until the watchdog, a minute or more (seen on LiteSpeed). Once per
+	 * step: if the loopback does not arrive either, the watchdog and the screen carry on.
+	 *
+	 * @return bool Whether it asked for it.
+	 */
+	public static function nudge() {
+		global $wpdb;
+
+		$open = APG_Backup_State::get( self::OPTION_OPEN );
+		$job  = self::current();
+		if ( ! is_array( $open ) || ! isset( $open[1] ) || ! empty( $open[2] ) || ! $job || 'running' !== $job['status'] || $open[0] !== $job['id'] || time() - (int) $open[1] < self::CUT_AFTER ) {
+			return false;
+		}
+		if ( APG_Backup_Settings::get( 'low_load' ) || 1 !== (int) $wpdb->get_var( $wpdb->prepare( 'SELECT IS_FREE_LOCK(%s)', self::lock_name() ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Named lock.
+			return false;
+		}
+		APG_Backup_State::set( self::OPTION_OPEN, array( $open[0], $open[1], 1 ) );
+		self::kick( $job );
+		return true;
+	}
+
+	/**
+	 * Whether this request is inside a step.
+	 *
+	 * @var bool
+	 */
+	private static $inside = false;
+
+	/**
+	 * Notes where the step is, and the error PHP ends the request with. A process that crashes
+	 * runs nothing more, so with no error noted the place is all there is to know.
+	 *
+	 * @return void
+	 */
+	private static function watch() {
+		static $ready = false;
+
+		self::$inside = true;
+		if ( $ready ) {
+			return;
+		}
+		$ready                   = true;
+		APG_Backup_Http::$rastro = static function ( $where ) {
+			if ( self::$inside ) {
+				APG_Backup_State::set(
+					self::OPTION_WHERE,
+					array(
+						'where'  => (string) $where,
+						'memory' => size_format( memory_get_usage( true ) ),
+					)
+				);
+			}
+		};
+		register_shutdown_function(
+			static function () {
+				if ( ! self::$inside ) {
+					return;
+				}
+				$error = error_get_last();
+				$fatal = $error && in_array( (int) $error['type'], array( E_ERROR, E_CORE_ERROR, E_COMPILE_ERROR ), true );
+				APG_Backup_State::set(
+					self::OPTION_WHERE,
+					(array) APG_Backup_State::get( self::OPTION_WHERE, array() ) + array(
+						'php'  => $fatal ? substr( strtok( (string) $error['message'], "\n" ), 0, 200 ) . ' (' . basename( (string) $error['file'] ) . ':' . (int) $error['line'] . ')' : 'exit',
+						'peak' => size_format( memory_get_peak_usage( true ) ),
+					)
+				);
+			}
+		);
+	}
+
+	/**
 	 * Key of the loopback of a job: nobody else can make the site run a step.
 	 *
 	 * @param string $job_id ID of the job.
@@ -376,6 +467,10 @@ final class APG_Backup_Runner {
 		}
 		if ( function_exists( 'fastcgi_finish_request' ) ) {
 			fastcgi_finish_request();
+		} elseif ( function_exists( 'litespeed_finish_request' ) ) {
+			// LiteSpeed has its own, as WordPress knows for its cron: the loopback hangs up after a
+			// second, and a step still tied to that connection may be ended by the server.
+			litespeed_finish_request();
 		}
 
 		self::step();
@@ -433,7 +528,16 @@ final class APG_Backup_Runner {
 
 		try {
 			if ( $job && 'running' === $job['status'] ) {
+				$open = APG_Backup_State::get( self::OPTION_OPEN );
+				if ( is_array( $open ) && isset( $open[1] ) && $open[0] === $job['id'] ) {
+					APG_Backup_Log::add( 'info', 'The last step was cut halfway: the job goes on', array( 'seconds' => time() - (int) $open[1] ) + (array) APG_Backup_State::get( self::OPTION_WHERE, array() ), $job['id'] );
+				}
+				APG_Backup_State::delete( self::OPTION_WHERE );
+				APG_Backup_State::set( self::OPTION_OPEN, array( $job['id'], time(), 0 ) );
+				self::watch();
 				$job = self::run_step( $job, (float) $budget );
+				self::$inside = false;
+				APG_Backup_State::delete( self::OPTION_OPEN );
 			}
 		} finally {
 			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Named lock.
@@ -556,7 +660,7 @@ final class APG_Backup_Runner {
 		$n = get_site_transient( 'apg_backup_cpus' );
 		if ( false === $n ) {
 			$n = 0;
-			if ( is_readable( '/proc/cpuinfo' ) ) {
+			if ( @is_readable( '/proc/cpuinfo' ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Outside open_basedir it warns, besides saying no.
 				$n = substr_count( (string) file_get_contents( '/proc/cpuinfo' ), "\nprocessor" ) + ( 0 === strpos( (string) file_get_contents( '/proc/cpuinfo' ), 'processor' ) ? 1 : 0 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- File of the system.
 			}
 			set_site_transient( 'apg_backup_cpus', (int) $n, DAY_IN_SECONDS );

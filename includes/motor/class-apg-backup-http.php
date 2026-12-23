@@ -26,6 +26,26 @@ final class APG_Backup_Http {
 	const AGENTE = 'APG-Backup-Suite';
 
 	/**
+	 * Who wants to know what is being done, a callable( text ), or null: a process that crashes
+	 * leaves no error, and the last thing said here tells where it was.
+	 *
+	 * @var callable|null
+	 */
+	public static $rastro = null;
+
+	/**
+	 * Says what is about to be done.
+	 *
+	 * @param string $where What, in English.
+	 * @return void
+	 */
+	public static function trace( $where ) {
+		if ( self::$rastro ) {
+			call_user_func( self::$rastro, $where );
+		}
+	}
+
+	/**
 	 * Sends a request.
 	 *
 	 * @param string $method  Method.
@@ -192,6 +212,10 @@ final class APG_Backup_Http {
 						CURLOPT_POSTFIELDS     => $body,
 						CURLOPT_RETURNTRANSFER => true,
 						CURLOPT_TIMEOUT        => (int) $timeout,
+						// A connection for each, not all of them mixed in one of HTTP/2: PHP died
+						// without an error in the first batch to Dropbox on a LiteSpeed server
+						// (23/12/2026), and this is the part that no other request here uses.
+						CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_1_1,
 						CURLOPT_CONNECTTIMEOUT => 20,
 						CURLOPT_USERAGENT      => self::AGENTE,
 						CURLOPT_SSL_VERIFYPEER => true,

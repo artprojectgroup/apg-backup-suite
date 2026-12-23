@@ -40,6 +40,8 @@ final class APG_Backup_Admin_Copias {
 			$job = APG_Backup_Runner::current();
 			if ( $job && time() - (int) $job['updated'] > 60 ) {
 				APG_Backup_Runner::step();
+			} else {
+				APG_Backup_Runner::nudge();
 			}
 		}
 		wp_send_json_success( APG_Backup_Copias::status() );

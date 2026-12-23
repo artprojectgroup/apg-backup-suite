@@ -225,7 +225,8 @@ final class APG_Backup_Destino_Dropbox implements APG_Backup_Destino {
 		$token = APG_Backup_OAuth::token( 'dropbox', $this->config['refresh_token'] );
 		$sizes = array();
 		$url   = $this->api['content'] . '/2/files/upload_session/start';
-		$sent  = APG_Backup_Http::many(
+		APG_Backup_Http::trace( 'dropbox: sending ' . count( $files ) );
+		$sent = APG_Backup_Http::many(
 			array_map( 'strval', array_keys( $files ) ),
 			function ( $remote ) use ( $files, $token, $url, &$sizes ) {
 				$body = @file_get_contents( $files[ $remote ] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents,WordPress.PHP.NoSilencedErrors.Discouraged -- Local file; gone, it is skipped.
@@ -270,6 +271,7 @@ final class APG_Backup_Destino_Dropbox implements APG_Backup_Destino {
 			}
 		}
 
+		APG_Backup_Http::trace( 'dropbox: closing ' . count( $entries ) . ' of ' . count( $sent ) );
 		$done = array();
 		for ( $try = 0; $entries && $try < 3; $try++ ) {
 			if ( $try ) {
@@ -291,6 +293,7 @@ final class APG_Backup_Destino_Dropbox implements APG_Backup_Destino {
 			}
 			$entries = $again;
 		}
+		APG_Backup_Http::trace( 'dropbox: closed ' . count( $done ) );
 		return $done;
 	}
 

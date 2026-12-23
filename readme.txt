@@ -4,7 +4,7 @@ Donate link: https://artprojectgroup.com/shop/donation
 Tags: backup, incremental backup, restore, google drive, dropbox
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 0.1.2
+Stable tag: 0.1.3
 Requires PHP: 7.4
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -127,6 +127,10 @@ No. The backups go from your website to your destination directly. For Google Dr
 5. Emergency restorer, without WordPress.
 
 == Changelog ==
+= 0.1.3 =
+* Dropbox: backups no longer stand still for more than a minute on some servers.
+* A backup whose step is cut by the server goes on in seconds, and the activity says where it was cut.
+
 = 0.1.2 =
 * Free space: it can be asked for while a backup runs, and starts when it ends.
 * The status of a backup says when it is waiting because the server is busy.
@@ -139,6 +143,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 * Initial release.
 
 == Upgrade Notice ==
+= 0.1.3 =
+Backups to Dropbox no longer stand still on some servers.
+
 = 0.1.2 =
 Freeing space can be asked for while a backup runs.
 
