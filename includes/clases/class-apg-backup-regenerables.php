@@ -24,6 +24,11 @@ defined( 'ABSPATH' ) || exit;
 final class APG_Backup_Regenerables {
 
 	/**
+	 * Name of the note of a clean-up asked for while another job was running.
+	 */
+	const QUEUED = 'free_queued';
+
+	/**
 	 * Hooks.
 	 *
 	 * @return void
@@ -32,6 +37,8 @@ final class APG_Backup_Regenerables {
 		add_filter( 'apg_backup_tipos', array( __CLASS__, 'types' ) );
 		add_action( 'apg_backup_restaurada', array( __CLASS__, 'restored' ) );
 		add_action( 'admin_post_apg_backup_free', array( __CLASS__, 'action' ) );
+		// Last: a job that goes with the one that ended (a restore after its backup) goes first.
+		add_action( 'apg_backup_trabajo_terminado', array( __CLASS__, 'after_job' ), 99 );
 	}
 
 	/**
@@ -100,7 +107,32 @@ final class APG_Backup_Regenerables {
 	 * @return array|WP_Error The job, or why it did not start.
 	 */
 	public static function start() {
-		return APG_Backup_Runner::start( 'free' );
+		$job = APG_Backup_Runner::start( 'free' );
+		if ( ! is_wp_error( $job ) ) {
+			APG_Backup_State::delete( self::QUEUED );
+		}
+		return $job;
+	}
+
+	/**
+	 * Whether a clean-up waits for the job that runs now.
+	 *
+	 * @return bool
+	 */
+	public static function queued() {
+		return (bool) APG_Backup_State::get( self::QUEUED );
+	}
+
+	/**
+	 * Starts the clean-up that was waiting. On a busy network one backup follows another, and the
+	 * button, off while any of them ran, could hardly ever be pressed.
+	 *
+	 * @return void
+	 */
+	public static function after_job() {
+		if ( self::queued() && ! APG_Backup_Runner::busy() ) {
+			self::start(); // Taken by another job meanwhile: the note stays for the next end.
+		}
 	}
 
 	/**
@@ -113,8 +145,14 @@ final class APG_Backup_Regenerables {
 			wp_die( esc_html__( 'You do not have permission to do this.', 'apg-backup-suite' ), 403 );
 		}
 		check_admin_referer( 'apg_backup_free' );
-		$job = self::start();
-		APG_Backup_Admin::redirect( 'home', is_wp_error( $job ) ? $job->get_error_code() : 'free_started' );
+		$job  = self::start();
+		$code = is_wp_error( $job ) ? $job->get_error_code() : 'free_started';
+		if ( 'apg_backup_busy' === $code ) {
+			APG_Backup_State::set( self::QUEUED, time() );
+			$code = 'free_queued';
+			self::after_job(); // The other job may have ended just now.
+		}
+		APG_Backup_Admin::redirect( 'home', $code );
 	}
 
 	/**

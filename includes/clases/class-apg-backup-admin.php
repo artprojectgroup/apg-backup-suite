@@ -204,7 +204,7 @@ final class APG_Backup_Admin {
 		if ( '' === $text ) {
 			return;
 		}
-		$ok = in_array( $code, array( 'saved', 'log_cleared', 'updraft_started', 'import_started', 'import_deleted', 'test_started', 'export_started', 'export_deleted', 'key_created', 'receiving_stopped', 'migration_started', 'started', 'restore_started', 'cancelled', 'resynced', 'free_started', 'dest_saved', 'dest_deleted', 'phrase', 'phrase_restored', 'key_changed', 'emergency_sent', 'oauth_connected', 'host_key_saved', 'note_saved', 'settings_imported', 'import_fetch_started', 'staging_started', 'staging_undone', 'staging_sync_on', 'staging_sync_off', 'wizard_destination', 'external_db_saved', 'external_db_deleted', 'replace_preview_started', 'replace_started', 'pull_key_created', 'pull_key_stopped', 'pull_started' ), true );
+		$ok = in_array( $code, array( 'saved', 'log_cleared', 'updraft_started', 'import_started', 'import_deleted', 'test_started', 'export_started', 'export_deleted', 'key_created', 'receiving_stopped', 'migration_started', 'started', 'restore_started', 'cancelled', 'resynced', 'free_started', 'free_queued', 'dest_saved', 'dest_deleted', 'phrase', 'phrase_restored', 'key_changed', 'emergency_sent', 'oauth_connected', 'host_key_saved', 'note_saved', 'settings_imported', 'import_fetch_started', 'staging_started', 'staging_undone', 'staging_sync_on', 'staging_sync_off', 'wizard_destination', 'external_db_saved', 'external_db_deleted', 'replace_preview_started', 'replace_started', 'pull_key_created', 'pull_key_stopped', 'pull_started' ), true );
 		echo '<div class="notice ' . esc_attr( $ok ? 'notice-success' : 'notice-warning' ) . ' is-dismissible"><p>' . esc_html( $text ) . '</p></div>';
 	}
 

@@ -305,7 +305,22 @@ final class APG_Backup_Admin_Inicio {
 		/* translators: %s: size */
 		echo '<p class="description">' . esc_html( sprintf( __( '%s are files that are made again by themselves (styles, scripts, downloaded data and error logs). New backups leave them out; those already stored go as their backups expire, or now.', 'apg-backup-suite' ), $size ) ) . '</p>';
 		/* translators: %s: size */
-		echo '<p class="submit"><button type="submit" class="button"' . disabled( APG_Backup_Runner::busy(), true, false ) . '>' . esc_html( sprintf( __( 'Free %s', 'apg-backup-suite' ), $size ) ) . '</button></p></form>';
+		$label = sprintf( __( 'Free %s', 'apg-backup-suite' ), $size );
+		$job   = APG_Backup_Runner::busy() ? APG_Backup_Runner::current() : null;
+		$note  = '';
+		if ( $job && 'free' === $job['type'] ) {
+			$note = __( 'The space is being freed now: its progress is at the top of this screen.', 'apg-backup-suite' );
+		} elseif ( APG_Backup_Regenerables::queued() ) {
+			$note = __( 'It will start by itself when the task running now ends.', 'apg-backup-suite' );
+		} elseif ( $job ) {
+			$note = __( 'Another task is running: this one will start when it ends.', 'apg-backup-suite' );
+		}
+		$off = ( $job && 'free' === $job['type'] ) || APG_Backup_Regenerables::queued();
+		echo '<p class="submit"><button type="submit" class="button"' . disabled( $off, true, false ) . ( $note ? ' aria-describedby="apg-backup-free-note"' : '' ) . '>' . esc_html( $label ) . '</button>';
+		if ( $note ) {
+			echo ' <span class="description" id="apg-backup-free-note">' . esc_html( $note ) . '</span>';
+		}
+		echo '</p></form>';
 	}
 
 	/**

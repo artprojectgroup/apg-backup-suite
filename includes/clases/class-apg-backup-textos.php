@@ -123,6 +123,7 @@ final class APG_Backup_Textos {
 			'migration_key_own'           => __( 'That is the key of this website: paste it on the other one.', 'apg-backup-suite' ),
 			'migration_key'               => __( 'The other website refused the key: it stopped receiving or made a new key. Ask for the current one.', 'apg-backup-suite' ),
 			'free_started'                => __( 'Freeing space in the background. No backup is deleted.', 'apg-backup-suite' ),
+			'free_queued'                 => __( 'Noted: the space will be freed when the task running now ends.', 'apg-backup-suite' ),
 			'resynced'                    => __( 'List read again from the destination.', 'apg-backup-suite' ),
 			'apg_backup_busy'             => __( 'Another backup or restore is running. Wait for it to finish or cancel it.', 'apg-backup-suite' ),
 			'apg_backup_no_destination'   => __( 'Add a destination for the backups first.', 'apg-backup-suite' ),

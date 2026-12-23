@@ -524,6 +524,8 @@ final class APG_Backup_Runner {
 			$load = sys_getloadavg();
 			$pct  = is_array( $load ) ? (int) round( $load[0] / self::processors() * 100 ) : 0;
 			if ( $pct > $max ) {
+				// For the screen: without it the backup seemed to be copying all this time.
+				APG_Backup_State::set( 'load_now', array( $job['id'], time(), $pct, $max ) );
 				// Once per job and once every 15 minutes: the activity says why the backup waits,
 				// instead of a backup that seems stuck "preparing".
 				$aviso = 'load_wait:' . $job['id'];
