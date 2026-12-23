@@ -125,6 +125,31 @@ final class APG_Backup_Espejo {
 	}
 
 	/**
+	 * Whether the destination can take many small files together. Never in a conversion, whose
+	 * files are compared one by one with those of the later backup.
+	 *
+	 * @return bool
+	 */
+	public function batches() {
+		return ! $this->backward() && method_exists( $this->repo->destino(), 'put_many' );
+	}
+
+	/**
+	 * Uploads many small files to the mirror together.
+	 *
+	 * @param array $files    Path on the destination => local file.
+	 * @param float $deadline Deadline.
+	 * @return array Path on the destination => bytes uploaded. Those missing did not go up.
+	 * @throws APG_Backup_Error When the destination fails.
+	 */
+	public function upload_many( array $files, $deadline ) {
+		$done = $this->repo->destino()->put_many( $files, $deadline );
+		self::count( $this->state, 'objects_new', count( $done ) );
+		self::count( $this->state, 'bytes_new', array_sum( $done ) );
+		return $done;
+	}
+
+	/**
 	 * Writes a small piece in one go.
 	 *
 	 * @param string $content Content.

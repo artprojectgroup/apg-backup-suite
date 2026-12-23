@@ -36,6 +36,21 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 	const HASH_HASTA = 268435456;
 
 	/**
+	 * What goes together to a destination that takes many files at once: files up to this size,
+	 * and as many as this and these bytes in all.
+	 */
+	const JUNTOS_HASTA = 2097152;
+	const JUNTOS       = 100;
+	const JUNTOS_BYTES = 16777216;
+
+	/**
+	 * Seconds after which the batches go back to the runner, which saves what is done: the screen
+	 * moves on, a cancellation is seen and a request that dies repeats less. Without it the screen
+	 * showed the same number for the whole step, a minute, as if the backup had stopped.
+	 */
+	const RESPIRO = 5;
+
+	/**
 	 * Scanner of the roots of this job, to find each file.
 	 *
 	 * @var APG_Backup_Escaner|null
@@ -73,7 +88,8 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 				'swept'   => ! self::whole( $state ),
 			);
 		}
-		$f = &$state['files'];
+		$f     = &$state['files'];
+		$start = microtime( true );
 
 		while ( microtime( true ) < $deadline ) {
 			if ( $f['current'] ) {
@@ -83,6 +99,21 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 				continue;
 			}
 			if ( $f['queue'] ) {
+				if ( empty( $f['alone'] ) && $espejo->batches() ) {
+					if ( $this->upload_together( $espejo, $state, $deadline ) ) {
+						if ( microtime( true ) - $start > self::RESPIRO ) {
+							return false;
+						}
+						continue;
+					}
+					if ( microtime( true ) >= $deadline ) {
+						return false; // No time left to send any: the next step does.
+					}
+					// None went up, or only big ones are left: the rest of the queue goes one by
+					// one, instead of sending a whole batch again for each of them.
+					$f['alone'] = count( $f['queue'] );
+				}
+				$f['alone'] = empty( $f['alone'] ) ? 0 : $f['alone'] - 1;
 				$this->start_upload( array_shift( $f['queue'] ), $state );
 				continue;
 			}
@@ -209,6 +240,78 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 		}
 		$f['queue']   = $queue;
 		$f['offset'] += $bytes;
+	}
+
+	/**
+	 * Uploads together the small files of the queue. They leave the queue once they are up and in
+	 * the manifest, never before: what fails stays in it.
+	 *
+	 * @param APG_Backup_Espejo $espejo   Mirror.
+	 * @param array             $state    State.
+	 * @param float             $deadline Deadline.
+	 * @return bool Whether any of them left the queue. If not, the next one goes on its own, which
+	 *              either goes up or says why it cannot.
+	 * @throws APG_Backup_Error When the destination fails.
+	 */
+	private function upload_together( APG_Backup_Espejo $espejo, array &$state, $deadline ) {
+		$files = array();
+		$lines = array();
+		$bytes = 0;
+		foreach ( $state['files']['queue'] as $i => $line ) {
+			$size = (int) $line[1];
+			// A name that is not UTF-8 cannot be written in the list of the batch, and would spoil it.
+			if ( $size < 1 || $size > self::JUNTOS_HASTA || ! preg_match( '//u', $line[0] ) ) {
+				continue;
+			}
+			if ( count( $files ) >= self::JUNTOS || $bytes + $size > self::JUNTOS_BYTES ) {
+				break;
+			}
+			$abs = $this->absolute( $line[0] );
+			clearstatcache( true, (string) $abs );
+			// Gone or changed since it was listed: on its own, which knows what to do.
+			if ( ! $abs || ! is_file( $abs ) || ! is_readable( $abs ) || (int) filesize( $abs ) !== $size ) {
+				continue;
+			}
+			$remote           = APG_Backup_Repositorio::file_path( $line[0] );
+			$files[ $remote ] = $abs;
+			$lines[ $remote ] = array( $i, $line, (string) sha1_file( $abs ) );
+			$bytes           += $size;
+		}
+		if ( count( $files ) < 2 ) {
+			return false;
+		}
+
+		$done = $espejo->upload_many( $files, $deadline );
+		$rows = array();
+		foreach ( $done as $remote => $sent ) {
+			list( $i, $line, $hash )             = $lines[ $remote ];
+			list( $path, $size, $mtime, $perms ) = $line;
+			$same                                = $this->unchanged( $files[ $remote ], (int) $size, (int) $mtime ) && $sent === (int) $size;
+			// What is on the destination is what the restore reads: its size, not the listed one.
+			$rows[] = array( $remote, $sent, $same ? (int) $mtime : 0, $same ? $hash : '', $state['run'], $state['run'] );
+			$this->manifest( $state, array( $path, $sent, (int) $mtime, $perms, $same ? $hash : '', $state['run'] ) );
+			++$state['stats']['files_read'];
+			$state['stats']['bytes_read'] += $sent;
+			unset( $state['files']['queue'][ $i ] );
+		}
+		$state['files']['queue'] = array_values( $state['files']['queue'] );
+		if ( $rows ) {
+			$espejo->note( $rows );
+		}
+		return (bool) $done;
+	}
+
+	/**
+	 * Whether a file is still as it was listed.
+	 *
+	 * @param string $abs   File.
+	 * @param int    $size  Size listed.
+	 * @param int    $mtime Date listed.
+	 * @return bool
+	 */
+	private function unchanged( $abs, $size, $mtime ) {
+		clearstatcache( true, $abs );
+		return (int) @filemtime( $abs ) === $mtime && (int) @filesize( $abs ) === $size; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Gone: taken as changed.
 	}
 
 	/**

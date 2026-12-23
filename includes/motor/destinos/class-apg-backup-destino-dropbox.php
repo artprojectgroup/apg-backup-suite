@@ -24,6 +24,11 @@ final class APG_Backup_Destino_Dropbox implements APG_Backup_Destino {
 	const PIEZA = 8388608;
 
 	/**
+	 * Files sent at the same time by put_many().
+	 */
+	const A_LA_VEZ = 8;
+
+	/**
 	 * Configuration.
 	 *
 	 * @var array
@@ -198,6 +203,95 @@ final class APG_Backup_Destino_Dropbox implements APG_Backup_Destino {
 		);
 		self::check( $r, 'The upload cannot be completed' );
 		return true;
+	}
+
+	/**
+	 * Uploads many small files together. One by one, each costs a new connection and a write that
+	 * locks the account: about a file per second, more than an hour for a new WordPress.
+	 *
+	 * Their contents go up at the same time, each to an upload session, which does not lock
+	 * anything, and a single call then puts them all in their place. It is how Dropbox asks for it:
+	 * plain uploads at the same time block one another ("too_many_write_operations").
+	 *
+	 * What does not go up is not an error here: it is left out of the answer, and the caller sends
+	 * it with put(), which says why it fails and knows how to retry.
+	 *
+	 * @param array $files    Path on the destination => local file. Never empty files.
+	 * @param float $deadline microtime( true ) after which no more files start.
+	 * @return array Path on the destination => bytes uploaded.
+	 * @throws APG_Backup_Error When the account is not connected or Dropbox does not answer.
+	 */
+	public function put_many( array $files, $deadline ) {
+		$token = APG_Backup_OAuth::token( 'dropbox', $this->config['refresh_token'] );
+		$sizes = array();
+		$url   = $this->api['content'] . '/2/files/upload_session/start';
+		$sent  = APG_Backup_Http::many(
+			array_map( 'strval', array_keys( $files ) ),
+			function ( $remote ) use ( $files, $token, $url, &$sizes ) {
+				$body = @file_get_contents( $files[ $remote ] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents,WordPress.PHP.NoSilencedErrors.Discouraged -- Local file; gone, it is skipped.
+				if ( false === $body || '' === $body ) {
+					return null;
+				}
+				$sizes[ $remote ] = strlen( $body );
+				return array(
+					'POST',
+					$url,
+					array(
+						'Authorization'   => 'Bearer ' . $token,
+						'Dropbox-API-Arg' => '{"close":true}',
+						'Content-Type'    => 'application/octet-stream',
+					),
+					$body,
+				);
+			},
+			self::A_LA_VEZ,
+			$deadline
+		);
+
+		$entries = array();
+		foreach ( $sent as $remote => $r ) {
+			$data = 200 === $r['status'] ? json_decode( $r['body'], true ) : null;
+			if ( ! empty( $data['session_id'] ) ) {
+				$entries[ $remote ] = array(
+					'cursor' => array(
+						'session_id' => (string) $data['session_id'],
+						'offset'     => $sizes[ $remote ],
+					),
+					'commit' => array(
+						'path'       => $this->path( $remote ),
+						'mode'       => 'overwrite',
+						'autorename' => false,
+						'mute'       => true,
+					),
+				);
+			} elseif ( 401 === $r['status'] ) {
+				// Expired before its time: the next call asks for another.
+				APG_Backup_OAuth::forget( 'dropbox', $this->config['refresh_token'] );
+			}
+		}
+
+		$done = array();
+		for ( $try = 0; $entries && $try < 3; $try++ ) {
+			if ( $try ) {
+				sleep( $try );
+			}
+			list( $status, $data ) = $this->rpc( 'files/upload_session/finish_batch_v2', array( 'entries' => array_values( $entries ) ) );
+			if ( 200 !== $status || ! isset( $data['entries'] ) || count( $data['entries'] ) !== count( $entries ) ) {
+				break;
+			}
+			// The answers come in the order of the entries.
+			$again = array();
+			foreach ( array_keys( $entries ) as $i => $remote ) {
+				$answer = $data['entries'][ $i ];
+				if ( isset( $answer['.tag'] ) && 'success' === $answer['.tag'] ) {
+					$done[ $remote ] = $sizes[ $remote ];
+				} elseif ( false !== strpos( (string) json_encode( $answer ), 'too_many_write_operations' ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- No WordPress here.
+					$again[ $remote ] = $entries[ $remote ];
+				}
+			}
+			$entries = $again;
+		}
+		return $done;
 	}
 
 	/** {@inheritDoc} */

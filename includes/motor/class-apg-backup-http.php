@@ -140,6 +140,115 @@ final class APG_Backup_Http {
 	}
 
 	/**
+	 * Makes several requests at once, reusing the connections from one call to the next.
+	 *
+	 * Nothing is thrown for a request that fails: it comes back with its status (0 when there was
+	 * no answer), and whoever asked decides. Each request is built when its turn comes, so only
+	 * the bodies being sent are in memory.
+	 *
+	 * @param array    $keys     Keys of the requests.
+	 * @param callable $build    Gives the request of a key: array( method, url, headers, body ), or
+	 *                           null to skip it.
+	 * @param int      $at_once  Most requests at the same time.
+	 * @param float    $deadline microtime( true ) after which no more requests start.
+	 * @param int      $timeout  Seconds of each request.
+	 * @return array Key => array( status, body ). Without those skipped or not started.
+	 */
+	public static function many( array $keys, $build, $at_once, $deadline, $timeout = 120 ) {
+		if ( ! function_exists( 'curl_multi_init' ) || ! function_exists( 'curl_multi_exec' ) ) {
+			return array();
+		}
+		// phpcs:disable WordPress.WP.AlternativeFunctions -- Runs without WordPress too.
+		static $multi = null;
+		if ( null === $multi ) {
+			$multi = curl_multi_init();
+		}
+		$out     = array();
+		$running = array();
+		$stop    = false;
+		while ( $running || ( $keys && ! $stop ) ) {
+			while ( $keys && ! $stop && count( $running ) < $at_once ) {
+				if ( microtime( true ) >= $deadline ) {
+					$stop = true;
+					break;
+				}
+				$key     = array_shift( $keys );
+				$request = call_user_func( $build, $key );
+				if ( ! $request ) {
+					continue;
+				}
+				list( $method, $url, $headers, $body ) = $request;
+				// As in request(): the length and the type said, and no "100-continue".
+				$lines = array( 'Content-Length: ' . strlen( $body ), 'Expect:' );
+				foreach ( $headers as $name => $value ) {
+					$lines[] = $name . ': ' . $value;
+				}
+				$handle = curl_init( $url );
+				curl_setopt_array(
+					$handle,
+					array(
+						CURLOPT_CUSTOMREQUEST  => $method,
+						CURLOPT_HTTPHEADER     => $lines,
+						CURLOPT_POSTFIELDS     => $body,
+						CURLOPT_RETURNTRANSFER => true,
+						CURLOPT_TIMEOUT        => (int) $timeout,
+						CURLOPT_CONNECTTIMEOUT => 20,
+						CURLOPT_USERAGENT      => self::AGENTE,
+						CURLOPT_SSL_VERIFYPEER => true,
+						CURLOPT_SSL_VERIFYHOST => 2,
+						CURLOPT_FOLLOWLOCATION => false,
+					)
+				);
+				curl_multi_add_handle( $multi, $handle );
+				$running[] = array( $handle, $key );
+			}
+			if ( ! $running ) {
+				break;
+			}
+
+			do {
+				$state = curl_multi_exec( $multi, $active );
+			} while ( CURLM_CALL_MULTI_PERFORM === $state );
+			$ended = false;
+			while ( $info = curl_multi_info_read( $multi ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition,WordPress.CodeAnalysis.AssignmentInCondition -- Queue of messages.
+				foreach ( $running as $i => $r ) {
+					if ( $r[0] !== $info['handle'] ) {
+						continue;
+					}
+					$status = CURLE_OK === $info['result'] ? (int) curl_getinfo( $r[0], CURLINFO_RESPONSE_CODE ) : 0;
+					// Told to slow down, or no answer: no more requests in this call.
+					if ( 0 === $status || 429 === $status || $status >= 500 ) {
+						$stop = true;
+					}
+					$out[ $r[1] ] = array(
+						'status' => $status,
+						'body'   => (string) curl_multi_getcontent( $r[0] ),
+					);
+					curl_multi_remove_handle( $multi, $r[0] );
+					if ( PHP_VERSION_ID < 80000 ) {
+						curl_close( $r[0] );
+					}
+					unset( $running[ $i ] );
+					$ended = true;
+				}
+			}
+			if ( CURLM_OK !== $state ) {
+				// The engine of cURL itself failed: what was on its way counts as not done.
+				foreach ( $running as $r ) {
+					curl_multi_remove_handle( $multi, $r[0] );
+				}
+				$multi = null;
+				break;
+			}
+			if ( ! $ended && $running && -1 === curl_multi_select( $multi, 1.0 ) ) {
+				usleep( 20000 );
+			}
+		}
+		// phpcs:enable
+		return $out;
+	}
+
+	/**
 	 * A part of a local file.
 	 *
 	 * @param string $file   File.
