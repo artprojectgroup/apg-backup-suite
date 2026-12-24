@@ -55,6 +55,7 @@ final class APG_Backup_Relevo {
 		add_action( self::CRON_HOOK, array( __CLASS__, 'check' ) );
 		add_action( 'apg_backup_trabajo_terminado', array( __CLASS__, 'after_job' ) );
 		add_action( 'admin_init', array( __CLASS__, 'retry_deactivate' ) );
+		add_action( 'apg_backup_destinos_cambiados', array( __CLASS__, 'switched_on' ) );
 		add_action( is_multisite() ? 'network_admin_notices' : 'admin_notices', array( __CLASS__, 'notice' ) );
 		add_action( 'admin_post_apg_backup_relevo_cerrar', array( __CLASS__, 'close' ) );
 	}
@@ -169,6 +170,7 @@ final class APG_Backup_Relevo {
 					'check'   => $item['check'],
 					'connect' => ! empty( $item['connect'] ),
 					'off'     => ! empty( $item['off'] ),
+					'paused'  => ! empty( $item['paused'] ),
 				);
 			}
 			$source['skipped']                  = $skipped;
@@ -219,6 +221,35 @@ final class APG_Backup_Relevo {
 		$state['phase'] = 'backup';
 		self::save( $state );
 		self::first_backup();
+	}
+
+	/**
+	 * Checks a destination that came switched off when it is switched on: until then nothing was
+	 * sent to it, so it is not known whether its server has FTPS, nor the region of its bucket.
+	 *
+	 * @return void
+	 */
+	public static function switched_on() {
+		$state = self::state();
+		if ( ! $state || empty( $state['sources'] ) ) {
+			return;
+		}
+		foreach ( $state['sources'] as $name => $source ) {
+			foreach ( (array) $source['destinations'] as $id => $info ) {
+				$dest = empty( $info['paused'] ) ? null : APG_Backup_Destinos::get( $id );
+				if ( ! $dest || empty( $dest['enabled'] ) ) {
+					continue;
+				}
+				// Noted first: saving the destination comes back here.
+				$state['sources'][ $name ]['destinations'][ $id ]['paused'] = false;
+				self::save( $state );
+				$config = self::checked( $dest, (array) $info['check'] );
+				if ( $config !== $dest['config'] ) {
+					$dest['config'] = $config;
+					APG_Backup_Destinos::save( $dest );
+				}
+			}
+		}
 	}
 
 	/**
@@ -433,6 +464,7 @@ final class APG_Backup_Relevo {
 		$lines   = array();
 		$connect = array();
 		$off     = array();
+		$paused  = array();
 		$skipped = array();
 		$count   = 0;
 		foreach ( $state['sources'] as $source ) {
@@ -442,7 +474,9 @@ final class APG_Backup_Relevo {
 					continue;
 				}
 				++$count;
-				if ( ! empty( $info['connect'] ) && empty( $dest['config']['refresh_token'] ) ) {
+				if ( ! empty( $info['paused'] ) && empty( $info['off'] ) && empty( $dest['enabled'] ) ) {
+					$paused[] = $dest['label'];
+				} elseif ( ! empty( $info['connect'] ) && empty( $dest['config']['refresh_token'] ) ) {
 					$connect[] = $dest['label'];
 				} elseif ( ! empty( $info['off'] ) && empty( $dest['enabled'] ) ) {
 					$off[] = $dest['label'];
@@ -456,6 +490,10 @@ final class APG_Backup_Relevo {
 		if ( $connect ) {
 			/* translators: %s: names of destinations. */
 			$lines[] = sprintf( __( 'Connect these clouds again with «Save and connect» in Destinations: their permission belonged to the other plugin. %s', 'apg-backup-suite' ), implode( ', ', $connect ) );
+		}
+		if ( $paused ) {
+			/* translators: 1: names of plugins, 2: names of destinations. */
+			$lines[] = sprintf( __( 'These destinations were switched off in %1$s and came switched off too: nothing is sent to them until you switch them on in Destinations. %2$s', 'apg-backup-suite' ), $names, implode( ', ', $paused ) );
 		}
 		if ( $off ) {
 			/* translators: %s: names of destinations. */

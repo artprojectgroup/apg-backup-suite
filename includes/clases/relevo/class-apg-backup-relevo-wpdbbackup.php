@@ -151,20 +151,18 @@ final class APG_Backup_Relevo_Wpdbbackup extends APG_Backup_Relevo_Origen {
 		if ( 1 === (int) get_option( 'wp_db_local_backup' ) && '' !== trim( $path ) ) {
 			$out[] = self::local( wp_normalize_path( $path ) );
 		}
-		if ( 1 === (int) get_option( 'wp_db_backup_destination_FTP' ) ) {
-			$out[] = self::ftp( get_option( 'backupbreeze_ftp_host' ), (int) get_option( 'backupbreeze_ftp_port' ), get_option( 'backupbreeze_ftp_user' ), get_option( 'backupbreeze_ftp_pass' ), (string) get_option( 'backupbreeze_ftp_subdir', '' ), false );
-		}
-		$sftp = get_option( 'wp_db_backup_sftp_details' );
-		if ( 1 === (int) get_option( 'wp_db_backup_destination_SFTP' ) && is_array( $sftp ) ) {
+		// Those filled in and switched off come too, switched off.
+		$as    = function ( $name, $item ) {
+			return 1 === (int) get_option( 'wp_db_backup_destination_' . $name ) ? $item : self::paused( $item );
+		};
+		$out[] = $as( 'FTP', self::ftp( get_option( 'backupbreeze_ftp_host' ), (int) get_option( 'backupbreeze_ftp_port' ), get_option( 'backupbreeze_ftp_user' ), get_option( 'backupbreeze_ftp_pass' ), (string) get_option( 'backupbreeze_ftp_subdir', '' ), false ) );
+		$sftp  = get_option( 'wp_db_backup_sftp_details' );
+		if ( is_array( $sftp ) ) {
 			$key   = isset( $sftp['auth_type'], $sftp['sftp_key'] ) && 'key' === $sftp['auth_type'] ? (string) base64_decode( (string) $sftp['sftp_key'] ) : ''; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Its private key, kept so by it.
-			$out[] = self::sftp( isset( $sftp['host'] ) ? $sftp['host'] : '', isset( $sftp['port'] ) ? (int) $sftp['port'] : 0, isset( $sftp['username'] ) ? $sftp['username'] : '', '' === $key && isset( $sftp['password'] ) ? $sftp['password'] : '', $key, isset( $sftp['directory'] ) ? (string) $sftp['directory'] : '' );
+			$out[] = $as( 'SFTP', self::sftp( isset( $sftp['host'] ) ? $sftp['host'] : '', isset( $sftp['port'] ) ? (int) $sftp['port'] : 0, isset( $sftp['username'] ) ? $sftp['username'] : '', '' === $key && isset( $sftp['password'] ) ? $sftp['password'] : '', $key, isset( $sftp['directory'] ) ? (string) $sftp['directory'] : '' ) );
 		}
-		if ( 1 === (int) get_option( 'wp_db_backup_destination_s3' ) ) {
-			$out[] = self::s3( get_option( 'wpdb_dest_amazon_s3_bucket_key' ), get_option( 'wpdb_dest_amazon_s3_bucket_secret' ), get_option( 'wpdb_dest_amazon_s3_bucket' ), '' );
-		}
-		if ( 1 === (int) get_option( 'wp_db_backup_destination_generics3' ) ) {
-			$out[] = self::s3( get_option( 'wpdb_dest_generics3_bucket_key' ), get_option( 'wpdb_dest_generics3_bucket_secret' ), get_option( 'wpdb_dest_generics3_bucket' ), '', '', (string) get_option( 'wpdb_dest_generics3_endpoint', '' ) );
-		}
+		$out[] = $as( 's3', self::s3( get_option( 'wpdb_dest_amazon_s3_bucket_key' ), get_option( 'wpdb_dest_amazon_s3_bucket_secret' ), get_option( 'wpdb_dest_amazon_s3_bucket' ), '' ) );
+		$out[] = $as( 'generics3', self::s3( get_option( 'wpdb_dest_generics3_bucket_key' ), get_option( 'wpdb_dest_generics3_bucket_secret' ), get_option( 'wpdb_dest_generics3_bucket' ), '', '', (string) get_option( 'wpdb_dest_generics3_endpoint', '' ) ) );
 		if ( get_option( 'wpdb_dropboxtoken' ) ) {
 			$out[] = self::cloud( 'dropbox', (string) get_option( 'wpdb_dropbbox_dir', '' ) );
 		}

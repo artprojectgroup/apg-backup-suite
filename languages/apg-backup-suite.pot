@@ -2,14 +2,14 @@
 # This file is distributed under the GNU General Public License v3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: APG Backup Suite 0.1.8\n"
+"Project-Id-Version: APG Backup Suite 0.1.9\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/apg-backup-suite\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-24T16:54:58+00:00\n"
+"POT-Creation-Date: 2026-12-24T17:29:16+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: apg-backup-suite\n"
@@ -45,7 +45,13 @@ msgstr ""
 msgid "https://artprojectgroup.es/"
 msgstr ""
 
-#: apg-backup-suite.php:226
+#. translators: do not translate the words: write the code of the language of this translation, such as es_ES.
+#: apg-backup-suite.php:70
+msgctxt "code of the language of this translation"
+msgid "en_US"
+msgstr ""
+
+#: apg-backup-suite.php:308
 msgid "This version of APG Backup Suite works on single websites, not on networks."
 msgstr ""
 
@@ -749,8 +755,8 @@ msgstr ""
 
 #: includes/clases/class-apg-backup-admin-asistente.php:178
 #: includes/clases/class-apg-backup-destinos.php:48
-#: includes/clases/relevo/class-apg-backup-relevo-origen.php:497
-#: includes/clases/relevo/class-apg-backup-relevo-updraft.php:330
+#: includes/clases/relevo/class-apg-backup-relevo-origen.php:535
+#: includes/clases/relevo/class-apg-backup-relevo-updraft.php:373
 msgid "Folder of this server"
 msgstr ""
 
@@ -1029,7 +1035,7 @@ msgstr ""
 #: includes/clases/class-apg-backup-admin.php:111
 #: includes/clases/class-apg-backup-help.php:114
 #: includes/clases/class-apg-backup-help.php:142
-#: includes/clases/class-apg-backup-relevo.php:487
+#: includes/clases/class-apg-backup-relevo.php:525
 msgid "Destinations"
 msgstr ""
 
@@ -1203,7 +1209,7 @@ msgid "What you can try"
 msgstr ""
 
 #: includes/clases/class-apg-backup-admin-destinos.php:324
-#: includes/clases/class-apg-backup-relevo.php:489
+#: includes/clases/class-apg-backup-relevo.php:527
 msgid "Close"
 msgstr ""
 
@@ -2833,7 +2839,7 @@ msgid "There are no backups to test yet."
 msgstr ""
 
 #. translators: 1: names of plugins, 2: number of destinations.
-#: includes/clases/class-apg-backup-relevo.php:455
+#: includes/clases/class-apg-backup-relevo.php:489
 #, php-format
 msgid "APG Backup Suite brought the settings of %1$s: schedule, retention, what is backed up, reports and %2$d destination."
 msgid_plural "APG Backup Suite brought the settings of %1$s: schedule, retention, what is backed up, reports and %2$d destinations."
@@ -2841,40 +2847,46 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: names of destinations.
-#: includes/clases/class-apg-backup-relevo.php:458
+#: includes/clases/class-apg-backup-relevo.php:492
 #, php-format
 msgid "Connect these clouds again with «Save and connect» in Destinations: their permission belonged to the other plugin. %s"
 msgstr ""
 
+#. translators: 1: names of plugins, 2: names of destinations.
+#: includes/clases/class-apg-backup-relevo.php:496
+#, php-format
+msgid "These destinations were switched off in %1$s and came switched off too: nothing is sent to them until you switch them on in Destinations. %2$s"
+msgstr ""
+
 #. translators: %s: names of destinations.
-#: includes/clases/class-apg-backup-relevo.php:462
+#: includes/clases/class-apg-backup-relevo.php:500
 #, php-format
 msgid "These destinations use implicit FTPS (port 990), which PHP cannot use: they stay switched off. %s"
 msgstr ""
 
 #. translators: %s: names of storages of the other plugin.
-#: includes/clases/class-apg-backup-relevo.php:466
+#: includes/clases/class-apg-backup-relevo.php:504
 #, php-format
 msgid "Storages with no equivalent here were not brought: %s."
 msgstr ""
 
-#: includes/clases/class-apg-backup-relevo.php:470
+#: includes/clases/class-apg-backup-relevo.php:508
 msgid "There was no destination to bring: add one in Destinations and the first backup will be made there."
 msgstr ""
 
 #. translators: %s: names of plugins.
-#: includes/clases/class-apg-backup-relevo.php:476
+#: includes/clases/class-apg-backup-relevo.php:514
 #, php-format
 msgid "The first backup was made and passed its test, so %s has been deactivated."
 msgstr ""
 
 #. translators: %s: names of plugins.
-#: includes/clases/class-apg-backup-relevo.php:479
+#: includes/clases/class-apg-backup-relevo.php:517
 #, php-format
 msgid "%s stays on until the first backup of APG Backup Suite is made and passes its test; then it is deactivated on its own."
 msgstr ""
 
-#: includes/clases/class-apg-backup-relevo.php:501
+#: includes/clases/class-apg-backup-relevo.php:539
 msgid "You are not allowed to do this."
 msgstr ""
 
@@ -4116,12 +4128,12 @@ msgid "the cloud of WPMU DEV (stop the schedule of Snapshot in its Hub too)"
 msgstr ""
 
 #. translators: %s: name of the destination.
-#: includes/clases/relevo/class-apg-backup-relevo-updraft.php:357
+#: includes/clases/relevo/class-apg-backup-relevo-updraft.php:349
 #, php-format
 msgid "%s (from UpdraftPlus)"
 msgstr ""
 
-#: includes/clases/relevo/class-apg-backup-relevo-updraft.php:389
+#: includes/clases/relevo/class-apg-backup-relevo-updraft.php:407
 msgid "Email"
 msgstr ""
 

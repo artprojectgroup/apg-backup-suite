@@ -283,12 +283,13 @@ final class APG_Backup_Relevo_Updraft {
 	}
 
 	/**
-	 * Enabled instances of a method of storage.
+	 * Instances of a method of storage: those switched on, or those switched off.
 	 *
 	 * @param string $method Method.
+	 * @param bool   $on     Which ones.
 	 * @return array Instance ID => fields.
 	 */
-	public static function instances( $method ) {
+	public static function instances( $method, $on = true ) {
 		$opt = self::option( 'updraft_' . $method );
 		if ( ! is_array( $opt ) ) {
 			return array();
@@ -296,7 +297,7 @@ final class APG_Backup_Relevo_Updraft {
 		$list = isset( $opt['version'], $opt['settings'] ) && is_array( $opt['settings'] ) ? $opt['settings'] : array( 'default' => $opt );
 		$out  = array();
 		foreach ( $list as $id => $fields ) {
-			if ( is_array( $fields ) && ( ! isset( $fields['instance_enabled'] ) || ! empty( $fields['instance_enabled'] ) ) ) {
+			if ( is_array( $fields ) && ( ! isset( $fields['instance_enabled'] ) || ! empty( $fields['instance_enabled'] ) ) === $on ) {
 				$out[ (string) $id ] = $fields;
 			}
 		}
@@ -321,45 +322,62 @@ final class APG_Backup_Relevo_Updraft {
 
 		// Without a remote storage, UpdraftPlus kept its sets on this server.
 		if ( ! $services ) {
-			$dir   = (string) self::option( 'updraft_dir' );
-			$dir   = '' === $dir ? 'updraft' : $dir;
-			$dir   = 0 === strpos( $dir, '/' ) || preg_match( '#^[A-Za-z]:[\\\\/]#', $dir ) ? $dir : trailingslashit( WP_CONTENT_DIR ) . $dir;
-			$out[] = array(
-				'dest'    => array(
-					'type'    => 'local',
-					'label'   => __( 'Folder of this server', 'apg-backup-suite' ),
-					'enabled' => true,
-					'config'  => array( 'path' => trailingslashit( dirname( ABSPATH ) ) . 'apg-backups' ),
-				),
-				'old'     => array( 'path' => untrailingslashit( $dir ) ),
-				'check'   => array(),
-				'connect' => false,
-			);
-			return $out;
+			return array( self::this_server() );
 		}
 
 		foreach ( $services as $method ) {
 			$instances = self::instances( $method );
-			if ( ! $instances && in_array( $method, array( 'googledrive', 'dropbox', 'onedrive' ), true ) ) {
+			$paused    = self::instances( $method, false );
+			if ( ! $instances && ! $paused && in_array( $method, array( 'googledrive', 'dropbox', 'onedrive' ), true ) ) {
 				$instances = array( 'default' => array() );
 			}
-			if ( ! $instances ) {
+			if ( ! $instances && ! $paused ) {
 				$skipped[] = self::method_name( $method );
 				continue;
 			}
-			foreach ( $instances as $fields ) {
+			foreach ( array_merge( array_values( $instances ), array_values( $paused ) ) as $i => $fields ) {
+				$off  = $i >= count( $instances );
 				$item = self::destination( $method, $fields );
+				if ( $off && ( null === $item || ( $item['connect'] && ! array_filter( array_intersect_key( $fields, array_flip( array( 'token', 'tk_access_token', 'refresh_token' ) ) ) ) ) ) ) {
+					continue; // Switched off and never filled in, or a cloud never connected: nothing to bring.
+				}
 				if ( null === $item ) {
 					$skipped[] = self::method_name( $method );
 					continue;
 				}
 				$label                 = isset( $fields['instance_label'] ) && '' !== trim( (string) $fields['instance_label'] ) ? (string) $fields['instance_label'] : $item['dest']['label'];
 				$item['dest']['label'] = sprintf( /* translators: %s: name of the destination. */ __( '%s (from UpdraftPlus)', 'apg-backup-suite' ), $label );
-				$out[]                 = $item;
+				$out[]                 = $off ? APG_Backup_Relevo_Origen::paused( $item ) : $item;
 			}
 		}
 		$skipped = array_values( array_unique( $skipped ) );
+		// All of them switched off: its sets stayed on this server.
+		if ( ( $out || ! $skipped ) && count( $out ) === count( array_filter( array_column( $out, 'paused' ) ) ) ) {
+			$out[] = self::this_server();
+		}
 		return $out;
+	}
+
+	/**
+	 * The folder of this server, with where UpdraftPlus kept its sets on it.
+	 *
+	 * @return array
+	 */
+	private static function this_server() {
+		$dir = (string) self::option( 'updraft_dir' );
+		$dir = '' === $dir ? 'updraft' : $dir;
+		$dir = 0 === strpos( $dir, '/' ) || preg_match( '#^[A-Za-z]:[\\\\/]#', $dir ) ? $dir : trailingslashit( WP_CONTENT_DIR ) . $dir;
+		return array(
+			'dest'    => array(
+				'type'    => 'local',
+				'label'   => __( 'Folder of this server', 'apg-backup-suite' ),
+				'enabled' => true,
+				'config'  => array( 'path' => trailingslashit( dirname( ABSPATH ) ) . 'apg-backups' ),
+			),
+			'old'     => array( 'path' => untrailingslashit( $dir ) ),
+			'check'   => array(),
+			'connect' => false,
+		);
 	}
 
 	/**

@@ -264,17 +264,16 @@ final class APG_Backup_Relevo_Xcloner extends APG_Backup_Relevo_Origen {
 		$on      = function ( $name ) {
 			return (bool) self::opt( $name . '_enable' );
 		};
-		if ( $on( 'ftp' ) ) {
-			$out[] = self::ftp( (string) self::opt( 'ftp_hostname' ), (int) self::opt( 'ftp_port', 21 ), (string) self::opt( 'ftp_username' ), self::secret( 'ftp_password' ), urldecode( (string) self::opt( 'ftp_path' ) ), (bool) self::opt( 'ftp_ssl_mode' ), (bool) self::opt( 'ftp_transfer_mode', 1 ) );
-		}
-		if ( $on( 'sftp' ) ) {
-			$out[] = self::sftp( (string) self::opt( 'sftp_hostname' ), (int) self::opt( 'sftp_port', 22 ), (string) self::opt( 'sftp_username' ), self::secret( 'sftp_password' ), self::secret( 'sftp_private_key' ), trim( (string) self::opt( 'sftp_path' ), './' ) );
-		}
-		if ( $on( 'aws' ) ) {
-			$endpoint = (string) self::opt( 'aws_endpoint' );
-			$out[]    = self::s3( (string) self::opt( 'aws_key' ), self::secret( 'aws_secret' ), (string) self::opt( 'aws_bucket_name' ), (string) self::opt( 'aws_prefix' ), (string) self::opt( 'aws_region' ), $endpoint, '' !== $endpoint && false === strpos( $endpoint, 'amazonaws.com' ) ); // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- Tells an endpoint of AWS from one of another provider; nothing is loaded from it.
-		}
-		if ( $on( 'azure' ) && '' !== (string) self::opt( 'azure_account_name' ) && '' !== (string) self::opt( 'azure_container' ) ) {
+		// Those filled in and switched off come too, switched off. Not its clouds: without
+		// their connection there is nothing in them to bring.
+		$as       = function ( $name, $item ) use ( $on ) {
+			return $on( $name ) ? $item : self::paused( $item );
+		};
+		$out[]    = $as( 'ftp', self::ftp( (string) self::opt( 'ftp_hostname' ), (int) self::opt( 'ftp_port', 21 ), (string) self::opt( 'ftp_username' ), self::secret( 'ftp_password' ), urldecode( (string) self::opt( 'ftp_path' ) ), (bool) self::opt( 'ftp_ssl_mode' ), (bool) self::opt( 'ftp_transfer_mode', 1 ) ) );
+		$out[]    = $as( 'sftp', self::sftp( (string) self::opt( 'sftp_hostname' ), (int) self::opt( 'sftp_port', 22 ), (string) self::opt( 'sftp_username' ), self::secret( 'sftp_password' ), self::secret( 'sftp_private_key' ), trim( (string) self::opt( 'sftp_path' ), './' ) ) );
+		$endpoint = (string) self::opt( 'aws_endpoint' );
+		$out[]    = $as( 'aws', self::s3( (string) self::opt( 'aws_key' ), self::secret( 'aws_secret' ), (string) self::opt( 'aws_bucket_name' ), (string) self::opt( 'aws_prefix' ), (string) self::opt( 'aws_region' ), $endpoint, '' !== $endpoint && false === strpos( $endpoint, 'amazonaws.com' ) ) ); // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- Tells an endpoint of AWS from one of another provider; nothing is loaded from it.
+		if ( '' !== (string) self::opt( 'azure_account_name' ) && '' !== (string) self::opt( 'azure_container' ) ) {
 			$config = array(
 				'account'   => (string) self::opt( 'azure_account_name' ),
 				'key'       => self::secret( 'azure_api_key' ),
@@ -282,9 +281,9 @@ final class APG_Backup_Relevo_Xcloner extends APG_Backup_Relevo_Origen {
 				'path'      => self::sub( '' ),
 				'endpoint'  => '', // The destination puts its default address.
 			);
-			$out[]  = self::item( 'azure', $config['container'], $config, '' );
+			$out[]  = $as( 'azure', self::item( 'azure', $config['container'], $config, '' ) );
 		}
-		if ( $on( 'backblaze' ) && '' !== (string) self::opt( 'backblaze_bucket_name' ) ) {
+		if ( '' !== (string) self::opt( 'backblaze_bucket_name' ) ) {
 			$config = array(
 				'access_key' => (string) self::opt( 'backblaze_account_id' ),
 				'secret_key' => self::secret( 'backblaze_application_key' ),
@@ -293,21 +292,19 @@ final class APG_Backup_Relevo_Xcloner extends APG_Backup_Relevo_Origen {
 				'region'     => 'us-west-004',
 				'path'       => self::sub( '' ),
 			);
-			$out[]  = self::item( 'backblaze', $config['bucket'], $config, '', array( 'b2' ) );
+			$out[]  = $as( 'backblaze', self::item( 'backblaze', $config['bucket'], $config, '', array( 'b2' ) ) );
 		}
-		if ( $on( 'webdav' ) ) {
-			$parts = wp_parse_url( (string) self::opt( 'webdav_url' ) );
-			if ( ! empty( $parts['host'] ) ) {
-				$base   = trim( isset( $parts['path'] ) ? $parts['path'] : '', '/' );
-				$folder = trim( $base . '/' . trim( (string) self::opt( 'webdav_target_folder' ), '/' ), '/' );
-				$config = array(
-					'url'      => ( isset( $parts['scheme'] ) && 'https' === strtolower( $parts['scheme'] ) ? 'https' : 'http' ) . '://' . $parts['host'] . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' ) . '/',
-					'user'     => (string) self::opt( 'webdav_username' ),
-					'password' => self::secret( 'webdav_password' ),
-					'path'     => self::sub( $folder ),
-				);
-				$out[]  = self::item( 'webdav', $parts['host'], $config, $folder );
-			}
+		$parts = wp_parse_url( (string) self::opt( 'webdav_url' ) );
+		if ( ! empty( $parts['host'] ) ) {
+			$base   = trim( isset( $parts['path'] ) ? $parts['path'] : '', '/' );
+			$folder = trim( $base . '/' . trim( (string) self::opt( 'webdav_target_folder' ), '/' ), '/' );
+			$config = array(
+				'url'      => ( isset( $parts['scheme'] ) && 'https' === strtolower( $parts['scheme'] ) ? 'https' : 'http' ) . '://' . $parts['host'] . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' ) . '/',
+				'user'     => (string) self::opt( 'webdav_username' ),
+				'password' => self::secret( 'webdav_password' ),
+				'path'     => self::sub( $folder ),
+			);
+			$out[]  = $as( 'webdav', self::item( 'webdav', $parts['host'], $config, $folder ) );
 		}
 		if ( $on( 'gdrive' ) ) {
 			// Its folder may be an identifier: then its backups are at the root of what is seen.
@@ -321,10 +318,10 @@ final class APG_Backup_Relevo_Xcloner extends APG_Backup_Relevo_Origen {
 			$out[] = self::cloud( 'dropbox', '/' . trim( (string) self::opt( 'dropbox_prefix' ), '/' ) );
 		}
 		$out = array_values( array_filter( $out ) );
-		if ( ! $out && '' !== self::store() ) {
+		if ( '' !== self::store() ) {
 			$out[] = self::local( self::store() );
 		}
-		return $out;
+		return self::local_only_alone( $out );
 	}
 
 

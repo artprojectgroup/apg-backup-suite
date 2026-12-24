@@ -315,10 +315,13 @@ final class APG_Backup_Relevo_Jetbackup extends APG_Backup_Relevo_Origen {
 		$ids     = isset( $job['destinations'] ) ? array_map( 'intval', (array) $job['destinations'] ) : array();
 		$out     = array();
 		foreach ( self::collection( 'destinations' ) as $id => $d ) {
-			if ( ( $ids && ! in_array( (int) $id, $ids, true ) ) || ( ! $ids && empty( $d['enabled'] ) ) ) {
+			$paused = isset( $d['enabled'] ) && empty( $d['enabled'] );
+			$type   = strtolower( isset( $d['type'] ) ? (string) $d['type'] : '' );
+			$before = count( $out );
+			// Those switched off come switched off, also when its job still names them.
+			if ( $paused ? 'local' === $type : ( $ids && ! in_array( (int) $id, $ids, true ) ) ) {
 				continue;
 			}
-			$type = strtolower( isset( $d['type'] ) ? (string) $d['type'] : '' );
 			$path = isset( $d['path'] ) ? (string) $d['path'] : '/';
 			$o    = json_decode( self::decrypt( isset( $d['options'] ) ? $d['options'] : '', isset( $c['ENCRYPTION_KEY'] ) ? $c['ENCRYPTION_KEY'] : '' ), true );
 			$o    = is_array( $o ) ? $o : array();
@@ -367,16 +370,12 @@ final class APG_Backup_Relevo_Jetbackup extends APG_Backup_Relevo_Origen {
 						$skipped[] = $type;
 					}
 			}
+			if ( $paused && count( $out ) > $before ) {
+				$out[ $before ] = self::paused( $out[ $before ] );
+			}
 		}
 		// Its folder of this server only when there is nothing else.
-		$out    = array_values( array_filter( $out ) );
-		$remote = array_filter(
-			$out,
-			function ( $item ) {
-				return 'local' !== $item['dest']['type'];
-			}
-		);
-		return $remote ? array_values( $remote ) : $out;
+		return self::local_only_alone( array_values( array_filter( $out ) ) );
 	}
 
 

@@ -245,13 +245,12 @@ final class APG_Backup_Relevo_Backupmigration extends APG_Backup_Relevo_Origen {
 		if ( '' !== self::folder() ) {
 			$out[] = self::local( self::folder() );
 		}
-		if ( self::on( $o, 'STORAGE::EXTERNAL::FTP', false ) ) {
-			$host = (string) self::main_option( 'bmi_pro_ftp_host', '' );
-			$port = (int) self::main_option( 'bmi_pro_ftp_port', 21 );
-			$dir  = (string) self::main_option( 'bmi_pro_ftp_backup_dir', '' );
-			if ( '' !== trim( $host ) ) {
-				$out[] = self::ftp( trim( $host ), $port ? $port : 21, (string) self::main_option( 'bmi_pro_ftp_username', '' ), (string) self::main_option( 'bmi_pro_ftp_password', '' ), $dir, false, true );
-			}
+		$host = (string) self::main_option( 'bmi_pro_ftp_host', '' );
+		$port = (int) self::main_option( 'bmi_pro_ftp_port', 21 );
+		$dir  = (string) self::main_option( 'bmi_pro_ftp_backup_dir', '' );
+		if ( '' !== trim( $host ) ) {
+			$item  = self::ftp( trim( $host ), $port ? $port : 21, (string) self::main_option( 'bmi_pro_ftp_username', '' ), (string) self::main_option( 'bmi_pro_ftp_password', '' ), $dir, false, true );
+			$out[] = self::on( $o, 'STORAGE::EXTERNAL::FTP', false ) ? $item : self::paused( $item );
 		}
 		foreach ( array( 'GDRIVE', 'ONEDRIVE', 'DROPBOX', 'PCLOUD', 'AWS', 'WASABI', 'SFTP', 'BACKUPBLISS' ) as $name ) {
 			if ( self::on( $o, 'STORAGE::EXTERNAL::' . $name, false ) ) {
@@ -259,13 +258,7 @@ final class APG_Backup_Relevo_Backupmigration extends APG_Backup_Relevo_Origen {
 			}
 		}
 		// Its folder of this server only when there is nothing else.
-		$remote = array_filter(
-			$out,
-			function ( $item ) {
-				return 'local' !== $item['dest']['type'];
-			}
-		);
-		return $remote ? array_values( $remote ) : $out;
+		return self::local_only_alone( $out );
 	}
 
 

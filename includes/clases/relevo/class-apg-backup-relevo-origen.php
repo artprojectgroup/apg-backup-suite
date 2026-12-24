@@ -340,7 +340,7 @@ abstract class APG_Backup_Relevo_Origen {
 	 */
 	protected static function item( $type, $where, array $config, $old, array $check = array(), $connect = false, $off = false ) {
 		$types = APG_Backup_Destinos::types();
-		$label = $connect ? $where : $types[ $type ]['label'] . ' — ' . $where;
+		$label = $connect ? $where : ( isset( $types[ $type ] ) ? $types[ $type ]['label'] : strtoupper( $type ) ) . ' — ' . $where; // The free version has fewer types: it is left out by its name.
 		return array(
 			'dest'    => array(
 				'type'    => $type,
@@ -353,6 +353,44 @@ abstract class APG_Backup_Relevo_Origen {
 			'connect' => $connect,
 			'off'     => $off,
 		);
+	}
+
+	/**
+	 * A destination the old plugin had switched off: brought with its data, switched off too, and
+	 * said in the notice. Leaving it out looked like a destination lost (seen on a real site).
+	 *
+	 * @param array|null $item Imported destination.
+	 * @return array|null
+	 */
+	public static function paused( $item ) {
+		if ( is_array( $item ) ) {
+			$item['dest']['enabled'] = false;
+			$item['paused']          = true;
+		}
+		return $item;
+	}
+
+	/**
+	 * Leaves out the folder of this server when there is another storage. One switched off does
+	 * not count: with nothing else, the old plugin kept its backups on this server.
+	 *
+	 * @param array $out Imported destinations.
+	 * @return array
+	 */
+	protected static function local_only_alone( array $out ) {
+		$remote = array_filter(
+			$out,
+			function ( $item ) {
+				return 'local' !== $item['dest']['type'];
+			}
+		);
+		$on     = array_filter(
+			$remote,
+			function ( $item ) {
+				return empty( $item['paused'] );
+			}
+		);
+		return array_values( $on ? $remote : $out );
 	}
 
 	/**

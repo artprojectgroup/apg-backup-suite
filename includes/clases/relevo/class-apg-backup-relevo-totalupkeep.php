@@ -183,7 +183,7 @@ final class APG_Backup_Relevo_Totalupkeep extends APG_Backup_Relevo_Origen {
 		}
 		$remote = isset( $o['remote'] ) && is_array( $o['remote'] ) ? $o['remote'] : array();
 		foreach ( $remote as $key => $config ) {
-			if ( 'local' === $key || ! is_array( $config ) || empty( $config['enabled'] ) ) {
+			if ( 'local' === $key || ! is_array( $config ) || ( empty( $config['enabled'] ) && 'ftp' !== $key ) ) {
 				continue;
 			}
 			if ( 'ftp' !== $key ) {
@@ -200,18 +200,13 @@ final class APG_Backup_Relevo_Totalupkeep extends APG_Backup_Relevo_Origen {
 			if ( '' === $host ) {
 				continue;
 			}
-			$out[] = 'sftp' === $type
+			$item  = 'sftp' === $type
 				? self::sftp( $host, $port ? $port : 22, $user, $pass, '', $folder )
 				: self::ftp( $host, $port ? $port : 21, $user, $pass, $folder, 'ftpes' === $type, ! isset( $c['ftp_mode'] ) || 'active' !== $c['ftp_mode'] );
+			$out[] = empty( $config['enabled'] ) ? self::paused( $item ) : $item;
 		}
 		// Its folder of this server only when there is nothing else.
-		$remote = array_filter(
-			$out,
-			function ( $item ) {
-				return 'local' !== $item['dest']['type'];
-			}
-		);
-		return $remote ? array_values( $remote ) : $out;
+		return self::local_only_alone( $out );
 	}
 
 
