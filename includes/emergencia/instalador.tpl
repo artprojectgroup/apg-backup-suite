@@ -59,7 +59,8 @@ function apg_t( $text ) {
 		'A network of sites is restored at its own address:'                                         => 'Una red de sitios se restaura en su propia dirección:',
 		'There is a website in this folder or tables of one in this database already. Replace them?' => 'Ya hay una web en esta carpeta o tablas de una en esta base de datos. ¿Las sustituyo?',
 		'Yes, replace what is there'                                                                 => 'Sí, sustituir lo que hay',
-		'Restoring… Do not close this page: it goes on by itself.'                                   => 'Restaurando… No cierres esta página: sigue sola.',
+		'Restoring…'                                                                                 => 'Restaurando…',
+		'Do not close this page: it goes on by itself.'                                              => 'No cierres esta página: sigue sola.',
 		'Bringing WordPress…'                                                                        => 'Trayendo WordPress…',
 		'Putting back the files and the database…'                                                   => 'Restaurando los archivos y la base de datos…',
 		'Writing wp-config.php…'                                                                     => 'Escribiendo wp-config.php…',
@@ -123,8 +124,9 @@ function apg_hidden( array $fields ) {
  */
 function apg_next( $key, $what, $value = 0, $max = 0 ) {
 	apg_page(
-		'<p>' . apg_e( apg_t( 'Restoring… Do not close this page: it goes on by itself.' ) ) . '</p><p>' . apg_e( apg_t( $what ) ) . '</p>'
+		'<p>' . apg_e( apg_t( $what ) ) . '</p>'
 		. ( $max > 0 ? '<progress max="' . (int) $max . '" value="' . (int) $value . '"></progress>' : '' )
+		. '<p class="description">' . apg_e( apg_t( 'Do not close this page: it goes on by itself.' ) ) . '</p>'
 		. '<form method="post" id="apg-step">' . apg_hidden( array( 'key' => $key, 'run' => '1' ) ) . '<p><button type="submit">' . apg_e( apg_t( 'Continue' ) ) . '</button></p></form>'
 		. '<script>setTimeout(function(){document.getElementById("apg-step").submit();},300);</script>'
 	);
@@ -446,7 +448,7 @@ try {
 	// One request at a time: a second tab waits.
 	$apg_lock = fopen( $apg_work . 'run.lock', 'c' );
 	if ( ! $apg_lock || ! flock( $apg_lock, LOCK_EX | LOCK_NB ) ) {
-		apg_next( $apg_key, 'Restoring… Do not close this page: it goes on by itself.' );
+		apg_next( $apg_key, 'Restoring…' );
 	}
 
 	if ( ! is_array( $apg_state ) || empty( $_POST['run'] ) ) {
@@ -553,7 +555,7 @@ try {
 						'cursor'   => array(),
 					);
 					apg_write( $apg_work . 'state.php', $apg_state );
-					apg_next( $apg_key, 'Restoring… Do not close this page: it goes on by itself.' );
+					apg_next( $apg_key, 'Restoring…' );
 				}
 			}
 		}

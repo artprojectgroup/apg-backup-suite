@@ -4,7 +4,7 @@ Donate link: https://artprojectgroup.com/shop/donation
 Tags: backup, incremental backup, restore, google drive, dropbox
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 0.1.4
+Stable tag: 0.1.5
 Requires PHP: 7.4
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -127,6 +127,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 5. Emergency restorer, without WordPress.
 
 == Changelog ==
+= 0.1.5 =
+* Restore on a new hosting: the message of each step is no longer shown twice.
+
 = 0.1.4 =
 * Backups of the full version whose encryption was switched on or off are restored too.
 
@@ -146,6 +149,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 * Initial release.
 
 == Upgrade Notice ==
+= 0.1.5 =
+Restore on a new hosting: clearer messages while it works.
+
 = 0.1.4 =
 Restores backups of the full version with their encryption switched on or off.
 
