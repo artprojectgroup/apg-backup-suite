@@ -373,6 +373,8 @@ final class APG_Backup_Admin {
 				'ajax'     => admin_url( 'admin-ajax.php' ),
 				'nonce'    => wp_create_nonce( 'apg_backup_admin' ),
 				'testing'  => __( 'Testing…', 'apg-backup-suite' ),
+				/* translators: %s: name of the destination */
+				'tested'   => __( 'Test of "%s"', 'apg-backup-suite' ),
 				'no_reply' => __( 'The test got no answer in time: this website does not reach the server of the destination. Check the address, the port and its firewall.', 'apg-backup-suite' ),
 				'copied'   => __( 'Copied.', 'apg-backup-suite' ),
 				'menu'     => array(

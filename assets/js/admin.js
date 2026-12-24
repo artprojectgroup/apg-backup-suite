@@ -104,22 +104,70 @@
 			return;
 		}
 		event.preventDefault();
-		var id     = button.getAttribute( 'data-id' );
-		var result = document.querySelector( '.apg-backup-test-result[data-for="' + id + '"]' );
-		result.textContent = cfg.testing;
-		button.disabled    = true;
-		post( { action: 'apg_backup_test_destination', id: id } ).then( function ( r ) {
-			result.textContent = r && r.data ? r.data.message : '';
-			result.className   = 'apg-backup-test-result ' + ( r && r.success ? 'is-ok' : 'is-error' );
+		testDestination( button );
+	} );
+
+	// The window of the test says that it is testing, then the answer and, when it fails, what to
+	// try. An answer that comes after the window was closed, or of an older test, is left out.
+	var testDialog = document.getElementById( 'apg-backup-test-dialog' );
+	var testRound  = 0;
+	var testButton = null;
+
+	function testDestination( button ) {
+		if ( ! testDialog ) {
+			return;
+		}
+		var round = ++testRound;
+		var part  = function ( name ) { return testDialog.querySelector( name ); };
+		var again = part( '.apg-backup-test-again' );
+		var edit  = part( '.apg-backup-test-edit' );
+		var line  = part( '.apg-backup-test-result' );
+		var show  = function ( state, text, tips ) {
+			line.className = 'apg-backup-test-result is-' + state;
+			part( '.spinner' ).classList.toggle( 'is-active', 'busy' === state );
+			part( '.dashicons' ).className = 'dashicons' + ( 'ok' === state ? ' dashicons-yes-alt' : ( 'error' === state ? ' dashicons-warning' : '' ) );
+			part( '.apg-backup-test-text' ).textContent = text;
+			var list = part( '.apg-backup-test-tips ul' );
+			list.textContent = '';
+			( tips || [] ).forEach( function ( tip ) {
+				var item = document.createElement( 'li' );
+				item.textContent = tip;
+				list.appendChild( item );
+			} );
+			part( '.apg-backup-test-tips' ).hidden = ! list.children.length;
+			again.hidden = 'error' !== state;
+			edit.hidden  = 'error' !== state || ! button.getAttribute( 'data-edit' );
+		};
+		testButton = button;
+		part( 'h2' ).textContent = ( cfg.tested || '%s' ).replace( '%s', function () { return button.getAttribute( 'data-name' ) || ''; } );
+		if ( button.getAttribute( 'data-edit' ) ) {
+			edit.setAttribute( 'href', button.getAttribute( 'data-edit' ) );
+		}
+		// "Test again" hides while it tests: the focus does not get lost with it.
+		if ( testDialog.open ) {
+			part( '.apg-backup-close-dialog' ).focus();
+		}
+		show( 'busy', cfg.testing );
+		if ( ! testDialog.open ) {
+			testDialog.showModal();
+		}
+		post( { action: 'apg_backup_test_destination', id: button.getAttribute( 'data-id' ) } ).then( function ( r ) {
+			if ( round === testRound ) {
+				var data = r && r.data ? r.data : {};
+				show( r && r.success ? 'ok' : 'error', data.message || cfg.no_reply, data.tips );
+			}
 		} ).catch( function () {
 			// No JSON back: the host cut a request that took too long (a server that does not
 			// answer), or the session ended. Never a blank: say that there was no answer.
-			result.textContent = cfg.no_reply;
-			result.className   = 'apg-backup-test-result is-error';
-		} ).then( function () {
-			button.disabled = false;
+			if ( round === testRound ) {
+				show( 'error', cfg.no_reply );
+			}
 		} );
-	} );
+	}
+	if ( testDialog ) {
+		testDialog.addEventListener( 'close', function () { ++testRound; } );
+		testDialog.querySelector( '.apg-backup-test-again' ).addEventListener( 'click', function () { testDestination( testButton ); } );
+	}
 
 	// A form of a destination that changed: Test saves it first (see above).
 	var destinationForm = document.getElementById( 'apg-backup-destination-form' );
@@ -133,6 +181,12 @@
 	// Back from "save and test": the test runs on its own.
 	var autotest = document.querySelector( '.apg-backup-test[data-autotest]' );
 	if ( autotest ) {
+		// Once: reloading the page would open the window of the test again.
+		if ( window.history.replaceState && window.URL ) {
+			var clean = new URL( window.location.href );
+			clean.searchParams.delete( 'test' );
+			window.history.replaceState( null, '', clean.toString() );
+		}
 		autotest.click();
 	}
 

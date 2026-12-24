@@ -177,15 +177,16 @@ final class APG_Backup_Admin_Destinos {
 			echo '<tr><td><strong>' . esc_html( $dest['label'] ) . '</strong></td><td data-label="' . esc_attr__( 'Type', 'apg-backup-suite' ) . '">' . esc_html( isset( $types[ $dest['type'] ] ) ? $types[ $dest['type'] ]['label'] : $dest['type'] ) . '</td><td data-label="' . esc_attr__( 'Where', 'apg-backup-suite' ) . '" class="apg-backup-where"><code class="apg-backup-path">' . esc_html( $where ) . '</code></td><td data-label="' . esc_attr__( 'Receives', 'apg-backup-suite' ) . '">' . esc_html( count( APG_Backup_Destinos::parts( $dest ) ) === count( APG_Backup_Destinos::PARTES ) ? __( 'Everything', 'apg-backup-suite' ) : implode( ', ', array_intersect_key( $short, array_flip( APG_Backup_Destinos::parts( $dest ) ) ) ) ) . ( APG_Backup_Destinos::every( $dest ) ? '<br><span class="description">' . esc_html( APG_Backup_Programador::frequencies()[ APG_Backup_Destinos::every( $dest ) ] ) . '</span>' : '' ) . '</td>';
 			echo '<td class="apg-backup-status" data-label="' . esc_attr__( 'Status', 'apg-backup-suite' ) . '">' . ( $dest['enabled'] ? esc_html__( 'On', 'apg-backup-suite' ) : esc_html__( 'Off', 'apg-backup-suite' ) ) . '</td><td class="apg-backup-row-actions-cell"><div class="apg-backup-row-actions">';
 				echo '<a class="button button-small" href="' . esc_url( APG_Backup_Admin::url( 'destinations', array( 'edit' => $dest['id'] ) ) ) . '">' . esc_html__( 'Edit', 'apg-backup-suite' ) . '</a> ';
-			echo '<button type="button" class="button button-small apg-backup-test" data-id="' . esc_attr( $dest['id'] ) . '">' . esc_html__( 'Test', 'apg-backup-suite' ) . '</button> ';
+			echo '<button type="button" class="button button-small apg-backup-test" data-id="' . esc_attr( $dest['id'] ) . '" data-name="' . esc_attr( $dest['label'] ) . '" aria-haspopup="dialog"' . ( empty( $types[ $dest['type'] ]['internal'] ) ? ' data-edit="' . esc_url( APG_Backup_Admin::url( 'destinations', array( 'edit' => $dest['id'] ) ) ) . '"' : '' ) . '>' . esc_html__( 'Test', 'apg-backup-suite' ) . '</button> ';
 			if ( empty( $types[ $dest['type'] ]['internal'] ) ) {
 				self::delete_form( $dest, true );
 			}
-			// The answer of the test goes under the buttons, on its own line.
-			echo '</div><div class="apg-backup-test-result" data-for="' . esc_attr( $dest['id'] ) . '" role="status"></div>';
-			echo '</td></tr>';
+			echo '</div></td></tr>';
 		}
 		echo '</tbody></table></div>';
+		if ( $all ) {
+			self::test_dialog();
+		}
 
 		// The free version has one destination: another one is added once that one is deleted.
 		$add = ! $all;
@@ -299,12 +300,30 @@ final class APG_Backup_Admin_Destinos {
 		// destination) it saves them first and the page tests them when it comes back, so that
 		// what is tested is always what is on screen.
 		$test_id = $dest['id'] ? $dest['id'] : 'new';
-		echo '<button type="submit" form="apg-backup-destination-form" name="apg_then_test" value="1" class="button apg-backup-test" data-id="' . esc_attr( $test_id ) . '" data-form="apg-backup-destination-form"' . ( $dest['id'] && isset( $_GET['test'] ) ? ' data-autotest="1"' : '' ) . '>' . esc_html__( 'Test', 'apg-backup-suite' ) . '</button>'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only clicks the button again.
+		echo '<button type="submit" form="apg-backup-destination-form" name="apg_then_test" value="1" class="button apg-backup-test" data-id="' . esc_attr( $test_id ) . '" data-name="' . esc_attr( $dest['label'] ) . '" data-form="apg-backup-destination-form"' . ( $dest['id'] && isset( $_GET['test'] ) ? ' data-autotest="1"' : '' ) . '>' . esc_html__( 'Test', 'apg-backup-suite' ) . '</button>'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only clicks the button again.
 		if ( $dest['id'] ) {
 			self::delete_form( $dest, false );
 		}
 		echo '</div>';
-		echo '<div class="apg-backup-test-result" data-for="' . esc_attr( $test_id ) . '" role="status"></div>';
+		if ( $dest['id'] ) {
+			self::test_dialog();
+		}
+	}
+
+	/**
+	 * Window of the test of a destination, one for the whole screen: what it says does not move
+	 * the table (written in its cell, it made the column wider and squeezed the others).
+	 *
+	 * @return void
+	 */
+	private static function test_dialog() {
+		echo '<dialog id="apg-backup-test-dialog" class="apg-backup-dialog apg-backup-test-dialog" aria-labelledby="apg-backup-test-title">';
+		echo '<h2 id="apg-backup-test-title"></h2>';
+		echo '<div role="status"><p class="apg-backup-test-result"><span class="spinner" aria-hidden="true"></span><span class="dashicons" aria-hidden="true"></span><span class="apg-backup-test-text"></span></p>';
+		echo '<div class="apg-backup-test-tips" hidden><h3>' . esc_html__( 'What you can try', 'apg-backup-suite' ) . '</h3><ul></ul></div></div>';
+		echo '<div class="apg-backup-dialog-actions"><button type="button" class="button apg-backup-close-dialog">' . esc_html__( 'Close', 'apg-backup-suite' ) . '</button>';
+		echo '<button type="button" class="button apg-backup-test-again" hidden>' . esc_html__( 'Test again', 'apg-backup-suite' ) . '</button>';
+		echo '<a class="button button-primary apg-backup-test-edit" href="#" hidden>' . esc_html__( 'Edit destination', 'apg-backup-suite' ) . '</a></div></dialog>';
 	}
 
 	/**
@@ -545,7 +564,12 @@ final class APG_Backup_Admin_Destinos {
 			}
 			wp_send_json_success( array( 'message' => $text ) );
 		} catch ( APG_Backup_Error $e ) {
-			wp_send_json_error( array( 'message' => APG_Backup_Admin::error_text( $e->codigo(), $e->getMessage() ) ) );
+			wp_send_json_error(
+				array(
+					'message' => APG_Backup_Admin::error_text( $e->codigo(), $e->getMessage() ),
+					'tips'    => APG_Backup_Diagnostico::tips( $e->codigo(), $dest ),
+				)
+			);
 		}
 	}
 }

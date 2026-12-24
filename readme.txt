@@ -4,7 +4,7 @@ Donate link: https://artprojectgroup.com/shop/donation
 Tags: backup, incremental backup, restore, google drive, dropbox
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 0.1.6
+Stable tag: 0.1.7
 Requires PHP: 7.4
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -127,6 +127,10 @@ No. The backups go from your website to your destination directly. For Google Dr
 5. Emergency restorer, without WordPress.
 
 == Changelog ==
+= 0.1.7 =
+* Test of the destination: the result opens in a window, with what to try when it fails, and the table keeps its shape.
+* FTP: a server pasted as an address, or with a colon left at its end, now connects.
+
 = 0.1.6 =
 * Destinations and list of backups: every button is in sight on small screens.
 * Websites that cannot call themselves: backups no longer wait a minute between steps.
@@ -154,6 +158,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 * Initial release.
 
 == Upgrade Notice ==
+= 0.1.7 =
+The test of the destination says what to try when it fails.
+
 = 0.1.6 =
 Every button in sight on small screens, and faster backups on websites that cannot call themselves.
 

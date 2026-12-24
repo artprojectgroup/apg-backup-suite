@@ -137,4 +137,73 @@ final class APG_Backup_Diagnostico {
 		}
 		return array_values( array_slice( $found, 0, 3 ) );
 	}
+
+	/**
+	 * What to try when the test of a destination fails, from its error and its own settings.
+	 *
+	 * @param string $code Code of the error.
+	 * @param array  $dest Destination, as APG_Backup_Destinos::get() returns it.
+	 * @return string[]
+	 */
+	public static function tips( $code, array $dest ) {
+		$type   = isset( $dest['type'] ) ? (string) $dest['type'] : '';
+		$config = isset( $dest['config'] ) ? (array) $dest['config'] : array();
+		$ftp    = 'ftp' === $type;
+		$own    = in_array( $type, array( 'ftp', 'sftp' ), true );
+		$tips   = array();
+		switch ( $code ) {
+			case 'destination_unreachable':
+			case 'destination_busy':
+				if ( $own ) {
+					/* translators: 1: name or address of a server, 2: port */
+					$tips[] = sprintf( __( 'Check the server (%1$s) and the port (%2$s).', 'apg-backup-suite' ), isset( $config['host'] ) ? $config['host'] : '', isset( $config['port'] ) ? $config['port'] : '' );
+					$tips[] = __( 'On a NAS or a server of yours, open that port in the router and allow the IP address of this website in its firewall. Your hosting can tell you which address it goes out with.', 'apg-backup-suite' );
+					$tips[] = __( 'If everything is right there, ask the hosting of this website whether it blocks outgoing connections to that port.', 'apg-backup-suite' );
+				} else {
+					$tips[] = __( 'Check the address of the service, and try again in a few minutes: it may be down for a moment.', 'apg-backup-suite' );
+				}
+				break;
+			case 'destination_login':
+				$types   = APG_Backup_Destinos::types();
+				$secrets = isset( $types[ $type ]['secrets'] ) ? $types[ $type ]['secrets'] : array();
+				if ( $secrets && ! array_filter( array_intersect_key( $config, array_flip( $secrets ) ), 'strlen' ) ) {
+					// Kept only for the same server and user (APG_Backup_Destinos::save()).
+					$tips[] = __( 'There is no password or key saved in this destination: it is forgotten when the server, the port or the user change. Edit it, type it and save.', 'apg-backup-suite' );
+				} else {
+					$tips[] = __( 'Edit the destination, type the user and the password or key again, and save.', 'apg-backup-suite' );
+				}
+				$tips[] = $own ? __( 'Check on the server that this user can connect this way (FTP or SFTP), can write in the folder and is not blocked after several failed attempts.', 'apg-backup-suite' ) : __( 'Check in the service that the key is still active and can read, write and delete there.', 'apg-backup-suite' );
+				break;
+			case 'ftps_missing':
+				$tips[] = __( 'Turn on FTPS (explicit TLS) on the server. If it does not have it, untick "Encrypt the connection" in the destination: the password then travels in clear.', 'apg-backup-suite' );
+				break;
+			case 'ftps_certificate':
+				$tips[] = __( 'Write the server with the name its certificate was issued for, not with its IP address.', 'apg-backup-suite' );
+				$tips[] = __( 'If it is a NAS or a server of yours with a certificate of its own, tick "Accept a certificate that cannot be checked".', 'apg-backup-suite' );
+				break;
+			case 'host_key_changed':
+			case 'host_key_unknown':
+				$tips[] = __( 'If you changed or reinstalled the server, edit the destination, tick "Forget it" in the key of the server and save. If nobody did, check the server first.', 'apg-backup-suite' );
+				break;
+			case 'destination_write':
+			case 'destination_read':
+			case 'upload_incomplete':
+				$tips[] = __( 'Check that the folder is right, that the user can read, write and delete in it, and that there is free space.', 'apg-backup-suite' );
+				if ( $ftp ) {
+					$tips[] = __( 'On a NAS or a server of yours, also open the ports of the passive mode of FTP in the router and the firewall, not only the main one.', 'apg-backup-suite' );
+				}
+				break;
+			case 'not_connected':
+				$tips[] = __( 'Edit the destination and connect the account again.', 'apg-backup-suite' );
+				break;
+			case 'destination_config':
+				$tips[] = __( 'Edit the destination and fill in what is missing.', 'apg-backup-suite' );
+				break;
+			default:
+				foreach ( self::match( array( (string) $code ), '' ) as $cause ) {
+					$tips[] = $cause[1];
+				}
+		}
+		return $tips;
+	}
 }

@@ -109,6 +109,7 @@ final class APG_Backup_Destinos {
 			if ( empty( $dest['type'] ) || ! isset( $types[ $dest['type'] ] ) ) {
 				continue;
 			}
+			$dest['config'] = self::tidy_address( isset( $dest['config'] ) ? (array) $dest['config'] : array() );
 			foreach ( $types[ $dest['type'] ]['secrets'] as $secret ) {
 				if ( isset( $dest['config'][ $secret ] ) ) {
 					$dest['config'][ $secret ] = self::decrypt( $dest['config'][ $secret ] );
@@ -117,6 +118,40 @@ final class APG_Backup_Destinos {
 			$out[ $id ] = $dest;
 		}
 		return $out;
+	}
+
+	/**
+	 * Server and port as they are meant, whatever was pasted in the field of the server:
+	 * "ftp://nas.example.com:2121/web", or a name with a colon left at its end, which made every
+	 * connection fail as if the server did not answer (seen on a real site). Also applied when
+	 * reading, so what was already saved works without typing it again.
+	 *
+	 * @param array $config Configuration of a destination.
+	 * @return array
+	 */
+	public static function tidy_address( array $config ) {
+		if ( empty( $config['host'] ) || ! is_string( $config['host'] ) ) {
+			return $config;
+		}
+		$host = (string) preg_replace( '#^[a-z][a-z0-9+.\-]*://#i', '', trim( $config['host'] ) );
+		$host = trim( (string) strtok( $host, '/' ) );
+		$at   = strrpos( $host, '@' );
+		if ( false !== $at ) {
+			$host = substr( $host, $at + 1 );
+		}
+		// Only a name or an IPv4 address (with a dot): the colons of an IPv6 address are its own.
+		if ( preg_match( '/^([^:]*\.[^:]*):+(\d{0,5})$/', $host, $m ) ) {
+			$host = $m[1];
+			$port = (int) $m[2];
+			// The port of the field wins, unless it is the one it has by default.
+			if ( $port > 0 && $port < 65536 && ( empty( $config['port'] ) || in_array( (int) $config['port'], array( 21, 22 ), true ) ) ) {
+				$config['port'] = $port;
+			}
+		}
+		if ( '' !== $host ) {
+			$config['host'] = $host;
+		}
+		return $config;
 	}
 
 	/**
@@ -300,7 +335,11 @@ final class APG_Backup_Destinos {
 		$types = self::types();
 		$id    = ! empty( $dest['id'] ) ? sanitize_key( $dest['id'] ) : 'd' . strtolower( wp_generate_password( 8, false, false ) );
 
-		$config = isset( $dest['config'] ) && is_array( $dest['config'] ) ? $dest['config'] : array();
+		$config = self::tidy_address( isset( $dest['config'] ) && is_array( $dest['config'] ) ? $dest['config'] : array() );
+		// The saved address is tidied too: correcting only how it was written keeps its password.
+		if ( isset( $saved[ $id ]['config'] ) ) {
+			$saved[ $id ]['config'] = self::tidy_address( (array) $saved[ $id ]['config'] );
+		}
 		// A saved secret is kept only for the same server and account: when the address, the user,
 		// the bucket or the account change, it is never sent to the new one and must be typed again.
 		$same = isset( $saved[ $id ] ) && $saved[ $id ]['type'] === $dest['type'];
