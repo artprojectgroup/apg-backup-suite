@@ -159,10 +159,11 @@ final class APG_Backup_Admin_Destinos {
 				echo '<div class="notice notice-warning inline"><p>' . esc_html( sprintf( __( 'The folder of "%s" is inside the website, where the web server may hand its backups to anyone who guesses the address. Move it out of the folder of WordPress.', 'apg-backup-suite' ), $dest['label'] ) ) . '</p></div>';
 			}
 		}
+		$full = false;
 		// Every cell on one line: when the table does not fit, it scrolls sideways.
-		echo '<div class="apg-backup-table-scroll"><table class="widefat striped apg-backup-destinations"><caption class="screen-reader-text">' . esc_html__( 'Destinations', 'apg-backup-suite' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Name', 'apg-backup-suite' ) . '</th><th scope="col">' . esc_html__( 'Type', 'apg-backup-suite' ) . '</th><th scope="col">' . esc_html__( 'Where', 'apg-backup-suite' ) . '</th><th scope="col">' . esc_html__( 'Receives', 'apg-backup-suite' ) . '</th><th scope="col">' . esc_html__( 'Status', 'apg-backup-suite' ) . '</th><th scope="col"><span class="screen-reader-text">' . esc_html__( 'Actions', 'apg-backup-suite' ) . '</span></th></tr></thead><tbody>';
+		echo '<div class="apg-backup-table-scroll"><table class="widefat striped apg-backup-destinations"><caption class="screen-reader-text">' . esc_html__( 'Destinations', 'apg-backup-suite' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Name', 'apg-backup-suite' ) . '</th><th scope="col">' . esc_html__( 'Type', 'apg-backup-suite' ) . '</th><th scope="col">' . esc_html__( 'Where', 'apg-backup-suite' ) . '</th><th scope="col">' . esc_html__( 'Receives', 'apg-backup-suite' ) . '</th>' . ( $full ? '<th scope="col">' . esc_html__( 'Encryption', 'apg-backup-suite' ) . '</th>' : '' ) . '<th scope="col">' . esc_html__( 'Status', 'apg-backup-suite' ) . '</th><th scope="col"><span class="screen-reader-text">' . esc_html__( 'Actions', 'apg-backup-suite' ) . '</span></th></tr></thead><tbody>';
 		if ( ! $all ) {
-			echo '<tr><td colspan="6">' . esc_html__( 'No destination yet.', 'apg-backup-suite' ) . '</td></tr>';
+			echo '<tr><td colspan="' . esc_attr( $full ? '7' : '6' ) . '">' . esc_html__( 'No destination yet.', 'apg-backup-suite' ) . '</td></tr>';
 		}
 		$short = array(
 			'database' => __( 'Database', 'apg-backup-suite' ),
@@ -173,7 +174,8 @@ final class APG_Backup_Admin_Destinos {
 		);
 		foreach ( $all as $dest ) {
 			$where = isset( $dest['config']['host'] ) ? $dest['config']['host'] . ':' . $dest['config']['port'] . '/' . ltrim( (string) $dest['config']['path'], '/' ) : ( isset( $dest['config']['path'] ) ? $dest['config']['path'] : '' );
-			echo '<tr><td><strong>' . esc_html( $dest['label'] ) . '</strong></td><td data-label="' . esc_attr__( 'Type', 'apg-backup-suite' ) . '">' . esc_html( isset( $types[ $dest['type'] ] ) ? $types[ $dest['type'] ]['label'] : $dest['type'] ) . '</td><td data-label="' . esc_attr__( 'Where', 'apg-backup-suite' ) . '"><code class="apg-backup-path">' . esc_html( $where ) . '</code></td><td data-label="' . esc_attr__( 'Receives', 'apg-backup-suite' ) . '">' . esc_html( count( APG_Backup_Destinos::parts( $dest ) ) === count( APG_Backup_Destinos::PARTES ) ? __( 'Everything', 'apg-backup-suite' ) : implode( ', ', array_intersect_key( $short, array_flip( APG_Backup_Destinos::parts( $dest ) ) ) ) ) . ( APG_Backup_Destinos::every( $dest ) ? '<br><span class="description">' . esc_html( APG_Backup_Programador::frequencies()[ APG_Backup_Destinos::every( $dest ) ] ) . '</span>' : '' ) . '</td><td data-label="' . esc_attr__( 'Status', 'apg-backup-suite' ) . '">' . ( $dest['enabled'] ? esc_html__( 'On', 'apg-backup-suite' ) : esc_html__( 'Off', 'apg-backup-suite' ) ) . '</td><td class="apg-backup-row-actions-cell"><div class="apg-backup-row-actions">';
+			echo '<tr><td><strong>' . esc_html( $dest['label'] ) . '</strong></td><td data-label="' . esc_attr__( 'Type', 'apg-backup-suite' ) . '">' . esc_html( isset( $types[ $dest['type'] ] ) ? $types[ $dest['type'] ]['label'] : $dest['type'] ) . '</td><td data-label="' . esc_attr__( 'Where', 'apg-backup-suite' ) . '"><code class="apg-backup-path">' . esc_html( $where ) . '</code></td><td data-label="' . esc_attr__( 'Receives', 'apg-backup-suite' ) . '">' . esc_html( count( APG_Backup_Destinos::parts( $dest ) ) === count( APG_Backup_Destinos::PARTES ) ? __( 'Everything', 'apg-backup-suite' ) : implode( ', ', array_intersect_key( $short, array_flip( APG_Backup_Destinos::parts( $dest ) ) ) ) ) . ( APG_Backup_Destinos::every( $dest ) ? '<br><span class="description">' . esc_html( APG_Backup_Programador::frequencies()[ APG_Backup_Destinos::every( $dest ) ] ) . '</span>' : '' ) . '</td>';
+			echo '<td data-label="' . esc_attr__( 'Status', 'apg-backup-suite' ) . '">' . ( $dest['enabled'] ? esc_html__( 'On', 'apg-backup-suite' ) : esc_html__( 'Off', 'apg-backup-suite' ) ) . '</td><td class="apg-backup-row-actions-cell"><div class="apg-backup-row-actions">';
 				echo '<a class="button button-small" href="' . esc_url( APG_Backup_Admin::url( 'destinations', array( 'edit' => $dest['id'] ) ) ) . '">' . esc_html__( 'Edit', 'apg-backup-suite' ) . '</a> ';
 			echo '<button type="button" class="button button-small apg-backup-test" data-id="' . esc_attr( $dest['id'] ) . '">' . esc_html__( 'Test', 'apg-backup-suite' ) . '</button> ';
 			if ( empty( $types[ $dest['type'] ]['internal'] ) ) {
@@ -278,7 +280,7 @@ final class APG_Backup_Admin_Destinos {
 			}
 			echo '<p class="description">' . esc_html__( 'APG Backup Suite only sees its own folder in the account, never the rest of your files. The backups go from this website to the cloud directly. Connecting and renewing the access go through the server of APG Backup Suite (artprojectgroup.es), which holds the key of the app with the provider: it sees the permission, never the backups.', 'apg-backup-suite' ) . '</p>';
 			// Whoever could use that permission would only find encrypted backups.
-			if ( '' === APG_Backup_Destinos::passphrase() ) {
+			if ( '' === APG_Backup_Destinos::active_passphrase() ) {
 				echo '<p class="description"><strong>' . esc_html__( 'Set a passphrase for the backups: then nobody with access to this folder of the account can read them.', 'apg-backup-suite' ) . '</strong></p>';
 			}
 			echo '</td></tr>';
@@ -359,6 +361,7 @@ final class APG_Backup_Admin_Destinos {
 		// The free version sends everything to its destination, with the schedule of the backups.
 		$parts = APG_Backup_Destinos::PARTES;
 		$every = 0;
+		$clear = null; // Not on the form: it stays as it was.
 		$old    = $id ? APG_Backup_Destinos::get( $id ) : null;
 		$config = array();
 		foreach ( $fields[ $type ] as $key => $f ) {
@@ -388,6 +391,7 @@ final class APG_Backup_Admin_Destinos {
 				'enabled' => ! empty( $_POST['enabled'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked above.
 				'parts'   => $parts,
 				'every'   => $every,
+				'clear'   => $clear,
 				'config'  => $config,
 			)
 		);

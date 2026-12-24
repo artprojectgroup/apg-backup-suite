@@ -86,12 +86,15 @@ final class APG_Backup_Fase_Preparar implements APG_Backup_Fase {
 		if ( isset( $state['targets'][ $state['t'] ][3] ) && $repo->id() !== $state['targets'][ $state['t'] ][3] ) {
 			throw new APG_Backup_Error( 'destination_changed', 'A destination of this backup was changed while it ran.' );
 		}
-		// GDPR: when encryption is required, what goes to a destination whose backups are not
-		// encrypted (an old repository made without a passphrase keeps being so) stops here,
+		// GDPR: when encryption is required, what goes to a destination without it stops here,
 		// whatever started the backup (by hand, a schedule, before an update or a restore).
-		if ( APG_Backup_Settings::get( 'require_encryption' ) && ! $repo->cripto()->encrypted() ) {
+		if ( APG_Backup_Settings::get( 'require_encryption' ) && ! APG_Backup_Destinos::encrypts( $dest ) ) {
 			throw new APG_Backup_Error( 'apg_backup_needs_encryption', 'Encryption is required and the backups of this destination are not encrypted.' );
 		}
+
+		// With or without encryption, as the destination says now; the whole job goes that way.
+		APG_Backup_Destinos::apply_mode( $dest, $repo );
+		$state['crypt'] = $repo->seals();
 
 		// First backup on this destination from this server (or the catalogue was lost): learn
 		// what the destination already holds, so nothing that is there is uploaded again.

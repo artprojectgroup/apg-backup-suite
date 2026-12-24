@@ -100,6 +100,10 @@ final class APG_Backup {
 		if ( $from > 0 && $from < 7 ) {
 			APG_Backup_Settings::thin_retention();
 		}
+		// Schema 8: with or without encryption, chosen in each destination.
+		if ( $from > 0 && $from < 8 ) {
+			APG_Backup_Destinos::choose_clear();
+		}
 		// Schema 6: the default retention reaches a whole year back.
 		if ( $from > 0 && $from < 6 ) {
 			APG_Backup_Settings::raise_retention();

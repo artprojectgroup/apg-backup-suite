@@ -69,7 +69,7 @@ final class APG_Backup_Copias {
 		// GDPR: when encryption is required, no backup leaves without it (a sending to another
 		// website has its own passphrase, derived from its key).
 		$own_phrase = '' !== $dest && APG_Backup_Destinos::get( $dest ) && ! empty( APG_Backup_Destinos::get( $dest )['config']['passphrase'] );
-		if ( APG_Backup_Settings::get( 'require_encryption' ) && '' === APG_Backup_Destinos::passphrase() && ! $own_phrase ) {
+		if ( APG_Backup_Settings::get( 'require_encryption' ) && '' === APG_Backup_Destinos::active_passphrase() && ! $own_phrase ) {
 			return new WP_Error( 'apg_backup_needs_encryption', __( 'Encryption is required in Privacy and there is no passphrase: set one in Destinations. No backup was made.', 'apg-backup-suite' ) );
 		}
 		$args = array(
@@ -98,7 +98,7 @@ final class APG_Backup_Copias {
 	public static function remember( $repo, array $manifest ) {
 		// One line per backup: noted again (a close repeated after a request died, or a restore
 		// that read it from the destination), it replaces the old line.
-		$list   = array_values(
+		$list  = array_values(
 			array_filter(
 				self::all( $repo ),
 				function ( $item ) use ( $manifest ) {
@@ -106,6 +106,10 @@ final class APG_Backup_Copias {
 				}
 			)
 		);
+		$modes = array();
+		foreach ( (array) $manifest['tables'] as $table ) {
+			$modes[ isset( $table['crypt'] ) ? ( $table['crypt'] ? 'crypt' : 'clear' ) : 'unknown' ] = true;
+		}
 		$list[] = array(
 			'id'      => $manifest['id'],
 			'created' => $manifest['created'],
@@ -116,6 +120,8 @@ final class APG_Backup_Copias {
 			'stats'   => $manifest['stats'],
 			'files'   => count( $manifest['files'] ),
 			'tables'  => count( $manifest['tables'] ),
+			// How its database is: crypt, clear, or both; unknown in the backups made before it was noted.
+			'db'      => array_keys( $modes ),
 			'site'    => isset( $manifest['source']['url'] ) ? untrailingslashit( (string) $manifest['source']['url'] ) : '',
 		);
 		APG_Backup_State::set( 'snapshots:' . $repo, $list );

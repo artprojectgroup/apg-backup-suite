@@ -31,9 +31,15 @@ defined( 'ABSPATH' ) || exit;
 final class APG_Backup_Repositorio {
 
 	/**
-	 * Version of the layout.
+	 * Version of the layout: 3 only once the encryption of the backups was switched on or off with
+	 * backups already made, so that a version of the plugin that does not know it says so.
 	 */
-	const VERSION = 2;
+	const VERSION = 3;
+
+	/**
+	 * Version of the layout of a new repository.
+	 */
+	const VERSION_BASE = 2;
 
 	/**
 	 * File of the configuration.
@@ -62,6 +68,21 @@ final class APG_Backup_Repositorio {
 	private $config;
 
 	/**
+	 * Whether the database of the new backups is encrypted (the ones made keep how they are).
+	 *
+	 * @var bool
+	 */
+	private $seals;
+
+	/**
+	 * Whether every piece of the database has to be encrypted, as this website knows: one in
+	 * clear was put there by somebody else.
+	 *
+	 * @var bool
+	 */
+	private $strict = false;
+
+	/**
 	 * Builds the repository.
 	 *
 	 * @param APG_Backup_Destino $destino Destination.
@@ -72,6 +93,7 @@ final class APG_Backup_Repositorio {
 		$this->destino = $destino;
 		$this->cripto  = $cripto;
 		$this->config  = $config;
+		$this->seals   = $cripto->encrypted();
 	}
 
 	/**
@@ -100,7 +122,7 @@ final class APG_Backup_Repositorio {
 
 		$config = array(
 			'format'     => 'apg-backup-suite',
-			'version'    => self::VERSION,
+			'version'    => self::VERSION_BASE,
 			'id'         => bin2hex( random_bytes( 16 ) ),
 			'created'    => gmdate( 'c' ),
 			'source'     => $meta,
@@ -143,7 +165,7 @@ final class APG_Backup_Repositorio {
 		if ( (int) $config['version'] > self::VERSION ) {
 			throw new APG_Backup_Error( 'repository_newer', 'These backups were made by a newer version of APG Backup Suite.' );
 		}
-		if ( (int) $config['version'] < self::VERSION ) {
+		if ( (int) $config['version'] < self::VERSION_BASE ) {
 			// The packs of the first format were never published: only the development sites have them.
 			throw new APG_Backup_Error( 'repository_old', 'These backups were made by a development version of APG Backup Suite, in a format it no longer reads: empty the folder of the destination and make a new backup.' );
 		}
@@ -159,12 +181,123 @@ final class APG_Backup_Repositorio {
 			$master = APG_Backup_Cripto::unlock( $passphrase, $config['encryption'] );
 		}
 
-		return new self( $destino, new APG_Backup_Cripto( $master ), $config );
+		$repo         = new self( $destino, new APG_Backup_Cripto( $master ), $config );
+		$repo->strict = (bool) $encrypted;
+		return $repo;
 	}
 
 	/**
-	 * Changes the passphrase. An unencrypted repository cannot be encrypted afterwards: its
-	 * database is already written in clear.
+	 * Whether the database of the new backups is encrypted.
+	 *
+	 * @return bool
+	 */
+	public function seals() {
+		return $this->seals;
+	}
+
+	/**
+	 * Fixes how a job writes, whatever is changed in the settings meanwhile.
+	 *
+	 * @param bool $seals Whether it encrypts the database.
+	 * @return void
+	 * @throws APG_Backup_Error When it has to encrypt and there is no key.
+	 */
+	public function write_as( $seals ) {
+		if ( $seals && ! $this->cripto->encrypted() ) {
+			throw new APG_Backup_Error( 'needs_passphrase', 'The backups are encrypted.' );
+		}
+		$this->seals = (bool) $seals;
+	}
+
+	/**
+	 * Whether it has, or may have, backups of both kinds: the encryption was switched on or off
+	 * with backups already made. Those stay as they are until the retention deletes them.
+	 *
+	 * @return bool
+	 */
+	public function mixed() {
+		return ! empty( $this->config['mixed'] );
+	}
+
+	/**
+	 * Whether the pieces of a table of a manifest are encrypted. Each table says it; the ones of
+	 * the backups made before that was noted are as the repository was then.
+	 *
+	 * @param array $table Table of the manifest.
+	 * @return bool
+	 */
+	public function table_sealed( array $table ) {
+		if ( isset( $table['crypt'] ) ) {
+			return (bool) $table['crypt'];
+		}
+		return empty( $this->config['began_clear'] ) && ! empty( $this->config['encryption'] );
+	}
+
+	/**
+	 * Switches the encryption of the new backups. Nothing already made is touched: the next backup
+	 * sends the whole database the new way, and the versions it replaces go to the history.
+	 *
+	 * @param bool   $seals      Whether to encrypt.
+	 * @param string $passphrase Passphrase, to encrypt a repository that had no key.
+	 * @return bool Whether the configuration on the destination changed.
+	 * @throws APG_Backup_Error When there is no passphrase to encrypt with.
+	 */
+	public function set_seals( $seals, $passphrase = '' ) {
+		$seals = (bool) $seals;
+		if ( $seals && ! $this->cripto->encrypted() ) {
+			if ( '' === (string) $passphrase ) {
+				throw new APG_Backup_Error( 'needs_passphrase', 'There is no passphrase to encrypt the backups with.' );
+			}
+			$keys                        = APG_Backup_Cripto::new_keys( $passphrase );
+			$this->config['encryption']  = $keys['config'];
+			$this->config['began_clear'] = true;
+			$this->cripto                = new APG_Backup_Cripto( $keys['master'] );
+		}
+		$this->seals = $seals;
+		// Pure as it is: everything already goes this way.
+		if ( $this->mixed() || ( $seals === $this->cripto->encrypted() && empty( $this->config['began_clear'] ) ) ) {
+			return false;
+		}
+		if ( $seals && (int) $this->config['version'] >= self::VERSION && ! isset( $keys ) ) {
+			return false; // Settled: only encrypted backups are left.
+		}
+		if ( ! $seals && ! $this->cripto->encrypted() ) {
+			return false; // It never had a key, or it was settled without one.
+		}
+		$this->config['mixed']   = true;
+		$this->config['version'] = self::VERSION;
+		$this->save_config();
+		return true;
+	}
+
+	/**
+	 * Once no backup of the other kind is left: a repository that writes in clear forgets its key
+	 * (nothing needs the passphrase any more), and one that encrypts is all encrypted again.
+	 *
+	 * @return void
+	 */
+	public function settle() {
+		unset( $this->config['mixed'] );
+		if ( ! $this->seals ) {
+			$this->config['encryption']  = null;
+			$this->config['began_clear'] = true;
+			$this->cripto                = new APG_Backup_Cripto();
+		}
+		$this->save_config();
+	}
+
+	/**
+	 * Writes the configuration and the README of the destination.
+	 *
+	 * @return void
+	 */
+	private function save_config() {
+		$this->destino->put_contents( json_encode( $this->config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ), self::CONFIG ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Runs without WordPress too.
+		$this->destino->put_contents( self::readme( $this->cripto->encrypted(), $this->mixed() ), 'README.txt' );
+	}
+
+	/**
+	 * Changes the passphrase, also of the backups already made: only the key is written again.
 	 *
 	 * @param string $old Current passphrase.
 	 * @param string $new New passphrase.
@@ -290,12 +423,13 @@ final class APG_Backup_Repositorio {
 	/**
 	 * Path on the destination of a piece of the database.
 	 *
-	 * @param string $table Table.
-	 * @param string $block Block ('structure', a number or 'all').
+	 * @param string    $table Table.
+	 * @param string    $block Block ('structure', a number or 'all').
+	 * @param bool|null $crypt Whether it is encrypted, or null for a piece of a new backup.
 	 * @return string
 	 */
-	public function db_path( $table, $block ) {
-		return self::db_name( $table, $block ) . '.sql.gz' . ( $this->cripto->encrypted() ? '.crypt' : '' );
+	public function db_path( $table, $block, $crypt = null ) {
+		return self::db_name( $table, $block ) . '.sql.gz' . ( ( null === $crypt ? $this->seals : $crypt ) ? '.crypt' : '' );
 	}
 
 	/**
@@ -320,7 +454,7 @@ final class APG_Backup_Repositorio {
 	 * @return string
 	 */
 	public function seal_db( $sql, $table, $block ) {
-		if ( $this->cripto->encrypted() ) {
+		if ( $this->seals ) {
 			return $this->cripto->seal_file( $sql, self::db_name( $table, $block ) );
 		}
 		return (string) gzencode( $sql, 6 );
@@ -329,14 +463,20 @@ final class APG_Backup_Repositorio {
 	/**
 	 * Opens a piece of the database sealed by seal_db().
 	 *
-	 * @param string $raw   Content of the file.
-	 * @param string $table Table.
-	 * @param string $block Block.
+	 * @param string    $raw   Content of the file.
+	 * @param string    $table Table.
+	 * @param string    $block Block.
+	 * @param bool|null $crypt Whether it is encrypted (its name says it), or null for a piece of a
+	 *                         new backup.
 	 * @return string SQL.
 	 * @throws APG_Backup_Error When it is damaged or not of this repository.
 	 */
-	public function open_db( $raw, $table, $block ) {
-		if ( $this->cripto->encrypted() ) {
+	public function open_db( $raw, $table, $block, $crypt = null ) {
+		$crypt = null === $crypt ? $this->seals : (bool) $crypt;
+		if ( ! $crypt && $this->strict ) {
+			throw new APG_Backup_Error( 'repository_downgraded', 'A piece of the database is in clear, and the backups of this destination are encrypted: somebody changed it.' );
+		}
+		if ( $crypt ) {
 			return $this->cripto->open_file( $raw, self::db_name( $table, $block ) );
 		}
 		$sql = '' === $raw ? false : @gzdecode( $raw ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Reported below.
@@ -568,15 +708,20 @@ final class APG_Backup_Repositorio {
 	 * whatever the language of the website: it is read by whoever opens the destination.
 	 *
 	 * @param bool $encrypted Whether the database is encrypted.
+	 * @param bool $mixed     Whether some backups are encrypted and others are not.
 	 * @return string
 	 */
-	public static function readme( $encrypted ) {
+	public static function readme( $encrypted, $mixed = false ) {
 		$db_en = $encrypted
 			? "The database is encrypted with the passphrase of the backups (.sql.gz.crypt): to read it,\nrestore it from APG Backup Suite, or decrypt a file with \"wp apg-backup decrypt <file>\"."
 			: "The database is plain SQL compressed with gzip: \"zcat structure.sql.gz *.sql.gz | mysql …\"\nrebuilds a table (structure first).";
 		$db_es = $encrypted
 			? "La base de datos va cifrada con la frase de las copias (.sql.gz.crypt): para leerla,\nrestáurala desde APG Backup Suite o descifra un archivo con «wp apg-backup decrypt <archivo>»."
 			: "La base de datos es SQL comprimido con gzip: «zcat structure.sql.gz *.sql.gz | mysql …»\nreconstruye una tabla (primero la estructura).";
+		if ( $mixed ) {
+			$db_en = "The encryption of the database was switched on or off with backups already made: the files that\nend in .sql.gz.crypt need the passphrase (\"wp apg-backup decrypt <file>\"), and the ones that end\nin .sql.gz are plain SQL compressed with gzip.";
+			$db_es = "El cifrado de la base de datos se activó o se quitó con copias ya hechas: los archivos que\nterminan en .sql.gz.crypt necesitan la frase («wp apg-backup decrypt <archivo>»), y los que\nterminan en .sql.gz son SQL comprimido con gzip.";
+		}
 
 		return 'APG Backup Suite' . "\n"
 			. '================' . "\n"

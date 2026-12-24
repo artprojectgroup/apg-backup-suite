@@ -131,6 +131,7 @@ final class APG_Backup_Fase_Retener implements APG_Backup_Fase {
 			}
 			$r['weekly'] = false;
 		}
+		APG_Backup_Destinos::settle( APG_Backup_Destinos::get( (string) $state['dest'] ), $repo, $r['kept'] );
 		APG_Backup_Regenerables::space( $repo->id(), true );
 
 		if ( $r['deleted'] || $r['gone'] ) {
@@ -262,7 +263,7 @@ final class APG_Backup_Fase_Retener implements APG_Backup_Fase {
 					++$missing;
 				} elseif ( 0 === strpos( $row[0], 'database/' ) ) {
 					if ( preg_match( '#^database/([^/]+)/([^/]+)\.sql\.gz(\.crypt)?$#', $row[0], $m ) ) {
-						$repo->open_db( $data, $m[1], $m[2] );
+						$repo->open_db( $data, $m[1], $m[2], ! empty( $m[3] ) );
 					}
 				} elseif ( '' !== $row[2] && sha1( $data ) !== $row[2] ) {
 					++$damaged;

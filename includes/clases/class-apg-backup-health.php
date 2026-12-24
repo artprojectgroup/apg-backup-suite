@@ -147,10 +147,9 @@ final class APG_Backup_Health {
 			'tab'         => 'privacy',
 			// A passphrase that cannot be read is not "no encryption": the backups are still
 			// encrypted, and the check above already asks for it again.
-			'status'      => '' !== APG_Backup_Destinos::passphrase() || APG_Backup_Destinos::passphrase_lost() ? 'good' : 'recommended',
+			'status'      => '' !== APG_Backup_Destinos::active_passphrase() || ( APG_Backup_Destinos::passphrase_lost() && ! APG_Backup_Destinos::retired() ) ? 'good' : 'recommended',
 			'description' => __( 'The backups are not encrypted: whoever has access to a destination can read the personal data in them.', 'apg-backup-suite' ),
 		);
-
 
 		return $checks;
 	}

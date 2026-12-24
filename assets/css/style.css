@@ -506,6 +506,13 @@ table.apg-backup-table textarea.code {
 .apg-backup-action-row .button { min-height: 40px; min-width: 12em; text-align: center; }
 .apg-backup-action-row > p.description { flex: 1 0 100%; margin: 0; }
 .apg-backup-action-row .submit { margin: 0; padding: 0; }
+/* The password of the old backups in the notice: the field and its button on one line, as tall as
+   each other; on a narrow screen, one under the other at full width. */
+.apg-backup-phrase-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin: 8px 0 12px; }
+.apg-backup-phrase-field { display: flex; flex-direction: column; gap: 4px; flex: 0 1 25em; min-width: 0; }
+.apg-backup-phrase-field input.regular-text { width: 100%; max-width: 100%; min-height: 40px; margin: 0; }
+.apg-backup-phrase-row .button { min-height: 40px; margin: 0; }
+@media screen and (max-width: 782px) { .apg-backup-phrase-field, .apg-backup-phrase-row .button { flex: 1 1 100%; } }
 .apg-backup-free { margin-top: 14px; }
 /* Save, Test and Delete of a destination, in one row. */
 .apg-backup-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }

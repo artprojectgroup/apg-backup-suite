@@ -203,11 +203,12 @@ final class APG_Backup_Volcado {
 		}
 		$name  = (string) $table['table'];
 		$s     = $table['structure'];
-		$out[] = array( $repo->db_path( $name, 'structure' ), (int) $s[2], (int) $table['step'], (string) $s[0], (string) $s[1] );
+		$crypt = $repo->table_sealed( $table );
+		$out[] = array( $repo->db_path( $name, 'structure', $crypt ), (int) $s[2], (int) $table['step'], (string) $s[0], (string) $s[1] );
 		foreach ( isset( $table['blocks'] ) ? (array) $table['blocks'] : array() as $block ) {
 			$sizes = isset( $block[4] ) ? array_values( (array) $block[4] ) : array();
 			foreach ( $sizes as $p => $size ) {
-				$out[] = array( $repo->db_path( $name, self::part_name( (string) $block[0], $p ) ), (int) $size, 0 === $p ? count( $sizes ) : 0, (string) $block[1], (string) $block[3] );
+				$out[] = array( $repo->db_path( $name, self::part_name( (string) $block[0], $p ), $crypt ), (int) $size, 0 === $p ? count( $sizes ) : 0, (string) $block[1], (string) $block[3] );
 			}
 		}
 		return $out;
@@ -243,7 +244,7 @@ final class APG_Backup_Volcado {
 		if ( null === $raw ) {
 			throw new APG_Backup_Error( 'object_missing', 'A file of the backup is not on the destination: ' . $file[0] );
 		}
-		return $repo->open_db( $raw, $table, $file[2] );
+		return $repo->open_db( $raw, $table, $file[2], '.crypt' === substr( $file[0], -6 ) );
 	}
 
 	/**

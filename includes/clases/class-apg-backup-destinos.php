@@ -31,6 +31,12 @@ final class APG_Backup_Destinos {
 	const OPTION_FRASE = 'apg_backup_frase';
 
 	/**
+	 * Note of a passphrase taken away: it encrypts nothing new, and stays only to open the backups
+	 * encrypted with it, until the last one is deleted.
+	 */
+	const RETIRADA = 'frase:retirada';
+
+	/**
 	 * Types of destination: type => array( class, label, secret fields ).
 	 *
 	 * @return array
@@ -158,6 +164,10 @@ final class APG_Backup_Destinos {
 			}
 			// What was kept no longer opens it (a new passphrase): read from the destination.
 			$repo = self::repository( $dest, false );
+		}
+		// As the job began, whatever was changed in the destination meanwhile.
+		if ( isset( $state['crypt'] ) ) {
+			$repo->write_as( $state['crypt'] );
 		}
 		if ( null === $raw || $raw !== $repo->config_json() ) {
 			APG_Backup_State::set( $cache, $repo->config_json() );
@@ -307,7 +317,6 @@ final class APG_Backup_Destinos {
 			}
 		}
 
-
 		$saved[ $id ] = array(
 			'id'      => $id,
 			'type'    => $dest['type'],
@@ -316,6 +325,8 @@ final class APG_Backup_Destinos {
 			'parts'   => isset( $dest['parts'] ) ? array_values( array_intersect( self::PARTES, (array) $dest['parts'] ) ) : ( isset( $saved[ $id ]['parts'] ) ? $saved[ $id ]['parts'] : self::PARTES ),
 			// Hours between the backups of its own schedule (0: the schedule of the backups).
 			'every'   => isset( $dest['every'] ) ? absint( $dest['every'] ) : ( isset( $saved[ $id ]['every'] ) ? absint( $saved[ $id ]['every'] ) : 0 ),
+			// Without encryption although there is a passphrase: chosen for this destination.
+			'clear'   => isset( $dest['clear'] ) ? (bool) $dest['clear'] : ! empty( $saved[ $id ]['clear'] ),
 			'config'  => $config,
 		);
 		update_site_option( self::OPTION, $saved );
@@ -339,7 +350,8 @@ final class APG_Backup_Destinos {
 		$repo = (string) APG_Backup_State::get( 'repo:' . $id, '' );
 		APG_Backup_State::delete( 'repo:' . $id );
 		APG_Backup_State::delete( 'cifrado:' . $id );
-		APG_Backup_State::delete( 'claro:' . $id );
+		APG_Backup_State::delete( 'mixto:' . $id );
+		APG_Backup_State::delete( 'claro:' . $id ); // Noted by the versions before 0.1.4.
 		$shared = false;
 		foreach ( array_keys( $saved ) as $other ) {
 			$shared = $shared || ( '' !== $repo && (string) APG_Backup_State::get( 'repo:' . $other, '' ) === $repo );
@@ -349,6 +361,7 @@ final class APG_Backup_Destinos {
 				APG_Backup_State::delete( $what . ':' . $repo ); // Its lists and its checks: worked out again if it comes back.
 			}
 		}
+		self::forget_retired();
 		do_action( 'apg_backup_destinos_cambiados' );
 	}
 
@@ -373,7 +386,8 @@ final class APG_Backup_Destinos {
 	}
 
 	/**
-	 * The passphrase of the backups ('' when they are not encrypted).
+	 * The passphrase that opens the backups ('' when there is none), also one taken away that some
+	 * backups still need. Whether the new ones are encrypted: active_passphrase() and encrypts().
 	 *
 	 * @return string
 	 */
@@ -418,7 +432,175 @@ final class APG_Backup_Destinos {
 	 */
 	public static function set_passphrase( $passphrase ) {
 		update_site_option( self::OPTION_FRASE, '' === $passphrase ? '' : self::encrypt( $passphrase ) );
+		APG_Backup_State::delete( self::RETIRADA );
 		do_action( 'apg_backup_destinos_cambiados' );
+	}
+
+	/**
+	 * The passphrase that encrypts the new backups ('' when there is none, or it was taken away).
+	 *
+	 * @return string
+	 */
+	public static function active_passphrase() {
+		return self::retired() ? '' : self::passphrase();
+	}
+
+	/**
+	 * Whether the passphrase was taken away, and is kept only for the backups that need it.
+	 *
+	 * @return bool
+	 */
+	public static function retired() {
+		return '1' === (string) APG_Backup_State::get( self::RETIRADA, '' ) && '' !== get_site_option( self::OPTION_FRASE, '' );
+	}
+
+	/**
+	 * Whether the new backups of a destination are encrypted. When Privacy requires it, no
+	 * destination goes without it.
+	 *
+	 * @param array $dest Destination.
+	 * @return bool
+	 */
+	public static function encrypts( array $dest ) {
+		if ( isset( $dest['config']['passphrase'] ) && '' !== (string) $dest['config']['passphrase'] ) {
+			return true; // A migration: its own passphrase, always.
+		}
+		if ( self::retired() || '' === get_site_option( self::OPTION_FRASE, '' ) ) {
+			return false;
+		}
+		return empty( $dest['clear'] ) || APG_Backup_Settings::get( 'require_encryption' );
+	}
+
+	/**
+	 * Makes a repository write as its destination says, before a backup.
+	 *
+	 * @param array                  $dest Destination.
+	 * @param APG_Backup_Repositorio $repo Its repository.
+	 * @return void
+	 * @throws APG_Backup_Error When it cannot.
+	 */
+	public static function apply_mode( array $dest, APG_Backup_Repositorio $repo ) {
+		$seals = self::encrypts( $dest );
+		if ( $seals === $repo->seals() && ! $repo->mixed() ) {
+			return;
+		}
+		// The note that everything there is encrypted goes first: if the request died after
+		// changing the destination, this website would refuse its own backups. Of every destination
+		// on that folder.
+		foreach ( array_keys( self::all() ) as $id ) {
+			if ( $id === $dest['id'] || (string) APG_Backup_State::get( 'repo:' . $id, '' ) === $repo->id() ) {
+				APG_Backup_State::delete( 'cifrado:' . $id );
+				APG_Backup_State::delete( 'config:' . $id ); // The jobs read its configuration again.
+			}
+		}
+		$own = isset( $dest['config']['passphrase'] ) ? (string) $dest['config']['passphrase'] : '';
+		if ( $repo->set_seals( $seals, '' !== $own ? $own : self::active_passphrase() ) ) {
+			APG_Backup_State::set( 'mixto:' . $dest['id'], self::before( $repo ) );
+			APG_Backup_Log::add( 'info', $seals ? 'From this backup on, the database goes encrypted to this destination' : 'From this backup on, the database goes without encryption to this destination', array( 'destination' => $dest['label'] ) );
+			do_action( 'apg_backup_destinos_cambiados' );
+		}
+	}
+
+	/**
+	 * After the retention: once no backup of the other kind is left on a destination, it is of one
+	 * kind again. Dropping a key cannot be undone, so every backup the destination has must be
+	 * known here, with every table of the kind it writes now, and no other version left.
+	 *
+	 * @param array|null             $dest Destination.
+	 * @param APG_Backup_Repositorio $repo Its repository.
+	 * @param array                  $kept IDs of the backups on the destination.
+	 * @return void
+	 */
+	public static function settle( $dest, APG_Backup_Repositorio $repo, array $kept ) {
+		if ( ! $dest || ! $kept || ! $repo->mixed() || self::encrypts( $dest ) !== $repo->seals() ) {
+			return;
+		}
+		$known = array();
+		foreach ( APG_Backup_Copias::all( $repo->id() ) as $item ) {
+			$known[ $item['id'] ] = isset( $item['db'] ) ? (array) $item['db'] : array( 'unknown' );
+		}
+		$want = $repo->seals() ? 'crypt' : 'clear';
+		foreach ( $kept as $id ) {
+			foreach ( isset( $known[ $id ] ) ? $known[ $id ] : array( 'unknown' ) as $mode ) {
+				if ( 'unknown' === $mode ) {
+					$mode = $repo->table_sealed( array() ) ? 'crypt' : 'clear';
+					// Not on the list of this website: nothing is known of it.
+					$mode = isset( $known[ $id ] ) ? $mode : '';
+				}
+				if ( $mode !== $want ) {
+					return;
+				}
+			}
+		}
+		if ( APG_Backup_Catalogo::has_db( $repo->id(), ! $repo->seals() ) ) {
+			return;
+		}
+		$repo->settle();
+		foreach ( array_keys( self::all() ) as $id ) {
+			if ( $id === $dest['id'] || (string) APG_Backup_State::get( 'repo:' . $id, '' ) === $repo->id() ) {
+				APG_Backup_State::delete( 'mixto:' . $id );
+				APG_Backup_State::delete( 'config:' . $id );
+				$repo->seals() ? APG_Backup_State::set( 'cifrado:' . $id, '1' ) : APG_Backup_State::delete( 'cifrado:' . $id );
+			}
+		}
+		self::forget_retired();
+		do_action( 'apg_backup_destinos_cambiados' );
+	}
+
+	/**
+	 * Whether a destination has, as far as this website knows, backups that need the passphrase.
+	 *
+	 * @param string $id ID of the destination.
+	 * @return bool
+	 */
+	private static function has_key( $id ) {
+		return '1' === (string) APG_Backup_State::get( 'cifrado:' . $id, '' ) || '' !== (string) APG_Backup_State::get( 'mixto:' . $id, '' );
+	}
+
+	/**
+	 * How the backups of a repository made before each one noted it are: crypt or clear.
+	 *
+	 * @param APG_Backup_Repositorio $repo Repository.
+	 * @return string
+	 */
+	private static function before( APG_Backup_Repositorio $repo ) {
+		return $repo->table_sealed( array() ) ? 'crypt' : 'clear';
+	}
+
+	/**
+	 * Deletes a passphrase taken away once no backup needs it.
+	 *
+	 * @return void
+	 */
+	private static function forget_retired() {
+		if ( ! self::retired() ) {
+			return;
+		}
+		foreach ( array_keys( self::all() ) as $id ) {
+			if ( self::has_key( $id ) ) {
+				return;
+			}
+		}
+		self::set_passphrase( '' );
+		APG_Backup_Log::add( 'info', 'No encrypted backup is left: the passphrase taken away was deleted' );
+	}
+
+	/**
+	 * Schema 8: whether a destination is encrypted is chosen in it. The ones that went on in clear
+	 * although there was a passphrase stay so, now as their choice.
+	 *
+	 * @return void
+	 */
+	public static function choose_clear() {
+		$saved = (array) get_site_option( self::OPTION, array() );
+		$has   = '' !== get_site_option( self::OPTION_FRASE, '' );
+		foreach ( $saved as $id => $dest ) {
+			if ( $has && is_array( $dest ) && ! isset( $dest['clear'] ) && '1' === (string) APG_Backup_State::get( 'claro:' . $id, '' ) ) {
+				$saved[ $id ]['clear'] = true;
+			}
+			APG_Backup_State::delete( 'claro:' . $id );
+		}
+		update_site_option( self::OPTION, $saved );
 	}
 
 
@@ -436,18 +618,31 @@ final class APG_Backup_Destinos {
 		// A destination of a migration has its own passphrase; the others, the one of the website.
 		$passphrase = isset( $dest['config']['passphrase'] ) && '' !== (string) $dest['config']['passphrase'] ? (string) $dest['config']['passphrase'] : self::passphrase();
 
+		// A new repository starts as the destination says: no key at all when it goes in clear.
+		$first = self::encrypts( $dest ) ? $passphrase : '';
+
 		// Whether the repository is encrypted is remembered here, outside the destination: a
 		// configuration in clear put there later by somebody without the key is refused.
 		$pin = 'cifrado:' . $dest['id'];
 		if ( $create && ! APG_Backup_Repositorio::exists( $destino ) ) {
-			$repo = APG_Backup_Repositorio::create( $destino, '' === $passphrase ? null : $passphrase, array( 'url' => network_home_url() ) );
+			if ( '' === $first && self::encrypts( $dest ) ) {
+				// The passphrase saved cannot be read: never in clear because of that.
+				throw new APG_Backup_Error( 'needs_passphrase', 'The passphrase saved cannot be read.' );
+			}
+			$repo = APG_Backup_Repositorio::create( $destino, '' === $first ? null : $first, array( 'url' => network_home_url() ) );
+			APG_Backup_State::delete( $pin ); // What was known was of another folder.
 		} else {
 			$repo = APG_Backup_Repositorio::open( $destino, '' === $passphrase ? null : $passphrase, '1' === (string) APG_Backup_State::get( $pin, '' ), $raw );
 		}
 		$changed = false;
-		if ( $repo->cripto()->encrypted() && '1' !== (string) APG_Backup_State::get( $pin, '' ) ) {
+		if ( $repo->cripto()->encrypted() && ! $repo->mixed() && '1' !== (string) APG_Backup_State::get( $pin, '' ) ) {
 			APG_Backup_State::set( $pin, '1' );
 			$changed = true;
+		}
+		$mixed = $repo->mixed() ? self::before( $repo ) : '';
+		$noted = (string) APG_Backup_State::get( 'mixto:' . $dest['id'], '' );
+		if ( $noted !== $mixed ) {
+			'' !== $mixed ? APG_Backup_State::set( 'mixto:' . $dest['id'], $mixed ) : APG_Backup_State::delete( 'mixto:' . $dest['id'] );
 		}
 		// The repository of each destination, known without asking the destination: the list of
 		// backups puts together those of every destination from what is noted here.

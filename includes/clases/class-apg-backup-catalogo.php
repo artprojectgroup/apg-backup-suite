@@ -342,6 +342,24 @@ final class APG_Backup_Catalogo {
 	}
 
 	/**
+	 * Whether some version of the database, in the mirror or in a history, is of one kind.
+	 *
+	 * @param string $repo  Repository.
+	 * @param bool   $crypt Encrypted, or in clear.
+	 * @return bool
+	 */
+	public static function has_db( $repo, $crypt ) {
+		global $wpdb;
+		$like = $wpdb->esc_like( 'database/' ) . '%' . $wpdb->esc_like( $crypt ? '.sql.gz.crypt' : '.sql.gz' );
+		foreach ( self::tables() as $table ) {
+			if ( null !== $wpdb->get_var( $wpdb->prepare( "SELECT path_hash FROM {$table} WHERE repo = %s AND remote LIKE %s LIMIT 1", $repo, $like ) ) || '' !== (string) $wpdb->last_error ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table. An error counts as some: a key is only dropped when it is sure.
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Every version a manifest has, as rows of the catalogue of the mirror.
 	 *
 	 * @param APG_Backup_Repositorio $repo     Repository.

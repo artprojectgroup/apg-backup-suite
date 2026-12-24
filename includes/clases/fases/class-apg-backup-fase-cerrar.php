@@ -107,6 +107,9 @@ final class APG_Backup_Fase_Cerrar implements APG_Backup_Fase {
 		if ( $previous && in_array( 'database', $inherit, true ) && ! $tables ) {
 			$tables = $previous['tables'];
 		}
+		foreach ( $tables as $k => $table ) {
+			$tables[ $k ]['crypt'] = $repo->table_sealed( (array) $table );
+		}
 		$parts = array_values( array_unique( array_merge( $made, $inherit ) ) );
 		// Nothing of a part the destination does not receive (the paths carried before an update).
 		$files = array_values(

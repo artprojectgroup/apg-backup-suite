@@ -829,6 +829,9 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 			'rows'      => $t['rows'],
 			'structure' => $t['structure'],
 			'blocks'    => $blocks,
+			// Each table says whether it is encrypted: the ones carried from an older backup may not
+			// be as the new ones are.
+			'crypt'     => ! empty( $state['crypt'] ),
 		);
 		if ( ! empty( $t['out'] ) ) {
 			$line['out'] = $t['out'];
