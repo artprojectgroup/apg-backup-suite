@@ -1,7 +1,7 @@
 <?php
 /*
 Plugin Name: APG Backup Suite
-Version: 0.1.7
+Version: 0.1.8
 Plugin URI: https://wordpress.org/plugins/apg-backup-suite/
 Description: Truly incremental backups of files and database to a folder of the server, FTP, Google Drive, Dropbox or Amazon S3, with an emergency restorer that works even when WordPress does not start.
 Author URI: https://artprojectgroup.es/
@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Define constants.
 define( 'APG_BACKUP_DIRECCION', plugin_basename( __FILE__ ) );
-define( 'APG_BACKUP_VERSION', '0.1.7' );
+define( 'APG_BACKUP_VERSION', '0.1.8' );
 // Version of the tables and working files of the plugin. The plugin version does not change until
 // a release, so updates of the tables follow this number instead: raise it whenever a table changes.
 define( 'APG_BACKUP_ESQUEMA', 8 );
@@ -58,6 +58,33 @@ function apg_backup_lang_dir_for_domain( $path, $domain ) {
 	return $path;
 }
 add_filter( 'lang_dir_for_domain', 'apg_backup_lang_dir_for_domain', 10, 2 );
+
+/**
+ * Answers the AJAX requests of the screens in the language of the screen. Some plugins of
+ * languages change the locale of the requests to admin-ajax.php, and on a real site a window in
+ * Spanish showed its result in English.
+ *
+ * @return void
+ */
+function apg_backup_ajax_locale() {
+	// phpcs:disable WordPress.Security.NonceVerification -- Only chooses the language of the answer, among those of the plugin.
+	if ( ! wp_doing_ajax() || ! isset( $_GET['apg_backup_locale'], $_REQUEST['action'] ) || ! is_string( $_GET['apg_backup_locale'] ) || ! is_string( $_REQUEST['action'] ) || 0 !== strpos( sanitize_key( $_REQUEST['action'] ), 'apg_backup_' ) ) {
+		return;
+	}
+	$locale = sanitize_locale_name( sanitize_text_field( wp_unslash( $_GET['apg_backup_locale'] ) ) );
+	// phpcs:enable
+	$file = APG_BACKUP_PATH . 'languages/apg-backup-suite-' . $locale . '.mo';
+	if ( 'en_US' !== $locale && ! is_file( $file ) ) {
+		return;
+	}
+	if ( determine_locale() !== $locale ) {
+		switch_to_locale( $locale );
+	}
+	if ( 'en_US' !== $locale ) {
+		load_textdomain( 'apg-backup-suite', $file, $locale );
+	}
+}
+add_action( 'admin_init', 'apg_backup_ajax_locale', 0 );
 
 /*
  * Network-wide settings. Declared global on purpose: WordPress is not always loaded at global

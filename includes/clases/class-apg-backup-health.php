@@ -127,6 +127,28 @@ final class APG_Backup_Health {
 				: __( 'No backup has been made yet.', 'apg-backup-suite' ),
 		);
 
+		$idle = APG_Backup_Runner::idle_since();
+		if ( $idle ) {
+			$checks[] = array(
+				'label'       => __( 'Job running', 'apg-backup-suite' ),
+				'tab'         => 'activity',
+				'status'      => 'recommended',
+				/* translators: %s: time without moving on */
+				'description' => sprintf( __( 'The job that is running has not moved on for %s: see the activity, or cancel it and start it again.', 'apg-backup-suite' ), human_time_diff( $idle ) ),
+			);
+		}
+
+		$late = APG_Backup_Programador::late();
+		if ( $late ) {
+			$checks[] = array(
+				'label'       => __( 'Scheduled tasks', 'apg-backup-suite' ),
+				'tab'         => '', // Fixed on the server, not on a screen of the plugin.
+				'status'      => 'recommended',
+				/* translators: %s: time without running */
+				'description' => sprintf( __( 'The scheduled tasks of WordPress have not run for %s, so the backups do not start on time. Create a cron in the control panel of your hosting that opens wp-cron.php every 5 minutes, or check the one there is.', 'apg-backup-suite' ), human_time_diff( time() - $late ) ),
+			);
+		}
+
 		$job      = APG_Backup_State::get( APG_Backup_Runner::OPTION_LAST );
 		$checks[] = array(
 			'label'       => __( 'Last job', 'apg-backup-suite' ),

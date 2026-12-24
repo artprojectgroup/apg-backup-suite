@@ -171,6 +171,8 @@ final class APG_Backup_Textos {
 			'table_swap'                  => __( 'The restored tables cannot be put in place: the website was not changed.', 'apg-backup-suite' ),
 			'disk_write'                  => __( 'This server cannot write its working files: check the free space.', 'apg-backup-suite' ),
 			'work_lost'                   => __( 'The working files of the backup disappeared from the server. Start it again.', 'apg-backup-suite' ),
+			'step_cut'                    => __( 'Stopped: the server ends each step before it is done, always at the same place. The activity says at which file or table. Lower the seconds per step in Settings, or ask your hosting to allow longer PHP requests.', 'apg-backup-suite' ),
+			'no_progress'                 => __( 'Stopped: it repeated the same step for more than an hour without moving on. The activity says at which file or table. Check the destination with "Test" and start it again.', 'apg-backup-suite' ),
 			'php_error'                   => __( 'An unexpected error stopped it: see the activity.', 'apg-backup-suite' ),
 		);
 		return isset( $texts[ $code ] ) ? $texts[ $code ] : $fallback;
@@ -208,6 +210,7 @@ final class APG_Backup_Textos {
 			'Job finished'                                 => __( 'Job finished', 'apg-backup-suite' ),
 			'Job cancelled'                                => __( 'Job cancelled', 'apg-backup-suite' ),
 			'The passphrase was not saved: a destination does not answer' => __( 'The passphrase was not saved: a destination does not answer', 'apg-backup-suite' ),
+			'The job was stopped: it did not move on' => __( 'The job was stopped: it did not move on', 'apg-backup-suite' ),
 			'The last step was cut halfway: the job goes on' => __( 'The last step was cut halfway: the job goes on', 'apg-backup-suite' ),
 			'The server is busy: the backup waits'         => __( 'The server is busy: the backup waits', 'apg-backup-suite' ),
 			'Phase finished'                               => __( 'Phase finished', 'apg-backup-suite' ),

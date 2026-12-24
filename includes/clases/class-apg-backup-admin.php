@@ -370,7 +370,8 @@ final class APG_Backup_Admin {
 			'apg-backup-suite-admin',
 			'apgBackup',
 			array(
-				'ajax'     => admin_url( 'admin-ajax.php' ),
+				// With the language of this screen: see apg_backup_ajax_locale().
+				'ajax'     => add_query_arg( 'apg_backup_locale', determine_locale(), admin_url( 'admin-ajax.php' ) ),
 				'nonce'    => wp_create_nonce( 'apg_backup_admin' ),
 				'testing'  => __( 'Testing…', 'apg-backup-suite' ),
 				/* translators: %s: name of the destination */

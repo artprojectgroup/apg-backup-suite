@@ -4,7 +4,7 @@ Donate link: https://artprojectgroup.com/shop/donation
 Tags: backup, incremental backup, restore, google drive, dropbox
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 0.1.7
+Stable tag: 0.1.8
 Requires PHP: 7.4
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -127,6 +127,13 @@ No. The backups go from your website to your destination directly. For Google Dr
 5. Emergency restorer, without WordPress.
 
 == Changelog ==
+= 0.1.8 =
+* A backup that stands still stops with an error that says why, instead of repeating the same step for days.
+* Backups cut on servers without a working cron go on with any visit, or when MainWP asks for their status.
+* New notices: the scheduled tasks of WordPress do not run, or the job that is running does not move on.
+* FTP: big files reach the servers that do not resume uploads.
+* The results of the windows are shown in the language of the screen.
+
 = 0.1.7 =
 * Test of the destination: the result opens in a window, with what to try when it fails, and the table keeps its shape.
 * FTP: a server pasted as an address, or with a colon left at its end, now connects.
@@ -158,6 +165,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 * Initial release.
 
 == Upgrade Notice ==
+= 0.1.8 =
+Backups that stand still stop and say why, and go on without a working cron.
+
 = 0.1.7 =
 The test of the destination says what to try when it fails.
 

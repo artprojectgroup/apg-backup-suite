@@ -388,9 +388,18 @@ final class APG_Backup_Destino_Ftp implements APG_Backup_Destino {
 			// overwrites it. Only if the server refuses that is it deleted (see the upload below).
 			$this->mkdirs( dirname( $target ) );
 			$state['started'] = true;
+			$state['at']      = 0;
 			$offset           = 0;
 		} else {
 			$offset = max( 0, (int) @ftp_size( $conn, $part ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- -1 when it does not exist.
+			// Some servers delete what a cut upload left, or do not say its size: a big file then
+			// began again at every step and never got there. Twice without gaining a byte, and it
+			// goes whole. Where it is also tells the runner that a long upload does move on.
+			$state['lost'] = $offset > ( isset( $state['at'] ) ? (int) $state['at'] : -1 ) ? 0 : ( isset( $state['lost'] ) ? (int) $state['lost'] : 0 ) + 1;
+			$state['at']   = $offset;
+			if ( $state['lost'] >= 2 && $offset < $total ) {
+				$state['no_resume'] = true;
+			}
 		}
 
 		if ( ! empty( $state['no_resume'] ) && $offset > 0 ) {
@@ -417,11 +426,13 @@ final class APG_Backup_Destino_Ftp implements APG_Backup_Destino {
 			);
 			$ret = false === $ret ? FTP_FAILED : $ret;
 			if ( FTP_FAILED === $ret && $offset > 0 ) {
-				// The server does not resume uploads: from now on, whole files.
+				// The server does not resume uploads: from now on, whole files. Not at once: the
+				// caller saves that first, or a request cut during the whole upload forgets it and
+				// the next one asks to resume again, for ever.
 				fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Local file.
 				$this->disconnect();
 				$state['no_resume'] = true;
-				return $this->put( $local, $remote, $state, $deadline );
+				return false;
 			}
 			// Without resume, the transfer cannot stop at the deadline.
 			$limit = empty( $state['no_resume'] ) ? $deadline : microtime( true ) + 600;

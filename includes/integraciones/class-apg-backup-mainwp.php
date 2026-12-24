@@ -248,6 +248,9 @@ final class APG_Backup_MainWP {
 	 * @return array<string,mixed>
 	 */
 	public static function status() {
+		// A job left without its next step goes on when the Dashboard looks at the site.
+		APG_Backup_Runner::revive();
+		APG_Backup_Runner::tend();
 		$points = APG_Backup_Copias::points();
 		$last   = $points ? reset( $points ) : null;
 		$job    = APG_Backup_Runner::current();

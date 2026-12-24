@@ -100,6 +100,26 @@ final class APG_Backup_Programador {
 	}
 
 	/**
+	 * Seconds the scheduled tasks of WordPress are late, by the event of this class, which comes
+	 * every 15 minutes (0: they run). Where the visits run them (no DISABLE_WP_CRON) a website
+	 * nobody visits at night is late every morning and nothing is wrong: only a whole day counts.
+	 *
+	 * @return int
+	 */
+	public static function late() {
+		$other = is_multisite() && ! is_main_site();
+		if ( $other ) {
+			switch_to_blog( get_main_site_id() );
+		}
+		$next = (int) wp_next_scheduled( self::CRON_HOOK );
+		if ( $other ) {
+			restore_current_blog();
+		}
+		$late = $next ? time() - $next : 0;
+		return $late > ( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON ? HOUR_IN_SECONDS : DAY_IN_SECONDS ) ? $late : 0;
+	}
+
+	/**
 	 * How often a backup can be made, in hours (0: only by hand).
 	 *
 	 * @return array Hours => label.

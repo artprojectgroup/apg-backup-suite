@@ -93,9 +93,10 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 
 		while ( microtime( true ) < $deadline ) {
 			if ( $f['current'] ) {
-				if ( $this->upload_current( $f['current'], $espejo, $state, $deadline ) ) {
-					$f['current'] = null;
+				if ( ! $this->upload_current( $f['current'], $espejo, $state, $deadline ) ) {
+					return false; // What the upload noted is saved before going on with it.
 				}
+				$f['current'] = null;
 				continue;
 			}
 			if ( $f['queue'] ) {
@@ -350,6 +351,7 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 			APG_Backup_Log::add( 'debug', 'File gone before being read', array( 'path' => $c['path'] ), $state['run'] );
 			return true;
 		}
+		APG_Backup_Http::trace( 'file: ' . $c['path'] );
 		if ( null === $c['hash'] ) {
 			$c['hash'] = $c['size'] <= self::HASH_HASTA ? (string) sha1_file( $abs ) : '';
 			// The same as the version the later backup has: an old backup keeps that one.

@@ -117,6 +117,7 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 
 			// A table deleted while the backup runs (a temporary table of another plugin) is skipped.
 			$gone = null === $db['current'];
+			APG_Backup_Http::trace( 'table: ' . $db['tables'][ $db['i'] ] );
 			if ( ! $gone && $this->work_table( $db['current'], $state, $espejo, $deadline ) ) {
 				$gone = ! empty( $db['current']['gone'] );
 				if ( ! $gone ) {

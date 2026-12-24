@@ -467,6 +467,21 @@ final class APG_Backup_Copias {
 	 * @return array
 	 */
 	public static function status() {
+		$out  = self::status_text();
+		$idle = $out['running'] ? APG_Backup_Runner::idle_since() : 0;
+		if ( $idle ) {
+			/* translators: %s: time without moving on */
+			$out['text'] .= ' ' . sprintf( __( 'It has not moved on for %s.', 'apg-backup-suite' ), human_time_diff( $idle ) );
+		}
+		return $out;
+	}
+
+	/**
+	 * The texts of status(), without saying whether the job stands still.
+	 *
+	 * @return array
+	 */
+	private static function status_text() {
 		$job  = APG_Backup_Runner::current();
 		$last = APG_Backup_State::get( APG_Backup_Runner::OPTION_LAST );
 		$out  = array(

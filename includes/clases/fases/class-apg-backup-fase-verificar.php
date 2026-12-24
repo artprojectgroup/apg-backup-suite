@@ -297,6 +297,7 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 	 * @return bool Whether it is finished.
 	 */
 	private function file( APG_Backup_Repositorio $repo, array $file, array &$v, $deadline ) {
+		APG_Backup_Http::trace( 'file: ' . $file[0] );
 		if ( empty( $v['cur'] ) ) {
 			$tmp      = APG_Backup_Storage::dir( 'temp' ) . 'test-' . md5( $file[0] ) . '.part';
 			$v['cur'] = array(
@@ -335,6 +336,7 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 	 * @return bool Whether it is finished.
 	 */
 	private function table( APG_Backup_Repositorio $repo, array $t, array &$v, $deadline ) {
+		APG_Backup_Http::trace( 'table: ' . $t['table'] );
 		$files = APG_Backup_Volcado::files_of( $repo, $t );
 		if ( ! $files ) {
 			$this->problem( $v, $t['table'], 'missing' );

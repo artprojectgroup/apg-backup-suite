@@ -109,6 +109,30 @@ final class APG_Backup_Runner {
 	const MAX_RETRIES = 5;
 
 	/**
+	 * State: how long the job has been standing still, array( job, fingerprint of its work, steps
+	 * that left it as it was, since when, how many of them were cut ). See still().
+	 */
+	const OPTION_STILL = 'still';
+
+	/**
+	 * Steps in a row that leave the job as it was, and seconds they have to span, before it is
+	 * stopped. Both: many quick cuts while a server restarts are not a job that cannot go on.
+	 */
+	const STILL_STEPS = 10;
+	const STILL_TIME  = 3600;
+
+	/**
+	 * Types stopped when they stand still. Stopping one of these changes nothing on the website; a
+	 * restore, a replacement or a copy of a test environment is left to go on, and only said.
+	 */
+	const STILL_STOPS = array( 'backup', 'verify', 'convert', 'export', 'free', 'fetch' );
+
+	/**
+	 * Seconds late the event of the next step may be before a visit takes it (see tend()).
+	 */
+	const LATE = 60;
+
+	/**
 	 * Registers the hooks.
 	 *
 	 * @return void
@@ -117,6 +141,7 @@ final class APG_Backup_Runner {
 		add_action( self::CRON_HOOK, array( __CLASS__, 'step' ) );
 		add_action( 'wp_ajax_' . self::AJAX, array( __CLASS__, 'ajax' ) );
 		add_action( 'wp_ajax_nopriv_' . self::AJAX, array( __CLASS__, 'ajax' ) );
+		add_action( 'wp_loaded', array( __CLASS__, 'tend' ) );
 	}
 
 	/**
@@ -331,7 +356,16 @@ final class APG_Backup_Runner {
 		if ( APG_Backup_Settings::get( 'low_load' ) ) {
 			return;
 		}
+		self::call( $job );
+	}
 
+	/**
+	 * The request of the site to itself that runs a step.
+	 *
+	 * @param array $job Job.
+	 * @return void
+	 */
+	private static function call( array $job ) {
 		wp_remote_post(
 			admin_url( 'admin-ajax.php' ),
 			array(
@@ -346,6 +380,81 @@ final class APG_Backup_Runner {
 				),
 			)
 		);
+	}
+
+	/**
+	 * Takes up a job whose next step is late: on a visit to the website, whoever makes it, and when
+	 * MainWP asks. The watchdog is an event of WP-Cron, and on servers with DISABLE_WP_CRON and
+	 * no cron of their own (seen on several real sites) nobody runs it: one step cut by the server
+	 * and the job stood still for days. With the cron working the event is never late, and all this
+	 * costs is a look at the list of events, which WordPress has already loaded.
+	 *
+	 * @return bool Whether it asked for the step.
+	 */
+	public static function tend() {
+		$next = wp_next_scheduled( self::CRON_HOOK );
+		if ( ! $next || $next > time() - self::LATE || wp_doing_cron() ) {
+			return false;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only to leave alone the request that is already a step.
+		if ( wp_doing_ajax() && isset( $_POST['action'] ) && self::AJAX === $_POST['action'] ) {
+			return false;
+		}
+		$job = self::current();
+		if ( ! $job || 'running' !== $job['status'] || time() - (int) APG_Backup_State::get( 'tended', 0 ) < self::LATE ) {
+			return false;
+		}
+		APG_Backup_State::set( 'tended', time() );
+		wp_clear_scheduled_hook( self::CRON_HOOK );
+		wp_schedule_single_event( time() + self::WATCHDOG, self::CRON_HOOK );
+		// Also in low-load mode: its steps are spaced by this same event, and it is already late.
+		self::call( $job );
+		return true;
+	}
+
+	/**
+	 * Notes whether the last step left the job as it was, cut or not. A step that dies is taken up
+	 * again and one that ends without moving on is followed by another: with nobody counting, a
+	 * job could repeat the same step for ever and look as if it were copying (seen on real sites:
+	 * days on the same file).
+	 *
+	 * @param array $job Job, before its next step.
+	 * @param bool  $cut Whether the last step was cut.
+	 * @return array array( job, fingerprint, steps, since, cuts ).
+	 */
+	private static function still( array $job, $cut ) {
+		$print = md5( $job['phase'] . '|' . wp_json_encode( $job['state'] ) );
+		$still = APG_Backup_State::get( self::OPTION_STILL );
+		if ( ! is_array( $still ) || ! isset( $still[4] ) || $still[0] !== $job['id'] || $still[1] !== $print ) {
+			$still = array( $job['id'], $print, 0, time(), 0 );
+		} else {
+			++$still[2];
+			$still[4] += $cut ? 1 : 0;
+		}
+		APG_Backup_State::set( self::OPTION_STILL, $still );
+		return $still;
+	}
+
+	/**
+	 * Since when the job that is running does not move on, for the screens and the notices.
+	 *
+	 * @return int Time (0: it moves on, it waits on purpose, or nothing runs).
+	 */
+	public static function idle_since() {
+		$job = self::current();
+		if ( ! $job || 'running' !== $job['status'] || ! empty( $job['retries'] ) || self::window_wait( isset( $job['state']['args']['reason'] ) ? (string) $job['state']['args']['reason'] : '' ) ) {
+			return 0;
+		}
+		$load = APG_Backup_State::get( 'load_now' );
+		if ( is_array( $load ) && isset( $load[1] ) && $load[0] === $job['id'] && $load[1] > time() - 2 * MINUTE_IN_SECONDS ) {
+			return 0;
+		}
+		$since = (int) $job['updated'];
+		$still = APG_Backup_State::get( self::OPTION_STILL );
+		if ( is_array( $still ) && isset( $still[4] ) && $still[0] === $job['id'] && $still[2] >= 3 ) {
+			$since = min( $since, (int) $still[3] );
+		}
+		return time() - $since >= self::STILL_TIME ? $since : 0;
 	}
 
 	/**
@@ -556,16 +665,41 @@ final class APG_Backup_Runner {
 
 		try {
 			if ( $job && 'running' === $job['status'] ) {
-				$open = APG_Backup_State::get( self::OPTION_OPEN );
-				if ( is_array( $open ) && isset( $open[1] ) && $open[0] === $job['id'] ) {
-					APG_Backup_Log::add( 'info', 'The last step was cut halfway: the job goes on', array( 'seconds' => time() - (int) $open[1] ) + (array) APG_Backup_State::get( self::OPTION_WHERE, array() ), $job['id'] );
+				$open  = APG_Backup_State::get( self::OPTION_OPEN );
+				$where = (array) APG_Backup_State::get( self::OPTION_WHERE, array() );
+				$cut   = is_array( $open ) && isset( $open[1] ) && $open[0] === $job['id'];
+				if ( $cut ) {
+					APG_Backup_Log::add( 'info', 'The last step was cut halfway: the job goes on', array( 'seconds' => time() - (int) $open[1] ) + $where, $job['id'] );
 				}
-				APG_Backup_State::delete( self::OPTION_WHERE );
-				APG_Backup_State::set( self::OPTION_OPEN, array( $job['id'], time(), 0 ) );
-				self::watch();
-				$job = self::run_step( $job, (float) $budget );
-				self::$inside = false;
-				APG_Backup_State::delete( self::OPTION_OPEN );
+				$still = self::still( $job, $cut );
+				if ( $still[2] >= self::STILL_STEPS && time() - $still[3] >= self::STILL_TIME && in_array( $job['type'], self::STILL_STOPS, true ) ) {
+					$job['status'] = 'failed';
+					$job['error']  = $still[4] >= $still[2] / 2 ? 'step_cut' : 'no_progress';
+					APG_Backup_Log::add(
+						'error',
+						'The job was stopped: it did not move on',
+						array(
+							'steps' => $still[2],
+							'cuts'  => $still[4],
+						) + $where,
+						$job['id']
+					);
+					APG_Backup_State::delete( self::OPTION_OPEN );
+					self::finish( $job );
+				} else {
+					// Cut twice at the same place: the server gives a request less time than the
+					// step takes. Shorter steps, each time by half, save what they do before that.
+					if ( $still[4] >= 2 ) {
+						$short  = max( 5, (int) APG_Backup_Settings::get( 'step_seconds' ) / 2 ** min( 4, $still[4] - 1 ) );
+						$budget = (float) $budget > 0 ? min( (float) $budget, $short ) : $short;
+					}
+					APG_Backup_State::delete( self::OPTION_WHERE );
+					APG_Backup_State::set( self::OPTION_OPEN, array( $job['id'], time(), 0 ) );
+					self::watch();
+					$job          = self::run_step( $job, (float) $budget );
+					self::$inside = false;
+					APG_Backup_State::delete( self::OPTION_OPEN );
+				}
 			}
 		} finally {
 			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Named lock.
@@ -849,6 +983,7 @@ final class APG_Backup_Runner {
 		}
 		APG_Backup_State::set( self::OPTION_LAST, $job );
 		APG_Backup_State::delete( self::OPTION );
+		APG_Backup_State::delete( self::OPTION_STILL );
 		wp_clear_scheduled_hook( self::CRON_HOOK );
 
 		// A job set aside takes the slot back before anybody sees it free: what reacts to the end
