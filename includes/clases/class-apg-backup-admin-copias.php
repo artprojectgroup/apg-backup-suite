@@ -38,7 +38,7 @@ final class APG_Backup_Admin_Copias {
 		// The screen itself moves the job on when nothing else does (no cron, no loopback).
 		if ( APG_Backup_Runner::busy() ) {
 			$job = APG_Backup_Runner::current();
-			if ( $job && time() - (int) $job['updated'] > 60 ) {
+			if ( $job && ( time() - (int) $job['updated'] > 60 || APG_Backup_Runner::forsaken() ) ) {
 				APG_Backup_Runner::step();
 			} else {
 				APG_Backup_Runner::nudge();
@@ -255,7 +255,7 @@ final class APG_Backup_Admin_Copias {
 			return;
 		}
 
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="apg-backup-confirm" data-confirm="' . esc_attr__( 'Restore what you selected? A backup of the current state is made first, so it can be undone.', 'apg-backup-suite' ) . '">';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="apg-backup-confirm" data-confirm="' . esc_attr__( 'Restore what you selected? A backup of the current state is made first, so it can be undone.', 'apg-backup-suite' ) . '" data-confirm-now="' . esc_attr__( 'Restore what you selected? No backup of the current state is made first, so it cannot be undone.', 'apg-backup-suite' ) . '">';
 		echo APG_Backup_Admin::nonce( 'apg_backup_restore' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built by wp_nonce_field().
 		echo '<input type="hidden" name="action" value="apg_backup_restore"><input type="hidden" name="snapshot" value="' . esc_attr( $id ) . '">';
 
@@ -391,7 +391,7 @@ final class APG_Backup_Admin_Copias {
 			$tables = array_values( array_intersect( $tables, array( 'all' ) ) );
 		}
 		$job = APG_Backup_Restauracion::start_at( $snapshot, array_unique( $files ), array_unique( $tables ), $safety, $anonymize );
-		self::back( is_wp_error( $job ) ? $job->get_error_code() : 'restore_started' );
+		self::back( is_wp_error( $job ) ? $job->get_error_code() : ( $safety ? 'restore_started' : 'restore_started_now' ) );
 	}
 
 	/**

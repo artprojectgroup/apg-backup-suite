@@ -514,12 +514,13 @@ final class APG_Backup_Copias {
 				);
 				return $out + array( 'last' => '' );
 			}
+			$running = in_array( $job['type'], array( 'restore', 'updraft', 'import' ), true )
+				/* translators: 1: phase, 2: time running */
+				? __( 'Restore running: %1$s (%2$s).', 'apg-backup-suite' )
+				/* translators: 1: phase, 2: time running */
+				: __( 'Backup running: %1$s (%2$s).', 'apg-backup-suite' );
 			$out['text'] = sprintf(
-				in_array( $job['type'], array( 'restore', 'updraft', 'import' ), true )
-					/* translators: 1: phase, 2: time running */
-					? __( 'Restore running: %1$s (%2$s).', 'apg-backup-suite' )
-					/* translators: 1: phase, 2: time running */
-					: __( 'Backup running: %1$s (%2$s).', 'apg-backup-suite' ),
+				$running,
 				self::phase_label( $phase ),
 				human_time_diff( (int) $job['started'] )
 			);
@@ -598,6 +599,18 @@ final class APG_Backup_Copias {
 					'failed'    => __( 'Last space clean-up: failed %s ago.', 'apg-backup-suite' ),
 					/* translators: %s: time ago */
 					'cancelled' => __( 'Last space clean-up: cancelled %s ago.', 'apg-backup-suite' ),
+				);
+			}
+			// Not backups: said as the last backup, one of these that failed looked like a backup
+			// that failed (seen with an old backup of UpdraftPlus whose password was missing).
+			if ( 'fetch' === $last['type'] ) {
+				$texts = array(
+					/* translators: %s: time ago */
+					'done'      => __( 'Last ZIP brought to import: finished %s ago.', 'apg-backup-suite' ),
+					/* translators: %s: time ago */
+					'failed'    => __( 'Last ZIP brought to import: failed %s ago.', 'apg-backup-suite' ),
+					/* translators: %s: time ago */
+					'cancelled' => __( 'Last ZIP brought to import: cancelled %s ago.', 'apg-backup-suite' ),
 				);
 			}
 			$out['last'] = sprintf( isset( $texts[ $last['status'] ] ) ? $texts[ $last['status'] ] : $texts['done'], $ago );

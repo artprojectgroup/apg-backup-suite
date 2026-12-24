@@ -76,7 +76,10 @@
 	// Confirmation of destructive forms.
 	document.addEventListener( 'submit', function ( event ) {
 		var form = event.target;
-		if ( form.classList && form.classList.contains( 'apg-backup-confirm' ) && ! window.confirm( form.getAttribute( 'data-confirm' ) ) ) {
+		// Without the backup before the restore, the question says so.
+		var safety = form.querySelector ? form.querySelector( 'input[name="safety"]' ) : null;
+		var ask    = form.getAttribute( safety && ! safety.checked && form.hasAttribute( 'data-confirm-now' ) ? 'data-confirm-now' : 'data-confirm' );
+		if ( form.classList && form.classList.contains( 'apg-backup-confirm' ) && ! window.confirm( ask ) ) {
 			event.preventDefault();
 		}
 		// A button that asks on its own (one form with a harmless button and a destructive one).

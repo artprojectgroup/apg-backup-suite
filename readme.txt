@@ -4,7 +4,7 @@ Donate link: https://artprojectgroup.com/shop/donation
 Tags: backup, incremental backup, restore, google drive, dropbox
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 0.1.5
+Stable tag: 0.1.6
 Requires PHP: 7.4
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -127,6 +127,11 @@ No. The backups go from your website to your destination directly. For Google Dr
 5. Emergency restorer, without WordPress.
 
 == Changelog ==
+= 0.1.6 =
+* Destinations and list of backups: every button is in sight on small screens.
+* Websites that cannot call themselves: backups no longer wait a minute between steps.
+* Restore without the backup before it: the question and the notice now say so.
+
 = 0.1.5 =
 * Restore on a new hosting: the message of each step is no longer shown twice.
 
@@ -149,6 +154,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 * Initial release.
 
 == Upgrade Notice ==
+= 0.1.6 =
+Every button in sight on small screens, and faster backups on websites that cannot call themselves.
+
 = 0.1.5 =
 Restore on a new hosting: clearer messages while it works.
 

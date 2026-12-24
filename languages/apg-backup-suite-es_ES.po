@@ -1,9 +1,8 @@
-#
 msgid ""
 msgstr ""
 "Project-Id-Version: APG Backup Suite\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/apg-backup-suite\n"
-"POT-Creation-Date: 2026-12-24T04:53:29+00:00\n"
+"POT-Creation-Date: 2026-12-24T10:17:22+00:00\n"
 "PO-Revision-Date: 2026-12-07T10:00:00+00:00\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -257,7 +256,7 @@ msgstr "Avanzado"
 #: includes/clases/class-apg-backup-admin-ajustes.php:320
 #: includes/clases/class-apg-backup-admin-inicio.php:206
 #: includes/clases/class-apg-backup-tabla-copias.php:70
-#: includes/clases/class-apg-backup-textos.php:293
+#: includes/clases/class-apg-backup-textos.php:296
 msgid "Files"
 msgstr "Archivos"
 
@@ -267,7 +266,7 @@ msgstr "Archivos"
 #: includes/clases/class-apg-backup-admin-inicio.php:207
 #: includes/clases/class-apg-backup-destinos.php:193
 #: includes/clases/class-apg-backup-tabla-copias.php:71
-#: includes/clases/class-apg-backup-textos.php:334
+#: includes/clases/class-apg-backup-textos.php:337
 msgid "Database"
 msgstr "Base de datos"
 
@@ -322,7 +321,7 @@ msgstr ""
 #: includes/clases/class-apg-backup-help.php:120
 #: includes/clases/class-apg-backup-help.php:156
 #: includes/clases/class-apg-backup-tabla-actividad.php:284
-#: includes/clases/class-apg-backup-textos.php:302
+#: includes/clases/class-apg-backup-textos.php:305
 msgid "Backups"
 msgstr "Copias de seguridad"
 
@@ -818,7 +817,7 @@ msgstr "Una carpeta de este servidor"
 #: includes/clases/class-apg-backup-admin-destinos.php:35
 #: includes/clases/class-apg-backup-admin-destinos.php:42
 #: includes/clases/class-apg-backup-admin-destinos.php:52
-#: includes/clases/class-apg-backup-textos.php:313
+#: includes/clases/class-apg-backup-textos.php:316
 msgid "Folder"
 msgstr "Carpeta"
 
@@ -1025,6 +1024,14 @@ msgstr ""
 "¿Restaurar lo que has seleccionado? Antes se hace una copia del estado "
 "actual, así que se puede deshacer."
 
+#: includes/clases/class-apg-backup-admin-copias.php:258
+msgid ""
+"Restore what you selected? No backup of the current state is made first, so "
+"it cannot be undone."
+msgstr ""
+"¿Restaurar lo que has elegido? No se hace antes una copia del estado actual, "
+"así que no se puede deshacer."
+
 #: includes/clases/class-apg-backup-admin-copias.php:264
 #: includes/clases/class-apg-backup-help.php:127
 msgid "Back up the current state first (recommended)"
@@ -1171,7 +1178,7 @@ msgid "Port"
 msgstr "Puerto"
 
 #: includes/clases/class-apg-backup-admin-destinos.php:40
-#: includes/clases/class-apg-backup-textos.php:321
+#: includes/clases/class-apg-backup-textos.php:324
 msgid "User"
 msgstr "Usuario"
 
@@ -1502,19 +1509,19 @@ msgstr "Se borran del servidor al cabo de un día."
 #: includes/clases/class-apg-backup-admin-exportar.php:63
 #: includes/clases/class-apg-backup-admin-exportar.php:86
 #: includes/clases/class-apg-backup-tabla-actividad.php:220
-#: includes/clases/class-apg-backup-textos.php:301
+#: includes/clases/class-apg-backup-textos.php:304
 msgid "Backup"
 msgstr "Copia"
 
 #: includes/clases/class-apg-backup-admin-exportar.php:63
 #: includes/clases/class-apg-backup-admin-exportar.php:86
-#: includes/clases/class-apg-backup-textos.php:287
+#: includes/clases/class-apg-backup-textos.php:290
 msgid "What"
 msgstr "Qué"
 
 #: includes/clases/class-apg-backup-admin-exportar.php:63
 #: includes/clases/class-apg-backup-admin-exportar.php:86
-#: includes/clases/class-apg-backup-textos.php:294
+#: includes/clases/class-apg-backup-textos.php:297
 msgid "Size"
 msgstr "Tamaño"
 
@@ -1686,7 +1693,7 @@ msgstr "Aún no hay ningún destino."
 
 #: includes/clases/class-apg-backup-admin-inicio.php:260
 #: includes/clases/class-apg-backup-admin-inicio.php:272
-#: includes/clases/class-apg-backup-textos.php:303
+#: includes/clases/class-apg-backup-textos.php:306
 msgid "Space used"
 msgstr "Espacio usado"
 
@@ -1938,7 +1945,7 @@ msgid "Versions of %s"
 msgstr "Versiones de %s"
 
 #: includes/clases/class-apg-backup-admin.php:413
-#: includes/clases/class-apg-backup-textos.php:307
+#: includes/clases/class-apg-backup-textos.php:310
 msgid "Versions"
 msgstr "Versiones"
 
@@ -2031,12 +2038,12 @@ msgstr "Haciendo una copia antes de la actualización…"
 #: includes/clases/class-apg-backup-copias.php:67
 #: includes/clases/class-apg-backup-copias.php:82
 #: includes/clases/class-apg-backup-habilidades.php:158
-#: includes/clases/class-apg-backup-textos.php:134
+#: includes/clases/class-apg-backup-textos.php:137
 msgid "Add a destination for the backups first."
 msgstr "Añade primero un destino para las copias."
 
 #: includes/clases/class-apg-backup-copias.php:73
-#: includes/clases/class-apg-backup-textos.php:116
+#: includes/clases/class-apg-backup-textos.php:119
 msgid ""
 "Encryption is required in Privacy and there is no passphrase: set one in "
 "Destinations. No backup was made."
@@ -2069,31 +2076,31 @@ msgid "Export running (%1$s): %2$d files written."
 msgstr "Exportación en marcha (%1$s): %2$d archivos escritos."
 
 #. translators: 1: phase, 2: time running
-#: includes/clases/class-apg-backup-copias.php:520
+#: includes/clases/class-apg-backup-copias.php:519
 #, php-format
 msgid "Restore running: %1$s (%2$s)."
 msgstr "Restauración en curso: %1$s (%2$s)."
 
 #. translators: 1: phase, 2: time running
-#: includes/clases/class-apg-backup-copias.php:522
+#: includes/clases/class-apg-backup-copias.php:521
 #, php-format
 msgid "Backup running: %1$s (%2$s)."
 msgstr "Copia en curso: %1$s (%2$s)."
 
 #. translators: 1: number of the destination, 2: number of destinations, 3: name of the destination
-#: includes/clases/class-apg-backup-copias.php:530
+#: includes/clases/class-apg-backup-copias.php:531
 #, php-format
 msgid "Destination %1$d of %2$d: %3$s."
 msgstr "Destino %1$d de %2$d: %3$s."
 
 #. translators: 1: files read, 2: size of the new data
-#: includes/clases/class-apg-backup-copias.php:540
+#: includes/clases/class-apg-backup-copias.php:541
 #, php-format
 msgid "%1$d files read, %2$s new."
 msgstr "%1$d archivos leídos, %2$s nuevos."
 
 #. translators: 1: load of the server, 2: limit of the settings
-#: includes/clases/class-apg-backup-copias.php:550
+#: includes/clases/class-apg-backup-copias.php:551
 #, php-format
 msgid ""
 "It is waiting now: the load of the server is %1$d%%, above the limit of "
@@ -2103,137 +2110,155 @@ msgstr ""
 "límite del %2$d%%."
 
 #. translators: %s: time ago
-#: includes/clases/class-apg-backup-copias.php:561
+#: includes/clases/class-apg-backup-copias.php:562
 #, php-format
 msgid "Last restore test: passed %s ago."
 msgstr "Última prueba de restauración: superada hace %s."
 
 #. translators: %s: time ago
-#: includes/clases/class-apg-backup-copias.php:563
+#: includes/clases/class-apg-backup-copias.php:564
 #, php-format
 msgid "Last restore test: found problems %s ago."
 msgstr "Última prueba de restauración: encontró problemas hace %s."
 
 #. translators: %s: time ago
-#: includes/clases/class-apg-backup-copias.php:565
+#: includes/clases/class-apg-backup-copias.php:566
 #, php-format
 msgid "Last restore test: cancelled %s ago."
 msgstr "Última prueba de restauración: cancelada hace %s."
 
 #. translators: %s: time ago
-#: includes/clases/class-apg-backup-copias.php:570
+#: includes/clases/class-apg-backup-copias.php:571
 #, php-format
 msgid "Last export: finished %s ago."
 msgstr "Última exportación: terminada hace %s."
 
 #. translators: %s: time ago
-#: includes/clases/class-apg-backup-copias.php:572
+#: includes/clases/class-apg-backup-copias.php:573
 #, php-format
 msgid "Last export: failed %s ago."
 msgstr "Última exportación: falló hace %s."
 
 #. translators: %s: time ago
-#: includes/clases/class-apg-backup-copias.php:574
+#: includes/clases/class-apg-backup-copias.php:575
 #, php-format
 msgid "Last export: cancelled %s ago."
 msgstr "Última exportación: cancelada hace %s."
 
 #. translators: %s: time ago
-#: includes/clases/class-apg-backup-copias.php:579
+#: includes/clases/class-apg-backup-copias.php:580
 #, php-format
 msgid "Last restore: finished %s ago."
 msgstr "Última restauración: terminada hace %s."
 
 #. translators: %s: time ago
-#: includes/clases/class-apg-backup-copias.php:581
+#: includes/clases/class-apg-backup-copias.php:582
 #, php-format
 msgid "Last restore: failed %s ago."
 msgstr "Última restauración: fallida hace %s."
 
 #. translators: %s: time ago
-#: includes/clases/class-apg-backup-copias.php:583
+#: includes/clases/class-apg-backup-copias.php:584
 #, php-format
 msgid "Last restore: cancelled %s ago."
 msgstr "Última restauración: cancelada hace %s."
 
 #. translators: %s: time ago
-#: includes/clases/class-apg-backup-copias.php:587
+#: includes/clases/class-apg-backup-copias.php:588
 #, php-format
 msgid "Last backup: finished %s ago."
 msgstr "Última copia: terminada hace %s."
 
 #. translators: %s: time ago
-#: includes/clases/class-apg-backup-copias.php:589
+#: includes/clases/class-apg-backup-copias.php:590
 #, php-format
 msgid "Last backup: failed %s ago."
 msgstr "Última copia: fallida hace %s."
 
 #. translators: %s: time ago
-#: includes/clases/class-apg-backup-copias.php:591
+#: includes/clases/class-apg-backup-copias.php:592
 #, php-format
 msgid "Last backup: cancelled %s ago."
 msgstr "Última copia: cancelada hace %s."
 
 #. translators: %s: time ago
-#: includes/clases/class-apg-backup-copias.php:596
+#: includes/clases/class-apg-backup-copias.php:597
 #, php-format
 msgid "Last space clean-up: finished %s ago."
 msgstr "Última liberación de espacio: terminó hace %s."
 
 #. translators: %s: time ago
-#: includes/clases/class-apg-backup-copias.php:598
+#: includes/clases/class-apg-backup-copias.php:599
 #, php-format
 msgid "Last space clean-up: failed %s ago."
 msgstr "Última liberación de espacio: falló hace %s."
 
 #. translators: %s: time ago
-#: includes/clases/class-apg-backup-copias.php:600
+#: includes/clases/class-apg-backup-copias.php:601
 #, php-format
 msgid "Last space clean-up: cancelled %s ago."
 msgstr "Última liberación de espacio: se canceló hace %s."
 
-#: includes/clases/class-apg-backup-copias.php:619
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-copias.php:609
+#, php-format
+msgid "Last ZIP brought to import: finished %s ago."
+msgstr "Último ZIP traído para importar: terminado hace %s."
+
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-copias.php:611
+#, php-format
+msgid "Last ZIP brought to import: failed %s ago."
+msgstr "Último ZIP traído para importar: falló hace %s."
+
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-copias.php:613
+#, php-format
+msgid "Last ZIP brought to import: cancelled %s ago."
+msgstr "Último ZIP traído para importar: cancelado hace %s."
+
+#: includes/clases/class-apg-backup-copias.php:632
 msgid "preparing"
 msgstr "preparando"
 
-#: includes/clases/class-apg-backup-copias.php:620
+#: includes/clases/class-apg-backup-copias.php:633
 msgid "listing files"
 msgstr "listando archivos"
 
-#: includes/clases/class-apg-backup-copias.php:621
+#: includes/clases/class-apg-backup-copias.php:634
 msgid "copying files"
 msgstr "copiando archivos"
 
-#: includes/clases/class-apg-backup-copias.php:622
+#: includes/clases/class-apg-backup-copias.php:635
 msgid "copying the database"
 msgstr "copiando la base de datos"
 
-#: includes/clases/class-apg-backup-copias.php:623
+#: includes/clases/class-apg-backup-copias.php:636
 msgid "closing"
 msgstr "cerrando"
 
-#: includes/clases/class-apg-backup-copias.php:624
+#: includes/clases/class-apg-backup-copias.php:637
 msgid "deleting old backups"
 msgstr "borrando copias antiguas"
 
-#: includes/clases/class-apg-backup-copias.php:625
-#: includes/clases/class-apg-backup-copias.php:626
+#: includes/clases/class-apg-backup-copias.php:638
+#: includes/clases/class-apg-backup-copias.php:639
 msgid "going to the next destination"
 msgstr "pasando al siguiente destino"
 
-#: includes/clases/class-apg-backup-copias.php:627
+#: includes/clases/class-apg-backup-copias.php:640
 msgid "comparing with the website"
 msgstr "comparando con la web"
 
-#: includes/clases/class-apg-backup-copias.php:628
+#: includes/clases/class-apg-backup-copias.php:641
 msgid "downloading"
 msgstr "descargando"
 
-#: includes/clases/class-apg-backup-copias.php:629
+#: includes/clases/class-apg-backup-copias.php:642
 msgid "restoring tables"
 msgstr "restaurando tablas"
 
-#: includes/clases/class-apg-backup-copias.php:630
+#: includes/clases/class-apg-backup-copias.php:643
 msgid "tidying up"
 msgstr "recogiendo"
 
@@ -2501,17 +2526,17 @@ msgstr ""
 #: includes/clases/class-apg-backup-exportacion.php:95
 #: includes/clases/class-apg-backup-restauracion.php:79
 #: includes/clases/class-apg-backup-restauracion.php:103
-#: includes/clases/class-apg-backup-textos.php:135
+#: includes/clases/class-apg-backup-textos.php:138
 msgid "Choose what to restore."
 msgstr "Elige qué restaurar."
 
 #: includes/clases/class-apg-backup-exportacion.php:98
-#: includes/clases/class-apg-backup-textos.php:102
+#: includes/clases/class-apg-backup-textos.php:105
 msgid "That site is not in the network any more."
 msgstr "Ese sitio ya no está en la red."
 
 #: includes/clases/class-apg-backup-exportacion.php:101
-#: includes/clases/class-apg-backup-textos.php:115
+#: includes/clases/class-apg-backup-textos.php:118
 msgid ""
 "This server cannot encrypt ZIP files (PHP without libzip 1.2 or newer): "
 "export without a password, or keep the backups encrypted on the destinations."
@@ -2520,12 +2545,12 @@ msgstr ""
 "exporta sin contraseña, o mantén cifradas las copias en los destinos."
 
 #: includes/clases/class-apg-backup-exportacion.php:105
-#: includes/clases/class-apg-backup-textos.php:112
+#: includes/clases/class-apg-backup-textos.php:115
 msgid "Encryption is required in Privacy: give the ZIP a password."
 msgstr "El cifrado es obligatorio en Privacidad: pon una contraseña al ZIP."
 
 #: includes/clases/class-apg-backup-exportacion.php:108
-#: includes/clases/class-apg-backup-textos.php:114
+#: includes/clases/class-apg-backup-textos.php:117
 msgid "This server cannot make ZIP files (PHP without the zip extension)."
 msgstr "Este servidor no puede crear archivos ZIP (PHP sin la extensión zip)."
 
@@ -2581,7 +2606,7 @@ msgstr "Abrir APG Backup Suite"
 
 #: includes/clases/class-apg-backup-health.php:80
 #: includes/clases/class-apg-backup-tabla-copias.php:479
-#: includes/clases/class-apg-backup-textos.php:288
+#: includes/clases/class-apg-backup-textos.php:291
 msgid "Destination"
 msgstr "Destino"
 
@@ -3128,7 +3153,7 @@ msgid "Restore test failed: a backup cannot be restored whole"
 msgstr "Prueba de restauración fallida: una copia no se puede restaurar entera"
 
 #: includes/clases/class-apg-backup-informes.php:49
-#: includes/clases/class-apg-backup-textos.php:252
+#: includes/clases/class-apg-backup-textos.php:255
 msgid "Restore test passed"
 msgstr "Prueba de restauración superada"
 
@@ -3137,7 +3162,7 @@ msgid "Restore failed"
 msgstr "Restauración fallida"
 
 #: includes/clases/class-apg-backup-informes.php:51
-#: includes/clases/class-apg-backup-textos.php:241
+#: includes/clases/class-apg-backup-textos.php:244
 msgid "Restore finished"
 msgstr "Restauración terminada"
 
@@ -3146,7 +3171,7 @@ msgid "Backup failed"
 msgstr "Copia fallida"
 
 #: includes/clases/class-apg-backup-informes.php:53
-#: includes/clases/class-apg-backup-textos.php:215
+#: includes/clases/class-apg-backup-textos.php:218
 msgid "Backup finished"
 msgstr "Copia terminada"
 
@@ -3391,7 +3416,7 @@ msgstr "Tipo de tarea desconocido."
 
 #: includes/clases/class-apg-backup-runner.php:184
 #: includes/clases/class-apg-backup-runner.php:194
-#: includes/clases/class-apg-backup-textos.php:133
+#: includes/clases/class-apg-backup-textos.php:136
 msgid ""
 "Another backup or restore is running. Wait for it to finish or cancel it."
 msgstr ""
@@ -3479,7 +3504,7 @@ msgstr "Fuera de un trabajo"
 
 #: includes/clases/class-apg-backup-tabla-actividad.php:301
 #: includes/clases/class-apg-backup-tabla-copias.php:481
-#: includes/clases/class-apg-backup-textos.php:316
+#: includes/clases/class-apg-backup-textos.php:319
 msgid "From"
 msgstr "Desde"
 
@@ -3549,7 +3574,7 @@ msgid "Why"
 msgstr "Motivo"
 
 #: includes/clases/class-apg-backup-tabla-copias.php:212
-#: includes/clases/class-apg-backup-textos.php:298
+#: includes/clases/class-apg-backup-textos.php:301
 msgid "New data"
 msgstr "Datos nuevos"
 
@@ -3918,14 +3943,18 @@ msgstr ""
 "se restaura."
 
 #: includes/clases/class-apg-backup-textos.php:81
+msgid "Restore started, without a backup of the current state before it."
+msgstr "Restauración iniciada, sin hacer antes una copia del estado actual."
+
+#: includes/clases/class-apg-backup-textos.php:82
 msgid "Cancelled."
 msgstr "Cancelado."
 
-#: includes/clases/class-apg-backup-textos.php:82
+#: includes/clases/class-apg-backup-textos.php:83
 msgid "Activity deleted."
 msgstr "Actividad borrada."
 
-#: includes/clases/class-apg-backup-textos.php:83
+#: includes/clases/class-apg-backup-textos.php:84
 msgid ""
 "Restore of the backup of UpdraftPlus started: first a backup of the current "
 "state is made."
@@ -3933,11 +3962,19 @@ msgstr ""
 "Restauración de la copia de UpdraftPlus iniciada: primero se hace una copia "
 "del estado actual."
 
-#: includes/clases/class-apg-backup-textos.php:84
+#: includes/clases/class-apg-backup-textos.php:85
+msgid ""
+"Restore of the backup of UpdraftPlus started, without a backup of the "
+"current state before it."
+msgstr ""
+"Restauración de la copia de UpdraftPlus iniciada, sin hacer antes una copia "
+"del estado actual."
+
+#: includes/clases/class-apg-backup-textos.php:86
 msgid "That backup of UpdraftPlus is no longer in its folder."
 msgstr "Esa copia de UpdraftPlus ya no está en su carpeta."
 
-#: includes/clases/class-apg-backup-textos.php:85
+#: includes/clases/class-apg-backup-textos.php:87
 msgid ""
 "A backup of UpdraftPlus of a network is restored only on a network, and that "
 "of a website that is not one, only on a website that is not one either."
@@ -3945,7 +3982,7 @@ msgstr ""
 "Una copia de UpdraftPlus de una red solo se restaura en una red, y la de una "
 "web que no lo es, solo en otra web que tampoco lo sea."
 
-#: includes/clases/class-apg-backup-textos.php:86
+#: includes/clases/class-apg-backup-textos.php:88
 msgid ""
 "The database of that backup is encrypted by UpdraftPlus: write its "
 "passphrase (the one set in UpdraftPlus when the backup was made) to restore "
@@ -3955,7 +3992,7 @@ msgstr ""
 "de cifrado (la que tenía UpdraftPlus cuando se hizo la copia) para "
 "restaurarla."
 
-#: includes/clases/class-apg-backup-textos.php:87
+#: includes/clases/class-apg-backup-textos.php:89
 msgid ""
 "That passphrase does not open the database of that backup of UpdraftPlus. "
 "Write the one set in UpdraftPlus when the backup was made."
@@ -3963,7 +4000,7 @@ msgstr ""
 "Esa frase no abre la base de datos de esa copia de UpdraftPlus. Escribe la "
 "que tenía UpdraftPlus cuando se hizo la copia."
 
-#: includes/clases/class-apg-backup-textos.php:88
+#: includes/clases/class-apg-backup-textos.php:90
 msgid ""
 "The encrypted database of the backup of UpdraftPlus cannot be decrypted in "
 "the working folder: check the free space."
@@ -3971,11 +4008,11 @@ msgstr ""
 "La base de datos cifrada de la copia de UpdraftPlus no se puede descifrar en "
 "la carpeta de trabajo: comprueba el espacio libre."
 
-#: includes/clases/class-apg-backup-textos.php:89
+#: includes/clases/class-apg-backup-textos.php:91
 msgid "That backup of UpdraftPlus has no database."
 msgstr "Esa copia de UpdraftPlus no tiene base de datos."
 
-#: includes/clases/class-apg-backup-textos.php:90
+#: includes/clases/class-apg-backup-textos.php:92
 msgid ""
 "A zip of the backup of UpdraftPlus cannot be read: it may be cut. Download "
 "it again into its folder."
@@ -3983,7 +4020,7 @@ msgstr ""
 "Un zip de la copia de UpdraftPlus no se puede leer: puede estar cortado. "
 "Descárgalo otra vez en su carpeta."
 
-#: includes/clases/class-apg-backup-textos.php:91
+#: includes/clases/class-apg-backup-textos.php:93
 msgid ""
 "The database of the backup of UpdraftPlus cannot be read: it may be cut. "
 "Download it again into its folder."
@@ -3991,22 +4028,28 @@ msgstr ""
 "La base de datos de la copia de UpdraftPlus no se puede leer: puede estar "
 "cortada. Descárgala otra vez en su carpeta."
 
-#: includes/clases/class-apg-backup-textos.php:92
+#: includes/clases/class-apg-backup-textos.php:94
 msgid ""
 "Restore of the ZIP started: first a backup of the current state is made."
 msgstr ""
 "Ha empezado la restauración del ZIP: primero se hace una copia del estado "
 "actual."
 
-#: includes/clases/class-apg-backup-textos.php:93
+#: includes/clases/class-apg-backup-textos.php:95
+msgid ""
+"Restore of the ZIP started, without a backup of the current state before it."
+msgstr ""
+"Restauración del ZIP iniciada, sin hacer antes una copia del estado actual."
+
+#: includes/clases/class-apg-backup-textos.php:96
 msgid "ZIP deleted from the server."
 msgstr "ZIP borrado del servidor."
 
-#: includes/clases/class-apg-backup-textos.php:94
+#: includes/clases/class-apg-backup-textos.php:97
 msgid "That ZIP is no longer in the folder of imports."
 msgstr "Ese ZIP ya no está en la carpeta de importaciones."
 
-#: includes/clases/class-apg-backup-textos.php:95
+#: includes/clases/class-apg-backup-textos.php:98
 msgid ""
 "That file is not a download of APG Backup Suite: make it with \"Download\" "
 "in the list of backups."
@@ -4014,21 +4057,21 @@ msgstr ""
 "Ese archivo no es una descarga de APG Backup Suite: hazla con «Descargar» en "
 "la lista de copias."
 
-#: includes/clases/class-apg-backup-textos.php:96
+#: includes/clases/class-apg-backup-textos.php:99
 msgid "The ZIP is encrypted and its password is not right."
 msgstr "El ZIP está cifrado y su contraseña no es correcta."
 
-#: includes/clases/class-apg-backup-textos.php:97
+#: includes/clases/class-apg-backup-textos.php:100
 msgid "The ZIP cannot be read: it may be cut. Upload it again."
 msgstr "No se puede leer el ZIP: puede que esté cortado. Vuelve a subirlo."
 
-#: includes/clases/class-apg-backup-textos.php:98
+#: includes/clases/class-apg-backup-textos.php:101
 msgid "The database of the ZIP cannot be read: it may be cut. Upload it again."
 msgstr ""
 "No se puede leer la base de datos del ZIP: puede que esté cortada. Vuelve a "
 "subirlo."
 
-#: includes/clases/class-apg-backup-textos.php:99
+#: includes/clases/class-apg-backup-textos.php:102
 msgid ""
 "A ZIP of a website is restored on a website, and one of a network on a "
 "network. On a network, a ZIP of a website can become one of its sites."
@@ -4036,7 +4079,7 @@ msgstr ""
 "El ZIP de una web se restaura en una web, y el de una red en una red. En una "
 "red, el ZIP de una web puede convertirse en uno de sus sitios."
 
-#: includes/clases/class-apg-backup-textos.php:100
+#: includes/clases/class-apg-backup-textos.php:103
 msgid ""
 "The main site is not replaced alone: restore the whole network, or choose "
 "another site."
@@ -4044,17 +4087,17 @@ msgstr ""
 "El sitio principal no se sustituye solo: restaura toda la red o elige otro "
 "sitio."
 
-#: includes/clases/class-apg-backup-textos.php:101
+#: includes/clases/class-apg-backup-textos.php:104
 msgid "The new site cannot be created with that address."
 msgstr "No se puede crear el sitio nuevo con esa dirección."
 
-#: includes/clases/class-apg-backup-textos.php:103
+#: includes/clases/class-apg-backup-textos.php:106
 msgid "The test of the restore found problems in the backup: see them on Home."
 msgstr ""
 "La prueba de restauración ha encontrado problemas en la copia: los verás en "
 "Inicio."
 
-#: includes/clases/class-apg-backup-textos.php:104
+#: includes/clases/class-apg-backup-textos.php:107
 msgid ""
 "Testing the restore in the background: every piece of the backup is read and "
 "checked, and nothing of the website is touched."
@@ -4062,7 +4105,7 @@ msgstr ""
 "Probando la restauración en segundo plano: se lee y comprueba cada pieza de "
 "la copia, y no se toca nada de la web."
 
-#: includes/clases/class-apg-backup-textos.php:105
+#: includes/clases/class-apg-backup-textos.php:108
 msgid ""
 "Preparing the download in the background. When it is ready, it shows here to "
 "download."
@@ -4070,15 +4113,15 @@ msgstr ""
 "Preparando la descarga en segundo plano. Cuando esté lista, aparecerá aquí "
 "para descargarla."
 
-#: includes/clases/class-apg-backup-textos.php:106
+#: includes/clases/class-apg-backup-textos.php:109
 msgid "Download deleted from the server."
 msgstr "Descarga borrada del servidor."
 
-#: includes/clases/class-apg-backup-textos.php:107
+#: includes/clases/class-apg-backup-textos.php:110
 msgid "Choose what to move."
 msgstr "Elige qué mover."
 
-#: includes/clases/class-apg-backup-textos.php:108
+#: includes/clases/class-apg-backup-textos.php:111
 msgid ""
 "The media of that content take more than 500 MB: choose fewer months or "
 "fewer types."
@@ -4086,18 +4129,18 @@ msgstr ""
 "Los medios de ese contenido ocupan más de 500 MB: elige menos meses o menos "
 "tipos."
 
-#: includes/clases/class-apg-backup-textos.php:109
+#: includes/clases/class-apg-backup-textos.php:112
 msgid "That file is not content exported by APG Backup Suite."
 msgstr "Ese archivo no es contenido exportado por APG Backup Suite."
 
-#: includes/clases/class-apg-backup-textos.php:110
+#: includes/clases/class-apg-backup-textos.php:113
 msgid ""
 "Install and activate the WordPress Importer (from WordPress.org) to bring "
 "content."
 msgstr ""
 "Instala y activa WordPress Importer (de WordPress.org) para traer contenido."
 
-#: includes/clases/class-apg-backup-textos.php:111
+#: includes/clases/class-apg-backup-textos.php:114
 msgid ""
 "The ZIP did not arrive: it may be bigger than this server takes in one "
 "upload."
@@ -4105,21 +4148,21 @@ msgstr ""
 "El ZIP no llegó: puede que sea mayor de lo que este servidor admite en una "
 "subida."
 
-#: includes/clases/class-apg-backup-textos.php:113
+#: includes/clases/class-apg-backup-textos.php:116
 msgid ""
 "The password of the ZIP must have at least 8 characters. Nothing was done."
 msgstr ""
 "La contraseña del ZIP debe tener al menos 8 caracteres. No se ha hecho nada."
 
-#: includes/clases/class-apg-backup-textos.php:117
+#: includes/clases/class-apg-backup-textos.php:120
 msgid "Migration key created. Paste it on the website to bring here."
 msgstr "Clave de migración creada. Pégala en la web que quieras traer."
 
-#: includes/clases/class-apg-backup-textos.php:118
+#: includes/clases/class-apg-backup-textos.php:121
 msgid "Receiving stopped: the key no longer works."
 msgstr "Recepción detenida: la clave ya no funciona."
 
-#: includes/clases/class-apg-backup-textos.php:119
+#: includes/clases/class-apg-backup-textos.php:122
 msgid ""
 "Sending started. It runs in the background: when it finishes, restore it on "
 "the other website, in Migrate."
@@ -4127,7 +4170,7 @@ msgstr ""
 "Envío iniciado. Se hace en segundo plano: cuando termine, restáuralo en la "
 "otra web, en Migrar."
 
-#: includes/clases/class-apg-backup-textos.php:120
+#: includes/clases/class-apg-backup-textos.php:123
 msgid ""
 "That is not a migration key of APG Backup Suite, or it points to this server "
 "or a private network. Copy it whole from the other website."
@@ -4135,15 +4178,15 @@ msgstr ""
 "Esa no es una clave de migración de APG Backup Suite, o apunta a este "
 "servidor o a una red privada. Cópiala entera desde la otra web."
 
-#: includes/clases/class-apg-backup-textos.php:121
+#: includes/clases/class-apg-backup-textos.php:124
 msgid "Transfer key created: copy it and paste it on the other website."
 msgstr "Clave de traslado creada: cópiala y pégala en la otra web."
 
-#: includes/clases/class-apg-backup-textos.php:122
+#: includes/clases/class-apg-backup-textos.php:125
 msgid "Transfer key stopped: it no longer works."
 msgstr "Clave de traslado parada: ya no funciona."
 
-#: includes/clases/class-apg-backup-textos.php:123
+#: includes/clases/class-apg-backup-textos.php:126
 msgid ""
 "The other website is sending a backup. When it has arrived it shows in "
 "\"Receive a website here\": reload this page in a while."
@@ -4151,7 +4194,7 @@ msgstr ""
 "La otra web está enviando una copia. Cuando llegue aparecerá en «Recibir "
 "aquí una web»: recarga esta página dentro de un rato."
 
-#: includes/clases/class-apg-backup-textos.php:124
+#: includes/clases/class-apg-backup-textos.php:127
 msgid ""
 "That is not a transfer key of APG Backup Suite, or it points to this server "
 "or a private network. Copy it whole from the other website."
@@ -4159,11 +4202,11 @@ msgstr ""
 "Eso no es una clave de traslado de APG Backup Suite, o apunta a este "
 "servidor o a una red privada. Cópiala entera desde la otra web."
 
-#: includes/clases/class-apg-backup-textos.php:125
+#: includes/clases/class-apg-backup-textos.php:128
 msgid "That is the transfer key of this website: paste it on the other one."
 msgstr "Esa es la clave de traslado de esta web: pégala en la otra."
 
-#: includes/clases/class-apg-backup-textos.php:126
+#: includes/clases/class-apg-backup-textos.php:129
 msgid ""
 "The other website refused the transfer key: it expired, or it was stopped or "
 "changed there."
@@ -4171,15 +4214,15 @@ msgstr ""
 "La otra web ha rechazado la clave de traslado: ha caducado, o allí la han "
 "parado o cambiado."
 
-#: includes/clases/class-apg-backup-textos.php:127
+#: includes/clases/class-apg-backup-textos.php:130
 msgid "The other website could not start sending. Look at its activity."
 msgstr "La otra web no ha podido empezar a enviar. Mira su actividad."
 
-#: includes/clases/class-apg-backup-textos.php:128
+#: includes/clases/class-apg-backup-textos.php:131
 msgid "That is the key of this website: paste it on the other one."
 msgstr "Esa es la clave de esta web: pégala en la otra."
 
-#: includes/clases/class-apg-backup-textos.php:129
+#: includes/clases/class-apg-backup-textos.php:132
 msgid ""
 "The other website refused the key: it stopped receiving or made a new key. "
 "Ask for the current one."
@@ -4187,24 +4230,24 @@ msgstr ""
 "La otra web ha rechazado la clave: ha dejado de recibir o ha creado una "
 "nueva. Pide la actual."
 
-#: includes/clases/class-apg-backup-textos.php:130
+#: includes/clases/class-apg-backup-textos.php:133
 msgid "Freeing space in the background. No backup is deleted."
 msgstr "Liberando espacio en segundo plano. No se borra ninguna copia."
 
-#: includes/clases/class-apg-backup-textos.php:131
+#: includes/clases/class-apg-backup-textos.php:134
 msgid "Noted: the space will be freed when the task running now ends."
 msgstr ""
 "Anotado: el espacio se liberará cuando termine la tarea que está en marcha."
 
-#: includes/clases/class-apg-backup-textos.php:132
+#: includes/clases/class-apg-backup-textos.php:135
 msgid "List read again from the destination."
 msgstr "Lista leída de nuevo desde el destino."
 
-#: includes/clases/class-apg-backup-textos.php:136
+#: includes/clases/class-apg-backup-textos.php:139
 msgid "There is no destination for the backups."
 msgstr "No hay ningún destino para las copias."
 
-#: includes/clases/class-apg-backup-textos.php:137
+#: includes/clases/class-apg-backup-textos.php:140
 msgid ""
 "The key of the SFTP server is not known yet: open the destination and save "
 "it again."
@@ -4212,7 +4255,7 @@ msgstr ""
 "Todavía no se conoce la clave del servidor SFTP: abre el destino y vuelve a "
 "guardarlo."
 
-#: includes/clases/class-apg-backup-textos.php:138
+#: includes/clases/class-apg-backup-textos.php:141
 msgid ""
 "Destination saved. Check that the key of the server shown below is the one "
 "of your server: from now on, a different key stops the backups."
@@ -4220,14 +4263,14 @@ msgstr ""
 "Destino guardado. Comprueba que la clave del servidor que aparece abajo es "
 "la de tu servidor: a partir de ahora, una clave distinta detiene las copias."
 
-#: includes/clases/class-apg-backup-textos.php:139
+#: includes/clases/class-apg-backup-textos.php:142
 msgid ""
 "Choose at least one thing for the destination to receive. Nothing was saved."
 msgstr ""
 "Elige al menos una cosa para que la reciba el destino. No se ha guardado "
 "nada."
 
-#: includes/clases/class-apg-backup-textos.php:140
+#: includes/clases/class-apg-backup-textos.php:143
 msgid ""
 "This backup was made on another website (another address, folders or prefix "
 "of tables). Restoring it here is a migration, which this version does not "
@@ -4237,7 +4280,7 @@ msgstr ""
 "prefijo de tablas). Restaurarla aquí es una migración, que esta versión no "
 "hace: restáurala en la web donde se hizo."
 
-#: includes/clases/class-apg-backup-textos.php:141
+#: includes/clases/class-apg-backup-textos.php:144
 msgid ""
 "A destination was changed or deleted while the job ran: it stopped so as not "
 "to mix two places. Start it again."
@@ -4245,7 +4288,7 @@ msgstr ""
 "Un destino se ha cambiado o borrado mientras el trabajo estaba en marcha: se "
 "ha detenido para no mezclar dos sitios. Vuelve a iniciarlo."
 
-#: includes/clases/class-apg-backup-textos.php:142
+#: includes/clases/class-apg-backup-textos.php:145
 msgid ""
 "Some parts of that backup are on no destination now. Add the destination "
 "that has them again, or read the list again."
@@ -4253,7 +4296,7 @@ msgstr ""
 "Algunas partes de esa copia ya no están en ningún destino. Vuelve a añadir "
 "el destino que las tiene o vuelve a leer la lista."
 
-#: includes/clases/class-apg-backup-textos.php:143
+#: includes/clases/class-apg-backup-textos.php:146
 msgid ""
 "The disk of this server is full or over its quota: a restored file did not "
 "fit. The files in place were kept."
@@ -4261,7 +4304,7 @@ msgstr ""
 "El disco de este servidor está lleno o ha superado su cuota: un archivo "
 "restaurado no cabía. Se han conservado los archivos que había."
 
-#: includes/clases/class-apg-backup-textos.php:144
+#: includes/clases/class-apg-backup-textos.php:147
 msgid ""
 "The backups of this destination were encrypted, and now the destination says "
 "they are not: somebody without the key changed it. Nothing was read from it."
@@ -4269,11 +4312,11 @@ msgstr ""
 "Las copias de este destino estaban cifradas y ahora el destino dice que no "
 "lo están: alguien sin la clave lo ha cambiado. No se ha leído nada de él."
 
-#: includes/clases/class-apg-backup-textos.php:145
+#: includes/clases/class-apg-backup-textos.php:148
 msgid "There are no backups of APG Backup Suite on the destination."
 msgstr "No hay copias de APG Backup Suite en el destino."
 
-#: includes/clases/class-apg-backup-textos.php:146
+#: includes/clases/class-apg-backup-textos.php:149
 msgid ""
 "The backups were made by a newer version of APG Backup Suite: update the "
 "plugin."
@@ -4281,17 +4324,17 @@ msgstr ""
 "Las copias se hicieron con una versión más reciente de APG Backup Suite: "
 "actualiza el plugin."
 
-#: includes/clases/class-apg-backup-textos.php:147
+#: includes/clases/class-apg-backup-textos.php:150
 msgid ""
 "The backups are encrypted and there is no passphrase: set it in Destinations."
 msgstr ""
 "Las copias están cifradas y no hay frase de paso: indícala en Destinos."
 
-#: includes/clases/class-apg-backup-textos.php:148
+#: includes/clases/class-apg-backup-textos.php:151
 msgid "The passphrase is not the one of the backups on the destination."
 msgstr "La frase de paso no es la de las copias del destino."
 
-#: includes/clases/class-apg-backup-textos.php:149
+#: includes/clases/class-apg-backup-textos.php:152
 msgid ""
 "The destination does not answer. Check the server, the port and that it is "
 "reachable from the internet."
@@ -4299,25 +4342,25 @@ msgstr ""
 "El destino no responde. Comprueba el servidor, el puerto y que sea accesible "
 "desde internet."
 
-#: includes/clases/class-apg-backup-textos.php:150
+#: includes/clases/class-apg-backup-textos.php:153
 msgid "The destination refused the user, the password or the key."
 msgstr "El destino ha rechazado el usuario, la contraseña o la clave."
 
-#: includes/clases/class-apg-backup-textos.php:151
+#: includes/clases/class-apg-backup-textos.php:154
 msgid ""
 "The destination cannot be written: check the folder and its permissions."
 msgstr ""
 "No se puede escribir en el destino: comprueba la carpeta y sus permisos."
 
-#: includes/clases/class-apg-backup-textos.php:152
+#: includes/clases/class-apg-backup-textos.php:155
 msgid "A file of the destination cannot be read."
 msgstr "No se puede leer un archivo del destino."
 
-#: includes/clases/class-apg-backup-textos.php:153
+#: includes/clases/class-apg-backup-textos.php:156
 msgid "The destination is not complete."
 msgstr "El destino no está completo."
 
-#: includes/clases/class-apg-backup-textos.php:154
+#: includes/clases/class-apg-backup-textos.php:157
 msgid ""
 "The key of the SFTP server has changed. If you did not change it, somebody "
 "may be in the middle. If you did, forget the old key in the destination."
@@ -4326,24 +4369,24 @@ msgstr ""
 "alguien se haya colado en medio. Si la has cambiado tú, olvida la clave "
 "antigua en el destino."
 
-#: includes/clases/class-apg-backup-textos.php:155
+#: includes/clases/class-apg-backup-textos.php:158
 msgid "This server has no FTP support in PHP. Use SFTP."
 msgstr "Este servidor no tiene soporte de FTP en PHP. Usa SFTP."
 
-#: includes/clases/class-apg-backup-textos.php:156
+#: includes/clases/class-apg-backup-textos.php:159
 msgid ""
 "This server cannot encrypt FTP connections. Use SFTP, or FTP without "
 "encryption."
 msgstr ""
 "Este servidor no puede cifrar las conexiones FTP. Usa SFTP, o FTP sin cifrar."
 
-#: includes/clases/class-apg-backup-textos.php:157
+#: includes/clases/class-apg-backup-textos.php:160
 msgid ""
 "The FTP server does not offer encryption (FTPS). Use SFTP, or FTP without "
 "encryption."
 msgstr "El servidor FTP no ofrece cifrado (FTPS). Usa SFTP, o FTP sin cifrar."
 
-#: includes/clases/class-apg-backup-textos.php:158
+#: includes/clases/class-apg-backup-textos.php:161
 msgid ""
 "The certificate of the FTP server cannot be checked: it may be a certificate "
 "of its own (self-signed), expired, or for another name, or someone may be "
@@ -4355,310 +4398,310 @@ msgstr ""
 "puede haber alguien entre los dos servidores. Si el servidor es tuyo, marca "
 "«Aceptar un certificado que no se puede comprobar», o usa SFTP."
 
-#: includes/clases/class-apg-backup-textos.php:159
+#: includes/clases/class-apg-backup-textos.php:162
 msgid "The SFTP library of the plugin is missing: install the plugin again."
 msgstr "Falta la biblioteca SFTP del plugin: vuelve a instalar el plugin."
 
-#: includes/clases/class-apg-backup-textos.php:160
+#: includes/clases/class-apg-backup-textos.php:163
 msgid "A file arrived incomplete to the destination; it is sent again."
 msgstr "Un archivo ha llegado incompleto al destino; se vuelve a enviar."
 
-#: includes/clases/class-apg-backup-textos.php:161
+#: includes/clases/class-apg-backup-textos.php:164
 msgid ""
 "Pieces of the backup are missing on the destination: it cannot be restored "
 "whole."
 msgstr "Faltan partes de la copia en el destino: no se puede restaurar entera."
 
-#: includes/clases/class-apg-backup-textos.php:162
+#: includes/clases/class-apg-backup-textos.php:165
 msgid "A piece of the backup is damaged: nothing was written with it."
 msgstr "Una parte de la copia está dañada: no se ha escrito nada con ella."
 
-#: includes/clases/class-apg-backup-textos.php:163
+#: includes/clases/class-apg-backup-textos.php:166
 msgid "The backup cannot be read."
 msgstr "No se puede leer la copia."
 
-#: includes/clases/class-apg-backup-textos.php:164
+#: includes/clases/class-apg-backup-textos.php:167
 msgid "That backup no longer exists on the destination."
 msgstr "Esa copia ya no existe en el destino."
 
-#: includes/clases/class-apg-backup-textos.php:165
+#: includes/clases/class-apg-backup-textos.php:168
 msgid ""
 "The database of that backup uses another prefix of tables: it belongs to "
 "another website."
 msgstr ""
 "La base de datos de esa copia usa otro prefijo de tablas: es de otra web."
 
-#: includes/clases/class-apg-backup-textos.php:166
+#: includes/clases/class-apg-backup-textos.php:169
 msgid "A table cannot be created: see the activity."
 msgstr "No se puede crear una tabla: consulta la actividad."
 
-#: includes/clases/class-apg-backup-textos.php:167
+#: includes/clases/class-apg-backup-textos.php:170
 msgid "Rows of a table cannot be written: see the activity."
 msgstr "No se pueden escribir las filas de una tabla: consulta la actividad."
 
-#: includes/clases/class-apg-backup-textos.php:168
+#: includes/clases/class-apg-backup-textos.php:171
 msgid ""
 "The restored tables cannot be put in place: the website was not changed."
 msgstr ""
 "No se pueden poner en su sitio las tablas restauradas: la web no se ha "
 "modificado."
 
-#: includes/clases/class-apg-backup-textos.php:169
+#: includes/clases/class-apg-backup-textos.php:172
 msgid "This server cannot write its working files: check the free space."
 msgstr ""
 "Este servidor no puede escribir sus archivos de trabajo: comprueba el "
 "espacio libre."
 
-#: includes/clases/class-apg-backup-textos.php:170
+#: includes/clases/class-apg-backup-textos.php:173
 msgid ""
 "The working files of the backup disappeared from the server. Start it again."
 msgstr ""
 "Los archivos de trabajo de la copia han desaparecido del servidor. Vuelve a "
 "empezarla."
 
-#: includes/clases/class-apg-backup-textos.php:171
+#: includes/clases/class-apg-backup-textos.php:174
 msgid "An unexpected error stopped it: see the activity."
 msgstr "Un error inesperado la ha detenido: consulta la actividad."
 
-#: includes/clases/class-apg-backup-textos.php:204
+#: includes/clases/class-apg-backup-textos.php:207
 msgid "Job started"
 msgstr "Trabajo iniciado"
 
-#: includes/clases/class-apg-backup-textos.php:205
+#: includes/clases/class-apg-backup-textos.php:208
 msgid "Job finished"
 msgstr "Trabajo terminado"
 
-#: includes/clases/class-apg-backup-textos.php:206
+#: includes/clases/class-apg-backup-textos.php:209
 msgid "Job cancelled"
 msgstr "Trabajo cancelado"
 
-#: includes/clases/class-apg-backup-textos.php:207
+#: includes/clases/class-apg-backup-textos.php:210
 msgid "The passphrase was not saved: a destination does not answer"
 msgstr "No se ha guardado la frase de paso: un destino no responde"
 
-#: includes/clases/class-apg-backup-textos.php:208
+#: includes/clases/class-apg-backup-textos.php:211
 msgid "The last step was cut halfway: the job goes on"
 msgstr "El último paso se cortó a medias: el trabajo sigue"
 
-#: includes/clases/class-apg-backup-textos.php:209
+#: includes/clases/class-apg-backup-textos.php:212
 msgid "The server is busy: the backup waits"
 msgstr "El servidor está ocupado: la copia espera"
 
-#: includes/clases/class-apg-backup-textos.php:210
+#: includes/clases/class-apg-backup-textos.php:213
 msgid "Phase finished"
 msgstr "Fase terminada"
 
-#: includes/clases/class-apg-backup-textos.php:211
+#: includes/clases/class-apg-backup-textos.php:214
 msgid "Backup prepared"
 msgstr "Copia preparada"
 
-#: includes/clases/class-apg-backup-textos.php:212
+#: includes/clases/class-apg-backup-textos.php:215
 msgid "Files listed"
 msgstr "Archivos listados"
 
-#: includes/clases/class-apg-backup-textos.php:213
+#: includes/clases/class-apg-backup-textos.php:216
 msgid "Files stored"
 msgstr "Archivos guardados"
 
-#: includes/clases/class-apg-backup-textos.php:214
+#: includes/clases/class-apg-backup-textos.php:217
 msgid "Database stored"
 msgstr "Base de datos guardada"
 
-#: includes/clases/class-apg-backup-textos.php:216
+#: includes/clases/class-apg-backup-textos.php:219
 msgid "Old backups deleted"
 msgstr "Copias antiguas borradas"
 
-#: includes/clases/class-apg-backup-textos.php:217
+#: includes/clases/class-apg-backup-textos.php:220
 msgid "Backup asked by the administrator of a site"
 msgstr "Copia pedida por el administrador de un sitio"
 
-#: includes/clases/class-apg-backup-textos.php:218
+#: includes/clases/class-apg-backup-textos.php:221
 msgid "Restore of a site asked by its administrator"
 msgstr "Restauración de un sitio pedida por su administrador"
 
-#: includes/clases/class-apg-backup-textos.php:219
+#: includes/clases/class-apg-backup-textos.php:222
 msgid "Permissions of the administrators of the sites saved"
 msgstr "Permisos de los administradores de los sitios guardados"
 
-#: includes/clases/class-apg-backup-textos.php:220
+#: includes/clases/class-apg-backup-textos.php:223
 msgid "Permissions of the roles saved"
 msgstr "Permisos de los perfiles guardados"
 
-#: includes/clases/class-apg-backup-textos.php:221
+#: includes/clases/class-apg-backup-textos.php:224
 msgid "The backups take more than the space limit and no more can be deleted"
 msgstr "Las copias ocupan más del límite de espacio y no se pueden borrar más"
 
-#: includes/clases/class-apg-backup-textos.php:222
+#: includes/clases/class-apg-backup-textos.php:225
 msgid "Backups on the destination checked"
 msgstr "Copias del destino comprobadas"
 
-#: includes/clases/class-apg-backup-textos.php:223
+#: includes/clases/class-apg-backup-textos.php:226
 msgid "The backups on the destination are damaged"
 msgstr "Las copias del destino están dañadas"
 
-#: includes/clases/class-apg-backup-textos.php:224
+#: includes/clases/class-apg-backup-textos.php:227
 msgid ""
 "Some pieces of the backups kept are in no index: nothing more is deleted"
 msgstr ""
 "Algunas piezas de las copias conservadas no están en ningún índice: no se "
 "borra nada más"
 
-#: includes/clases/class-apg-backup-textos.php:225
+#: includes/clases/class-apg-backup-textos.php:228
 msgid "A folder cannot be read and is not in the backup"
 msgstr "Una carpeta no se puede leer y no entra en la copia"
 
-#: includes/clases/class-apg-backup-textos.php:226
+#: includes/clases/class-apg-backup-textos.php:229
 msgid "File gone before being read"
 msgstr "Archivo desaparecido antes de leerlo"
 
-#: includes/clases/class-apg-backup-textos.php:227
+#: includes/clases/class-apg-backup-textos.php:230
 msgid "Table deleted during the backup"
 msgstr "Tabla borrada durante la copia"
 
-#: includes/clases/class-apg-backup-textos.php:228
+#: includes/clases/class-apg-backup-textos.php:231
 msgid ""
 "The copy by e-mail needs a passphrase: the database never travels in clear"
 msgstr ""
 "La copia por correo necesita frase de paso: la base de datos nunca viaja sin "
 "cifrar"
 
-#: includes/clases/class-apg-backup-textos.php:229
+#: includes/clases/class-apg-backup-textos.php:232
 msgid "The copy by e-mail could not start"
 msgstr "No se pudo empezar la copia por correo"
 
-#: includes/clases/class-apg-backup-textos.php:230
+#: includes/clases/class-apg-backup-textos.php:233
 msgid "The copy by e-mail could not be made"
 msgstr "No se pudo hacer la copia por correo"
 
-#: includes/clases/class-apg-backup-textos.php:231
+#: includes/clases/class-apg-backup-textos.php:234
 msgid "The copy by e-mail is bigger than the size allowed: not sent"
 msgstr "La copia por correo supera el tamaño permitido: no se envía"
 
-#: includes/clases/class-apg-backup-textos.php:232
+#: includes/clases/class-apg-backup-textos.php:235
 msgid "Copy of the database sent by e-mail"
 msgstr "Copia de la base de datos enviada por correo"
 
-#: includes/clases/class-apg-backup-textos.php:233
+#: includes/clases/class-apg-backup-textos.php:236
 msgid "The copy by e-mail could not be sent"
 msgstr "No se pudo enviar la copia por correo"
 
-#: includes/clases/class-apg-backup-textos.php:234
+#: includes/clases/class-apg-backup-textos.php:237
 msgid "Content exported"
 msgstr "Contenido exportado"
 
-#: includes/clases/class-apg-backup-textos.php:235
+#: includes/clases/class-apg-backup-textos.php:238
 msgid "Content imported"
 msgstr "Contenido importado"
 
-#: includes/clases/class-apg-backup-textos.php:236
+#: includes/clases/class-apg-backup-textos.php:239
 msgid "Damaged table repaired"
 msgstr "Tabla dañada reparada"
 
-#: includes/clases/class-apg-backup-textos.php:237
+#: includes/clases/class-apg-backup-textos.php:240
 msgid "A damaged table could not be repaired"
 msgstr "No se pudo reparar una tabla dañada"
 
-#: includes/clases/class-apg-backup-textos.php:238
+#: includes/clases/class-apg-backup-textos.php:241
 msgid "Restore prepared"
 msgstr "Restauración preparada"
 
-#: includes/clases/class-apg-backup-textos.php:239
+#: includes/clases/class-apg-backup-textos.php:242
 msgid "Restore compared"
 msgstr "Restauración comparada"
 
-#: includes/clases/class-apg-backup-textos.php:240
+#: includes/clases/class-apg-backup-textos.php:243
 msgid "Tables restored"
 msgstr "Tablas restauradas"
 
-#: includes/clases/class-apg-backup-textos.php:242
+#: includes/clases/class-apg-backup-textos.php:245
 msgid "Sites put back in the network"
 msgstr "Sitios repuestos en la red"
 
-#: includes/clases/class-apg-backup-textos.php:243
+#: includes/clases/class-apg-backup-textos.php:246
 msgid "A foreign key could not be put back"
 msgstr "No se ha podido reponer una clave foránea"
 
-#: includes/clases/class-apg-backup-textos.php:244
+#: includes/clases/class-apg-backup-textos.php:247
 msgid ""
 "User of the site not restored: its name or e-mail belongs now to another user"
 msgstr ""
 "Usuario del sitio no restaurado: su nombre o su correo son ahora de otro "
 "usuario"
 
-#: includes/clases/class-apg-backup-textos.php:245
+#: includes/clases/class-apg-backup-textos.php:248
 msgid "Backup of another website: addresses, folders and prefix are changed"
 msgstr ""
 "Copia de otra web: se cambian las direcciones, las carpetas y el prefijo"
 
-#: includes/clases/class-apg-backup-textos.php:246
+#: includes/clases/class-apg-backup-textos.php:249
 msgid "Restore not started: the backup before it failed"
 msgstr "Restauración no iniciada: falló la copia previa"
 
-#: includes/clases/class-apg-backup-textos.php:247
+#: includes/clases/class-apg-backup-textos.php:250
 msgid "Restore stopped: a part before it did not finish"
 msgstr "Restauración detenida: no terminó una parte anterior"
 
-#: includes/clases/class-apg-backup-textos.php:248
+#: includes/clases/class-apg-backup-textos.php:251
 msgid "Personal data anonymized"
 msgstr "Datos personales anonimizados"
 
-#: includes/clases/class-apg-backup-textos.php:249
+#: includes/clases/class-apg-backup-textos.php:252
 msgid "Backup exported"
 msgstr "Copia exportada"
 
-#: includes/clases/class-apg-backup-textos.php:250
+#: includes/clases/class-apg-backup-textos.php:253
 msgid "Space freed on the destinations"
 msgstr "Espacio liberado en los destinos"
 
-#: includes/clases/class-apg-backup-textos.php:251
+#: includes/clases/class-apg-backup-textos.php:254
 msgid "Generated styles and scripts deleted, to be made again"
 msgstr "Estilos y scripts generados borrados para que se vuelvan a crear"
 
-#: includes/clases/class-apg-backup-textos.php:253
+#: includes/clases/class-apg-backup-textos.php:256
 msgid "Restore of a downloaded backup started"
 msgstr "Ha empezado la restauración de una copia descargada"
 
-#: includes/clases/class-apg-backup-textos.php:254
+#: includes/clases/class-apg-backup-textos.php:257
 msgid "Restore of a downloaded backup finished"
 msgstr "Ha terminado la restauración de una copia descargada"
 
-#: includes/clases/class-apg-backup-textos.php:255
+#: includes/clases/class-apg-backup-textos.php:258
 msgid "Backup uploaded to import"
 msgstr "Copia subida para importar"
 
-#: includes/clases/class-apg-backup-textos.php:256
+#: includes/clases/class-apg-backup-textos.php:259
 msgid "Site created to receive a backup"
 msgstr "Sitio creado para recibir una copia"
 
-#: includes/clases/class-apg-backup-textos.php:257
+#: includes/clases/class-apg-backup-textos.php:260
 msgid "Restore of a backup of UpdraftPlus started"
 msgstr "Restauración de una copia de UpdraftPlus iniciada"
 
-#: includes/clases/class-apg-backup-textos.php:258
+#: includes/clases/class-apg-backup-textos.php:261
 msgid "Restore of a backup of UpdraftPlus finished"
 msgstr "Restauración de una copia de UpdraftPlus terminada"
 
-#: includes/clases/class-apg-backup-textos.php:259
+#: includes/clases/class-apg-backup-textos.php:262
 msgid "Restore test found problems"
 msgstr "La prueba de restauración encontró problemas"
 
-#: includes/clases/class-apg-backup-textos.php:260
+#: includes/clases/class-apg-backup-textos.php:263
 msgid "The test reads again what it found wrong"
 msgstr "La prueba vuelve a leer lo que encontró mal"
 
-#: includes/clases/class-apg-backup-textos.php:261
+#: includes/clases/class-apg-backup-textos.php:264
 msgid "No backup before the update: another job is running"
 msgstr "Sin copia antes de la actualización: hay otro trabajo en marcha"
 
-#: includes/clases/class-apg-backup-textos.php:262
+#: includes/clases/class-apg-backup-textos.php:265
 msgid "The job gives way to a more urgent one and goes on after it"
 msgstr "El trabajo cede el paso a otro más urgente y sigue después"
 
-#: includes/clases/class-apg-backup-textos.php:263
+#: includes/clases/class-apg-backup-textos.php:266
 msgid "The job set aside goes on"
 msgstr "El trabajo apartado sigue"
 
-#: includes/clases/class-apg-backup-textos.php:264
+#: includes/clases/class-apg-backup-textos.php:267
 msgid ""
 "Old backups are not deleted while a conversion waits for this backup: the "
 "next one does it"
@@ -4666,199 +4709,199 @@ msgstr ""
 "No se borran copias antiguas mientras una conversión espera a esta copia: lo "
 "hará la siguiente"
 
-#: includes/clases/class-apg-backup-textos.php:265
+#: includes/clases/class-apg-backup-textos.php:268
 msgid "The backup before the update did not finish in time; the update goes on"
 msgstr ""
 "La copia previa a la actualización no terminó a tiempo; la actualización "
 "sigue adelante"
 
-#: includes/clases/class-apg-backup-textos.php:266
+#: includes/clases/class-apg-backup-textos.php:269
 msgid "File not written: a filter refused it"
 msgstr "Archivo no escrito: un filtro lo ha rechazado"
 
-#: includes/clases/class-apg-backup-textos.php:267
+#: includes/clases/class-apg-backup-textos.php:270
 msgid "More files refused by a filter are not listed"
 msgstr "No se muestran más archivos rechazados por un filtro"
 
-#: includes/clases/class-apg-backup-textos.php:286
+#: includes/clases/class-apg-backup-textos.php:289
 msgid "Kind"
 msgstr "Tipo"
 
-#: includes/clases/class-apg-backup-textos.php:289
+#: includes/clases/class-apg-backup-textos.php:292
 msgid "Parts"
 msgstr "Partes"
 
-#: includes/clases/class-apg-backup-textos.php:290
+#: includes/clases/class-apg-backup-textos.php:293
 msgid "Phase"
 msgstr "Fase"
 
-#: includes/clases/class-apg-backup-textos.php:291
+#: includes/clases/class-apg-backup-textos.php:294
 msgid "Time"
 msgstr "Tiempo"
 
-#: includes/clases/class-apg-backup-textos.php:292
+#: includes/clases/class-apg-backup-textos.php:295
 msgid "Steps"
 msgstr "Pasos"
 
-#: includes/clases/class-apg-backup-textos.php:295
-#: includes/clases/class-apg-backup-textos.php:296
+#: includes/clases/class-apg-backup-textos.php:298
+#: includes/clases/class-apg-backup-textos.php:299
 msgid "Files read"
 msgstr "Archivos leídos"
 
-#: includes/clases/class-apg-backup-textos.php:297
-#: includes/clases/class-apg-backup-textos.php:306
+#: includes/clases/class-apg-backup-textos.php:300
+#: includes/clases/class-apg-backup-textos.php:309
 msgid "Files uploaded"
 msgstr "Archivos subidos"
 
-#: includes/clases/class-apg-backup-textos.php:299
+#: includes/clases/class-apg-backup-textos.php:302
 msgid "Tables"
 msgstr "Tablas"
 
-#: includes/clases/class-apg-backup-textos.php:300
+#: includes/clases/class-apg-backup-textos.php:303
 msgid "Changed blocks"
 msgstr "Bloques cambiados"
 
-#: includes/clases/class-apg-backup-textos.php:304
+#: includes/clases/class-apg-backup-textos.php:307
 msgid "Limit"
 msgstr "Límite"
 
-#: includes/clases/class-apg-backup-textos.php:305
+#: includes/clases/class-apg-backup-textos.php:308
 msgid "Versions moved to the history"
 msgstr "Versiones pasadas al historial"
 
-#: includes/clases/class-apg-backup-textos.php:308
+#: includes/clases/class-apg-backup-textos.php:311
 msgid "Files deleted from the website"
 msgstr "Archivos borrados de la web"
 
-#: includes/clases/class-apg-backup-textos.php:309
+#: includes/clases/class-apg-backup-textos.php:312
 msgid "Backups deleted"
 msgstr "Copias borradas"
 
-#: includes/clases/class-apg-backup-textos.php:310
+#: includes/clases/class-apg-backup-textos.php:313
 msgid "Old versions deleted"
 msgstr "Versiones antiguas borradas"
 
-#: includes/clases/class-apg-backup-textos.php:311
+#: includes/clases/class-apg-backup-textos.php:314
 msgid "Files already equal"
 msgstr "Archivos ya iguales"
 
-#: includes/clases/class-apg-backup-textos.php:312
+#: includes/clases/class-apg-backup-textos.php:315
 msgid "Tables already equal"
 msgstr "Tablas ya iguales"
 
-#: includes/clases/class-apg-backup-textos.php:314
+#: includes/clases/class-apg-backup-textos.php:317
 msgid "File"
 msgstr "Archivo"
 
-#: includes/clases/class-apg-backup-textos.php:315
+#: includes/clases/class-apg-backup-textos.php:318
 msgid "Table"
 msgstr "Tabla"
 
-#: includes/clases/class-apg-backup-textos.php:317
+#: includes/clases/class-apg-backup-textos.php:320
 msgid "To"
 msgstr "Hasta"
 
-#: includes/clases/class-apg-backup-textos.php:318
+#: includes/clases/class-apg-backup-textos.php:321
 msgid "Update"
 msgstr "Actualización"
 
-#: includes/clases/class-apg-backup-textos.php:319
+#: includes/clases/class-apg-backup-textos.php:322
 msgid "Sites"
 msgstr "Sitios"
 
-#: includes/clases/class-apg-backup-textos.php:320
+#: includes/clases/class-apg-backup-textos.php:323
 msgid "Site"
 msgstr "Sitio"
 
-#: includes/clases/class-apg-backup-textos.php:322
+#: includes/clases/class-apg-backup-textos.php:325
 msgid "Permissions"
 msgstr "Permisos"
 
-#: includes/clases/class-apg-backup-textos.php:323
+#: includes/clases/class-apg-backup-textos.php:326
 msgid "Roles"
 msgstr "Perfiles"
 
-#: includes/clases/class-apg-backup-textos.php:324
+#: includes/clases/class-apg-backup-textos.php:327
 msgid "Users created"
 msgstr "Usuarios creados"
 
-#: includes/clases/class-apg-backup-textos.php:325
+#: includes/clases/class-apg-backup-textos.php:328
 msgid "Code"
 msgstr "Código"
 
-#: includes/clases/class-apg-backup-textos.php:326
+#: includes/clases/class-apg-backup-textos.php:329
 msgid "Attempt"
 msgstr "Intento"
 
-#: includes/clases/class-apg-backup-textos.php:327
+#: includes/clases/class-apg-backup-textos.php:330
 msgid "Missing files"
 msgstr "Archivos que faltan"
 
-#: includes/clases/class-apg-backup-textos.php:328
+#: includes/clases/class-apg-backup-textos.php:331
 msgid "Damaged files"
 msgstr "Archivos dañados"
 
-#: includes/clases/class-apg-backup-textos.php:329
+#: includes/clases/class-apg-backup-textos.php:332
 msgid "Rows anonymized"
 msgstr "Filas anonimizadas"
 
-#: includes/clases/class-apg-backup-textos.php:330
+#: includes/clases/class-apg-backup-textos.php:333
 msgid "Rows"
 msgstr "Filas"
 
-#: includes/clases/class-apg-backup-textos.php:331
+#: includes/clases/class-apg-backup-textos.php:334
 msgid "Problems"
 msgstr "Problemas"
 
-#: includes/clases/class-apg-backup-textos.php:332
+#: includes/clases/class-apg-backup-textos.php:335
 msgid "Pieces"
 msgstr "Piezas"
 
-#: includes/clases/class-apg-backup-textos.php:333
+#: includes/clases/class-apg-backup-textos.php:336
 msgid "Zip files"
 msgstr "Archivos zip"
 
-#: includes/clases/class-apg-backup-textos.php:335
+#: includes/clases/class-apg-backup-textos.php:338
 msgid "Files refused by a filter"
 msgstr "Archivos rechazados por un filtro"
 
-#: includes/clases/class-apg-backup-textos.php:336
+#: includes/clases/class-apg-backup-textos.php:339
 msgid "Origin"
 msgstr "Origen"
 
-#: includes/clases/class-apg-backup-textos.php:344
+#: includes/clases/class-apg-backup-textos.php:347
 msgid "yes"
 msgstr "sí"
 
-#: includes/clases/class-apg-backup-textos.php:344
+#: includes/clases/class-apg-backup-textos.php:347
 msgid "no"
 msgstr "no"
 
 #. translators: 1: minutes, 2: seconds
-#: includes/clases/class-apg-backup-textos.php:348
+#: includes/clases/class-apg-backup-textos.php:351
 #, php-format
 msgid "%1$d min %2$d s"
 msgstr "%1$d min %2$d s"
 
 #. translators: %d: seconds
-#: includes/clases/class-apg-backup-textos.php:348
+#: includes/clases/class-apg-backup-textos.php:351
 #, php-format
 msgid "%d s"
 msgstr "%d s"
 
-#: includes/clases/class-apg-backup-textos.php:365
+#: includes/clases/class-apg-backup-textos.php:368
 msgid "a piece is on no destination"
 msgstr "una pieza no está en ningún destino"
 
-#: includes/clases/class-apg-backup-textos.php:366
+#: includes/clases/class-apg-backup-textos.php:369
 msgid "a piece is damaged or cannot be decrypted"
 msgstr "una pieza está dañada o no se puede descifrar"
 
-#: includes/clases/class-apg-backup-textos.php:367
+#: includes/clases/class-apg-backup-textos.php:370
 msgid "the file does not add up to its size"
 msgstr "el archivo no suma su tamaño"
 
-#: includes/clases/class-apg-backup-textos.php:381
+#: includes/clases/class-apg-backup-textos.php:384
 msgid ""
 "APG Backup Suite makes backups of the website, its database included. Adapt "
 "this text to your destinations, their country and how long you keep the "
@@ -4868,11 +4911,11 @@ msgstr ""
 "datos. Adapta este texto a tus destinos, su país y el tiempo que guardas las "
 "copias."
 
-#: includes/clases/class-apg-backup-textos.php:382
+#: includes/clases/class-apg-backup-textos.php:385
 msgid "Suggested text:"
 msgstr "Texto sugerido:"
 
-#: includes/clases/class-apg-backup-textos.php:383
+#: includes/clases/class-apg-backup-textos.php:386
 msgid ""
 "To protect your data against loss, we keep backups of this website, which "
 "include the personal data you give us. The backups are kept for a limited "
@@ -4884,7 +4927,7 @@ msgstr ""
 "se conservan durante un tiempo limitado; después se borran. Solo se usan "
 "para restaurar la web tras un fallo, y nunca se comparten con nadie."
 
-#: includes/clases/class-apg-backup-textos.php:384
+#: includes/clases/class-apg-backup-textos.php:387
 msgid ""
 "If the backups go to Google Drive, Dropbox, OneDrive or Box: the access to "
 "the account is granted and renewed through the server of APG Backup Suite "

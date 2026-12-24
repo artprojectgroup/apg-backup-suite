@@ -386,6 +386,34 @@ final class APG_Backup_Runner {
 	}
 
 	/**
+	 * Whether the step that was asked for never came: some hosts (and WordPress Playground) do not
+	 * let a website call itself, and then each step waited a whole minute for the screen. A step
+	 * takes the lock and leaves its mark as soon as it begins, so with no mark and nothing saved
+	 * for CUT_AFTER seconds nobody is working. If the call only comes late, it finds the lock
+	 * taken. A job that waits on purpose (low load, a retry, its hours, a busy server) is not one.
+	 *
+	 * @return bool
+	 */
+	public static function forsaken() {
+		$job = self::current();
+		if ( ! $job || 'running' !== $job['status'] || ! empty( $job['retries'] ) || time() - (int) $job['updated'] < self::CUT_AFTER ) {
+			return false;
+		}
+		$open = APG_Backup_State::get( self::OPTION_OPEN );
+		if ( APG_Backup_Settings::get( 'low_load' ) || ( is_array( $open ) && isset( $open[0] ) && $open[0] === $job['id'] ) ) {
+			return false;
+		}
+		if ( 'backup' !== $job['type'] ) {
+			return true;
+		}
+		$load = APG_Backup_State::get( 'load_now' );
+		if ( is_array( $load ) && isset( $load[1] ) && $load[0] === $job['id'] && $load[1] > time() - MINUTE_IN_SECONDS ) {
+			return false;
+		}
+		return ! self::window_wait( isset( $job['state']['args']['reason'] ) ? (string) $job['state']['args']['reason'] : '' );
+	}
+
+	/**
 	 * Whether this request is inside a step.
 	 *
 	 * @var bool

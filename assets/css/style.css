@@ -222,12 +222,28 @@ table.apg-backup-table textarea {
     margin: 8px 0;
 }
 
-/* Destinations: every cell on one line; the table scrolls sideways when it does not fit
-   (.apg-backup-table-scroll). Only the answer of a test wraps, under the buttons. */
+/* Destinations: one line while there is room; without it, the cells wrap before the table has to
+   scroll sideways (.apg-backup-table-scroll), which is left for the narrowest screens. The
+   path breaks anywhere, as it has no spaces; the status and the buttons never do. */
 .apg-backup-destinations th,
 .apg-backup-destinations td {
-    white-space: nowrap;
     vertical-align: middle;
+}
+
+.apg-backup-destinations td:first-child { min-width: 7em; }
+.apg-backup-destinations .apg-backup-where { min-width: 10em; }
+/* On the code itself: WordPress gives every element of a .widefat its own word-wrap. */
+.apg-backup-destinations .apg-backup-where code { overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.apg-backup-destinations .apg-backup-status,
+.apg-backup-destinations .apg-backup-row-actions-cell { white-space: nowrap; }
+/* With the menus of WordPress and of the plugin open on a small laptop: less air between the
+   columns, and the buttons one under another. */
+.apg-backup-destinations-box { container-type: inline-size; }
+@container (min-width: 600px) and (max-width: 790px) {
+    .apg-backup-destinations th,
+    .apg-backup-destinations td { padding-left: 6px; padding-right: 6px; }
+    .apg-backup-destinations .apg-backup-where { min-width: 9em; }
+    .apg-backup-destinations .apg-backup-row-actions { flex-wrap: wrap; }
 }
 
 .apg-backup-destinations .apg-backup-test-result {
@@ -383,6 +399,26 @@ table.apg-backup-table textarea.code {
 .apg-backup-points .column-why { min-width: 12em; }
 .apg-backup-points .column-size { width: 1%; white-space: nowrap; }
 .apg-backup-points .column-actions { min-width: 16em; }
+/* With the menus open on a small laptop the buttons were left out of sight on the right: less air
+   between the columns and the buttons one under another. Below that, the list scrolls sideways. */
+.apg-backup-points .apg-backup-table-scroll { container-type: inline-size; }
+@container (min-width: 520px) and (max-width: 910px) {
+	.apg-backup-points .wp-list-table th,
+	.apg-backup-points .wp-list-table td { padding-left: 6px; padding-right: 6px; }
+	.apg-backup-points .column-created { width: auto; min-width: 6em; white-space: normal; }
+	.apg-backup-points .column-content { min-width: 7em; }
+	.apg-backup-points .column-why { min-width: 8em; }
+	.apg-backup-points .column-actions { min-width: 7em; }
+}
+@container (min-width: 520px) and (max-width: 660px) {
+	.apg-backup-points .wp-list-table th,
+	.apg-backup-points .wp-list-table td { padding-left: 4px; padding-right: 4px; }
+	.apg-backup-points .column-created { min-width: 5em; }
+	.apg-backup-points .column-content { min-width: 6em; }
+	.apg-backup-points .column-why { min-width: 6em; }
+	.apg-backup-points th.column-size { white-space: normal; }
+	.apg-backup-points .column-actions { min-width: 6em; }
+}
 .apg-backup-points .apg-backup-kept-filter { display: inline-flex; align-items: center; gap: 4px; }
 .apg-backup-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .apg-backup-filters input[type="date"] { min-height: 30px; }
@@ -576,7 +612,7 @@ table.apg-backup-table textarea.code {
    plugin loaded on every screen left it open and over the form). Open, centred in the window. */
 .apg-backup-dialog:not([open]) { display: none !important; }
 .apg-backup-dialog[open] { display: block !important; position: fixed !important; inset: 0 !important; margin: auto !important; height: fit-content; max-height: calc(100vh - 64px); overflow: auto; z-index: 100100; }
-.apg-backup-dialog { max-width: 520px; width: calc(100% - 32px); padding: 20px 24px; border: 1px solid #dcdcde; border-radius: 8px; background: #fff; color: inherit; box-shadow: 0 8px 30px rgba(0, 0, 0, .2); }
+.apg-backup-dialog { white-space: normal; max-width: 520px; width: calc(100% - 32px); padding: 20px 24px; border: 1px solid #dcdcde; border-radius: 8px; background: #fff; color: inherit; box-shadow: 0 8px 30px rgba(0, 0, 0, .2); }
 .apg-backup-dialog::backdrop { background: rgba(0, 0, 0, .45); }
 .apg-backup-dialog h2 { margin-top: 0; font-size: 1.3em; overflow-wrap: anywhere; }
 .apg-backup-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
@@ -609,7 +645,8 @@ table.apg-backup-table textarea.code {
 .apg-backup-activity .apg-backup-search { display: flex; justify-content: flex-end; }
 .apg-backup-activity .search-box #search-submit { display: inline-flex; align-items: center; gap: 5px; }
 .apg-backup-activity .search-box #search-submit .dashicons { display: none; }
-.apg-backup-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; clear: both; }
+/* Positioned, so that the texts for screen readers inside do not widen the whole page. */
+.apg-backup-table-scroll { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; clear: both; }
 .apg-backup-table-scroll > .wp-list-table { width: auto; min-width: 100%; table-layout: auto; }
 @media screen and (max-width: 782px) {
 	.apg-backup-activity .search-box { float: none; display: flex; flex-wrap: nowrap; gap: 8px; align-items: stretch; width: 100%; margin-bottom: 10px; position: static; height: auto; }
