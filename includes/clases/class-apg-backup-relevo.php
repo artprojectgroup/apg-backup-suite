@@ -57,6 +57,7 @@ final class APG_Backup_Relevo {
 		add_action( 'admin_init', array( __CLASS__, 'retry_deactivate' ) );
 		add_action( 'apg_backup_destinos_cambiados', array( __CLASS__, 'switched_on' ) );
 		add_action( is_multisite() ? 'network_admin_notices' : 'admin_notices', array( __CLASS__, 'notice' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'style' ) );
 		add_action( 'admin_post_apg_backup_relevo_cerrar', array( __CLASS__, 'close' ) );
 	}
 
@@ -451,15 +452,37 @@ final class APG_Backup_Relevo {
 	}
 
 	/**
+	 * Whether there is a notice of the switch to show to this user.
+	 *
+	 * @return bool
+	 */
+	private static function has_notice() {
+		$state = self::state();
+		return $state && empty( $state['closed'] ) && current_user_can( apg_backup_capacidad() );
+	}
+
+	/**
+	 * Styles of the notice, on every screen where it comes out: those of the plugin are only on
+	 * its own screens, and on Updates its field and its button came out one under the other.
+	 *
+	 * @return void
+	 */
+	public static function style() {
+		if ( ( ! is_multisite() || is_network_admin() ) && self::has_notice() ) {
+			wp_enqueue_style( 'apg-backup-aviso', APG_BACKUP_URL . 'assets/css/aviso.css', array(), apg_backup_version_de( 'assets/css/aviso.css' ) );
+		}
+	}
+
+	/**
 	 * Notice of the switch.
 	 *
 	 * @return void
 	 */
 	public static function notice() {
-		$state = self::state();
-		if ( ! $state || ! empty( $state['closed'] ) || ! current_user_can( apg_backup_capacidad() ) ) {
+		if ( ! self::has_notice() ) {
 			return;
 		}
+		$state = self::state();
 
 		$names   = implode( ', ', array_keys( $state['sources'] ) );
 		$lines   = array();
@@ -525,9 +548,9 @@ final class APG_Backup_Relevo {
 		}
 		$links = '<a href="' . esc_url( APG_Backup_Admin::url( 'destinations' ) ) . '">' . esc_html__( 'Destinations', 'apg-backup-suite' ) . '</a>';
 		if ( $done ) {
-			$links .= ' &nbsp; <a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=apg_backup_relevo_cerrar' ), 'apg_backup_relevo_cerrar' ) ) . '">' . esc_html__( 'Close', 'apg-backup-suite' ) . '</a>';
+			$links .= ' <a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=apg_backup_relevo_cerrar' ), 'apg_backup_relevo_cerrar' ) ) . '">' . esc_html__( 'Close', 'apg-backup-suite' ) . '</a>';
 		}
-		echo '<p>' . $links . '</p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built above from escaped parts.
+		echo '<p class="apg-backup-notice-links">' . $links . '</p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built above from escaped parts.
 	}
 
 	/**

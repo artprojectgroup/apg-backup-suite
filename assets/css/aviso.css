@@ -1,0 +1,14 @@
+/* Notice of the switch from another backup plugin. It comes out on every screen of the admin, and
+   style.css is only on ours: what the notice needs is here. */
+
+/* The password of the old backups: the field and its button on one line, as tall as each other;
+   on a narrow screen, one under the other at full width. */
+.apg-backup-phrase-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin: 8px 0 12px; }
+.apg-backup-phrase-field { display: flex; flex-direction: column; gap: 4px; flex: 0 1 25em; min-width: 0; }
+.apg-backup-phrase-field input.regular-text { box-sizing: border-box; width: 100%; max-width: 100%; height: 40px; min-height: 40px; margin: 0; }
+.apg-backup-phrase-row .button { box-sizing: border-box; height: 40px; min-height: 40px; margin: 0; }
+.notice p.apg-backup-notice-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.apg-backup-notice-links .button { margin: 0; }
+@media screen and (max-width: 782px) {
+	.apg-backup-phrase-field, .apg-backup-phrase-row .button { flex: 1 1 100%; }
+}
