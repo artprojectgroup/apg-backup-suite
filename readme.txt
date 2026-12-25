@@ -4,7 +4,7 @@ Donate link: https://artprojectgroup.com/shop/donation
 Tags: backup, incremental backup, restore, google drive, dropbox
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 0.1.10
+Stable tag: 0.1.11
 Requires PHP: 7.4
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -127,6 +127,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 5. Emergency restorer, without WordPress.
 
 == Changelog ==
+= 0.1.11 =
+* Updates with a backup before them: the website stays open while the backup is made, and no longer stays in maintenance for 10 minutes if the server cuts the request.
+
 = 0.1.10 =
 * The scheduled tasks of WordPress and of other plugins no longer go back to overdue while a job runs, nor does the notice that they do not run appear because of it.
 * Test of a restore: a destination that stops answering for a while is waited for, instead of giving the backup as damaged.
@@ -176,6 +179,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 * Initial release.
 
 == Upgrade Notice ==
+= 0.1.11 =
+Websites stay open while the backup before an update is made.
+
 = 0.1.10 =
 Important: the scheduled tasks of other plugins no longer go back to overdue while a backup runs.
 

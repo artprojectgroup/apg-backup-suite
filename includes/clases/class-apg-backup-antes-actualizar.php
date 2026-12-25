@@ -25,12 +25,11 @@ defined( 'ABSPATH' ) || exit;
 final class APG_Backup_Antes_Actualizar {
 
 	/**
-	 * Seconds an update from the screens waits for its backup. WordPress has put the site in
-	 * maintenance by then, and the request is still open: many servers and proxies cut it long
-	 * before 4 minutes (Cloudflare at about 100 s, nginx often at 60 s). Cut there, the update
-	 * never happened and the site stayed in maintenance for 10 minutes (seen on a real network).
+	 * Seconds an update from the screens or MainWP waits for its backup. The request is still
+	 * open: many servers and proxies cut it long before 4 minutes (Cloudflare at about 100 s,
+	 * nginx often at 60 s), and the download and the install have to fit in it too.
 	 */
-	const ESPERA_WEB = 60;
+	const ESPERA_WEB = 45;
 
 	/**
 	 * Seconds an update from WP-CLI or the cron waits: no proxy in between.
@@ -50,12 +49,72 @@ final class APG_Backup_Antes_Actualizar {
 	private static $done = array();
 
 	/**
+	 * Whether WordPress is putting the new files in place at this moment.
+	 *
+	 * @var bool
+	 */
+	private static $installing = false;
+
+	/**
 	 * Registers the hooks.
 	 *
 	 * @return void
 	 */
 	public static function hooks() {
 		add_filter( 'upgrader_pre_download', array( __CLASS__, 'before' ), 10, 4 );
+		add_filter( 'upgrader_pre_install', array( __CLASS__, 'install_starts' ), PHP_INT_MAX );
+		add_filter( 'upgrader_install_package_result', array( __CLASS__, 'install_ends' ), PHP_INT_MAX );
+	}
+
+	/**
+	 * The new files are about to be put in place.
+	 *
+	 * @param mixed $reply Left as it comes.
+	 * @return mixed
+	 */
+	public static function install_starts( $reply ) {
+		self::$installing = ! is_wp_error( $reply );
+		return $reply;
+	}
+
+	/**
+	 * The new files are in place, or could not be.
+	 *
+	 * @param mixed $result Left as it comes.
+	 * @return mixed
+	 */
+	public static function install_ends( $result ) {
+		self::$installing = false;
+		return $result;
+	}
+
+	/**
+	 * Whether this request put the website in maintenance: WordPress writes in the file when it
+	 * did. One from before (a panel of the hosting, by hand, another update) is not ours.
+	 *
+	 * @return bool
+	 */
+	private static function in_maintenance() {
+		$file = ABSPATH . '.maintenance';
+		clearstatcache( true, $file );
+		if ( ! is_file( $file ) || ! is_readable( $file ) ) {
+			return false;
+		}
+		$start = isset( $_SERVER['REQUEST_TIME'] ) ? (int) $_SERVER['REQUEST_TIME'] : time();
+		return 1 === preg_match( '/\$upgrading\s*=\s*(\d+)/', (string) file_get_contents( $file ), $m ) && (int) $m[1] >= $start; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file.
+	}
+
+	/**
+	 * End of a request with an update: one that was cut after installing it, before WordPress
+	 * opened the website again, left it in maintenance for 10 minutes. With the files half way it
+	 * is left as it is.
+	 *
+	 * @return void
+	 */
+	public static function reopen() {
+		if ( ! self::$installing && self::in_maintenance() ) {
+			wp_delete_file( ABSPATH . '.maintenance' );
+		}
 	}
 
 	/**
@@ -78,6 +137,37 @@ final class APG_Backup_Antes_Actualizar {
 		}
 		self::$done[ $target['key'] ] = true;
 
+		// The server cutting the connection must not stop the update half way: it ends anyway.
+		if ( function_exists( 'ignore_user_abort' ) ) {
+			ignore_user_abort( true );
+		}
+		if ( ! has_action( 'shutdown', array( __CLASS__, 'reopen' ) ) ) {
+			add_action( 'shutdown', array( __CLASS__, 'reopen' ), 200 );
+		}
+
+		// WordPress closes the website before asking for the package, and nothing changes until
+		// the backup ends: the visitors keep it meanwhile. It closed a shop for the 41 seconds of
+		// a backup, the server cut the request, and it stayed closed for 10 minutes (seen on two
+		// real sites updated from MainWP).
+		$closed = $upgrader instanceof WP_Upgrader && self::in_maintenance();
+		if ( $closed ) {
+			$upgrader->maintenance_mode( false );
+		}
+		self::back_up( $target, $upgrader );
+		if ( $closed ) {
+			$upgrader->maintenance_mode( true );
+		}
+		return $reply;
+	}
+
+	/**
+	 * Makes the backup and waits for it, within what the request can bear.
+	 *
+	 * @param array            $target   What is being updated.
+	 * @param WP_Upgrader|null $upgrader Upgrader.
+	 * @return void
+	 */
+	private static function back_up( array $target, $upgrader ) {
 		// All the wait counts: also that for a step of another job to end before this one starts.
 		$until = microtime( true ) + self::wait_seconds();
 		$job   = APG_Backup_Runner::start(
@@ -93,7 +183,7 @@ final class APG_Backup_Antes_Actualizar {
 		);
 		if ( is_wp_error( $job ) ) {
 			APG_Backup_Log::add( 'warning', 'No backup before the update: another job is running', array( 'update' => $target['label'] ) );
-			return $reply;
+			return;
 		}
 
 		if ( $upgrader && isset( $upgrader->skin ) && method_exists( $upgrader->skin, 'feedback' ) ) {
@@ -111,8 +201,8 @@ final class APG_Backup_Antes_Actualizar {
 			// A step no longer than what is left: one of the settings could go past the end.
 			$step = APG_Backup_Runner::step( $left );
 			if ( 'waiting' === $step ) {
-				// The server is busy: it would wait a minute after another, with the site in
-				// maintenance. The update does not.
+				// The server is busy: it would wait a minute after another,
+				// with the request open. The update does not.
 				$why = 'busy';
 				break;
 			}
@@ -134,7 +224,6 @@ final class APG_Backup_Antes_Actualizar {
 				APG_Backup_Log::add( 'warning', 'The backup before the update did not finish in time; the update goes on', array( 'update' => $target['label'] ), $job['id'] );
 			}
 		}
-		return $reply;
 	}
 
 	/**
