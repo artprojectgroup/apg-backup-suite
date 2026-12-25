@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: APG Backup Suite\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/apg-backup-suite\n"
-"POT-Creation-Date: 2026-12-24T17:29:16+00:00\n"
+"POT-Creation-Date: 2026-12-25T08:43:54+00:00\n"
 "PO-Revision-Date: 2026-12-07T10:00:00+00:00\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1238,7 +1238,7 @@ msgstr ""
 #: includes/clases/class-apg-backup-admin.php:111
 #: includes/clases/class-apg-backup-help.php:114
 #: includes/clases/class-apg-backup-help.php:142
-#: includes/clases/class-apg-backup-relevo.php:525
+#: includes/clases/class-apg-backup-relevo.php:526
 msgid "Destinations"
 msgstr "Destinos"
 
@@ -1442,7 +1442,7 @@ msgid "What you can try"
 msgstr "Qué puedes probar"
 
 #: includes/clases/class-apg-backup-admin-destinos.php:324
-#: includes/clases/class-apg-backup-relevo.php:527
+#: includes/clases/class-apg-backup-relevo.php:528
 msgid "Close"
 msgstr "Cerrar"
 
@@ -3511,7 +3511,7 @@ msgid "There are no backups to test yet."
 msgstr "Aún no hay copias que probar."
 
 #. translators: 1: names of plugins, 2: number of destinations.
-#: includes/clases/class-apg-backup-relevo.php:489
+#: includes/clases/class-apg-backup-relevo.php:490
 #, php-format
 msgid ""
 "APG Backup Suite brought the settings of %1$s: schedule, retention, what is "
@@ -3527,7 +3527,7 @@ msgstr[1] ""
 "se copia, informes y %2$d destinos."
 
 #. translators: %s: names of destinations.
-#: includes/clases/class-apg-backup-relevo.php:492
+#: includes/clases/class-apg-backup-relevo.php:493
 #, php-format
 msgid ""
 "Connect these clouds again with «Save and connect» in Destinations: their "
@@ -3537,7 +3537,7 @@ msgstr ""
 "permiso era del otro plugin. %s"
 
 #. translators: 1: names of plugins, 2: names of destinations.
-#: includes/clases/class-apg-backup-relevo.php:496
+#: includes/clases/class-apg-backup-relevo.php:497
 #, php-format
 msgid ""
 "These destinations were switched off in %1$s and came switched off too: "
@@ -3547,7 +3547,7 @@ msgstr ""
 "se les envía nada hasta que los actives en Destinos. %2$s"
 
 #. translators: %s: names of destinations.
-#: includes/clases/class-apg-backup-relevo.php:500
+#: includes/clases/class-apg-backup-relevo.php:501
 #, php-format
 msgid ""
 "These destinations use implicit FTPS (port 990), which PHP cannot use: they "
@@ -3557,13 +3557,13 @@ msgstr ""
 "quedan desactivados. %s"
 
 #. translators: %s: names of storages of the other plugin.
-#: includes/clases/class-apg-backup-relevo.php:504
+#: includes/clases/class-apg-backup-relevo.php:505
 #, php-format
 msgid "Storages with no equivalent here were not brought: %s."
 msgstr ""
 "No se han traído los almacenamientos que no tienen equivalente aquí: %s."
 
-#: includes/clases/class-apg-backup-relevo.php:508
+#: includes/clases/class-apg-backup-relevo.php:509
 msgid ""
 "There was no destination to bring: add one in Destinations and the first "
 "backup will be made there."
@@ -3572,7 +3572,7 @@ msgstr ""
 "se hará allí."
 
 #. translators: %s: names of plugins.
-#: includes/clases/class-apg-backup-relevo.php:514
+#: includes/clases/class-apg-backup-relevo.php:515
 #, php-format
 msgid ""
 "The first backup was made and passed its test, so %s has been deactivated."
@@ -3581,7 +3581,7 @@ msgstr ""
 "desactivado."
 
 #. translators: %s: names of plugins.
-#: includes/clases/class-apg-backup-relevo.php:517
+#: includes/clases/class-apg-backup-relevo.php:518
 #, php-format
 msgid ""
 "%s stays on until the first backup of APG Backup Suite is made and passes "
@@ -3590,7 +3590,7 @@ msgstr ""
 "%s sigue activo hasta que APG Backup Suite haga su primera copia y supere la "
 "prueba; entonces se desactiva solo."
 
-#: includes/clases/class-apg-backup-relevo.php:539
+#: includes/clases/class-apg-backup-relevo.php:540
 msgid "You are not allowed to do this."
 msgstr "No tienes permiso para hacer esto."
 
@@ -4597,8 +4597,12 @@ msgid "The SFTP library of the plugin is missing: install the plugin again."
 msgstr "Falta la biblioteca SFTP del plugin: vuelve a instalar el plugin."
 
 #: includes/clases/class-apg-backup-textos.php:163
-msgid "A file arrived incomplete to the destination; it is sent again."
-msgstr "Un archivo ha llegado incompleto al destino; se vuelve a enviar."
+msgid ""
+"A file arrived incomplete to the destination every time it was sent. Check "
+"that there is free space there and make the backup again."
+msgstr ""
+"Un archivo ha llegado incompleto al destino todas las veces que se ha "
+"enviado. Comprueba que tenga espacio libre y vuelve a hacer la copia."
 
 #: includes/clases/class-apg-backup-textos.php:164
 msgid ""

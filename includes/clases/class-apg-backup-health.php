@@ -93,7 +93,7 @@ final class APG_Backup_Health {
 			'description' => __( 'PHP on this server does not have the sodium extension: backups run very slowly and big files may never be copied. Enable it in the control panel of your hosting (among the extensions of the PHP version), or ask its technical support to enable it.', 'apg-backup-suite' ),
 		);
 
-		$last = max( (int) APG_Backup_State::get( 'last_files', 0 ), (int) APG_Backup_State::get( 'last_db', 0 ) );
+		$last = max( (int) APG_Backup_State::get( 'last_files', 0 ), (int) APG_Backup_State::get( 'last_db', 0 ), (int) APG_Backup_State::get( 'last_done', 0 ) );
 		// Destinations with a schedule of their own count their own backups.
 		foreach ( APG_Backup_Destinos::targets() as $dest ) {
 			if ( APG_Backup_Destinos::every( $dest ) ) {

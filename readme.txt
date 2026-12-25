@@ -4,7 +4,7 @@ Donate link: https://artprojectgroup.com/shop/donation
 Tags: backup, incremental backup, restore, google drive, dropbox
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 0.1.9
+Stable tag: 0.1.10
 Requires PHP: 7.4
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -127,6 +127,12 @@ No. The backups go from your website to your destination directly. For Google Dr
 5. Emergency restorer, without WordPress.
 
 == Changelog ==
+= 0.1.10 =
+* The scheduled tasks of WordPress and of other plugins no longer go back to overdue while a job runs, nor does the notice that they do not run appear because of it.
+* Test of a restore: a destination that stops answering for a while is waited for, instead of giving the backup as damaged.
+* FTP: an upload that ends up bigger than its file starts again instead of failing every time, and a cut connection no longer makes a file look missing.
+* The notice of the last backup counts from when it finished, not from when it started.
+
 = 0.1.9 =
 * Coming from another backup plugin: the destinations it had switched off come too, switched off, and the notice names them.
 * Coming from JetBackup: a destination switched off no longer comes switched on.
@@ -170,6 +176,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 * Initial release.
 
 == Upgrade Notice ==
+= 0.1.10 =
+Important: the scheduled tasks of other plugins no longer go back to overdue while a backup runs.
+
 = 0.1.9 =
 The destinations your old backup plugin had switched off come too.
 

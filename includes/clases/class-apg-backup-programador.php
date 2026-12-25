@@ -228,6 +228,9 @@ final class APG_Backup_Programador {
 		if ( 'backup' !== $job['type'] || 'done' !== $job['status'] || in_array( isset( $job['state']['reason'] ) ? $job['state']['reason'] : '', array( 'before-update', 'migration' ), true ) ) {
 			return;
 		}
+		// The schedule counts from the start of a backup; what is shown, from its end: one that
+		// took two days was «2 days ago» the minute it finished.
+		APG_Backup_State::set( 'last_done', empty( $job['finished'] ) ? time() : (int) $job['finished'] );
 		// Each destination with a schedule of its own that received it counts from now.
 		$own = array();
 		foreach ( isset( $job['state']['targets'] ) ? (array) $job['state']['targets'] : array() as $target ) {

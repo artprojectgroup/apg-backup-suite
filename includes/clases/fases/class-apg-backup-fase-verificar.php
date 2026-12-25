@@ -181,6 +181,7 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 	 * @param string                 $known ID of the backup.
 	 * @param array                  $v     State of the test.
 	 * @return array array( "path|since|sha1" => true ).
+	 * @throws APG_Backup_Error When the destination does not answer now.
 	 */
 	private static function known( APG_Backup_Repositorio $repo, $known, array &$v ) {
 		$key = $repo->id() . '|' . $known;
@@ -189,6 +190,10 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 			try {
 				$manifest = json_decode( $repo->read_snapshot( $known ), true );
 			} catch ( APG_Backup_Error $e ) {
+				if ( $e->temporal() ) {
+					unset( self::$known[ $key ] );
+					throw $e;
+				}
 				$manifest = null;
 			}
 			if ( is_array( $manifest ) && isset( $manifest['files'] ) ) {
@@ -287,6 +292,35 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 	}
 
 	/**
+	 * Whether a failure is of the destination at this moment, and not of the backup: the piece is
+	 * read again later, as any other job does, instead of being noted as damaged (seen on real
+	 * sites, with the NAS not answering for a while). When the same piece fails three times and
+	 * the destination does give the backup itself, it is that piece that cannot be read.
+	 *
+	 * @param APG_Backup_Repositorio $repo Repository.
+	 * @param APG_Backup_Error       $e    Failure.
+	 * @param array                  $v    State of the test.
+	 * @param string                 $what File or table.
+	 * @return bool
+	 */
+	private static function later( APG_Backup_Repositorio $repo, APG_Backup_Error $e, array &$v, $what ) {
+		if ( ! $e->temporal() ) {
+			return false;
+		}
+		$tries      = isset( $v['tries'] ) && $v['tries'][0] === $what ? (int) $v['tries'][1] + 1 : 1;
+		$v['tries'] = array( $what, $tries );
+		if ( $tries < 3 ) {
+			return true;
+		}
+		try {
+			$repo->read_snapshot( $v['items'][ $v['i'] ]['src'], true );
+		} catch ( APG_Backup_Error $gone ) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
 	 * Reads a file of the backup, in pieces, from where it stopped, and checks its size and
 	 * its SHA-1 as a restore would. Nothing is written but a working file, deleted at the end.
 	 *
@@ -295,6 +329,7 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 	 * @param array                  $v        State of the test.
 	 * @param float                  $deadline Deadline.
 	 * @return bool Whether it is finished.
+	 * @throws APG_Backup_Error When the destination does not answer now.
 	 */
 	private function file( APG_Backup_Repositorio $repo, array $file, array &$v, $deadline ) {
 		APG_Backup_Http::trace( 'file: ' . $file[0] );
@@ -312,6 +347,13 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 				++$v['objects'];
 			} while ( ! $whole && microtime( true ) < $deadline );
 		} catch ( APG_Backup_Error $e ) {
+			if ( 'restart_file' === $e->codigo() ) {
+				$v['cur'] = null; // Its working file is gone: read again from its first piece.
+				return false;
+			}
+			if ( self::later( $repo, $e, $v, $file[0] ) ) {
+				throw $e;
+			}
 			wp_delete_file( $v['cur']['tmp'] );
 			$this->problem( $v, $file[0], 'object_missing' === $e->codigo() ? 'missing' : 'damaged' );
 			return true;
@@ -334,6 +376,7 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 	 * @param array                  $v        State of the test.
 	 * @param float                  $deadline Deadline.
 	 * @return bool Whether it is finished.
+	 * @throws APG_Backup_Error When the destination does not answer now.
 	 */
 	private function table( APG_Backup_Repositorio $repo, array $t, array &$v, $deadline ) {
 		APG_Backup_Http::trace( 'table: ' . $t['table'] );
@@ -363,6 +406,9 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 				}
 			}
 		} catch ( APG_Backup_Error $e ) {
+			if ( self::later( $repo, $e, $v, $t['table'] ) ) {
+				throw $e;
+			}
 			$this->problem( $v, $t['table'], 'object_missing' === $e->codigo() ? 'missing' : 'damaged' );
 			return true;
 		}

@@ -343,12 +343,42 @@ final class APG_Backup_Runner {
 	}
 
 	/**
+	 * From here to the end of this request, every change to the scheduled tasks starts from the
+	 * list as it is in the database.
+	 *
+	 * WordPress keeps all of them in one option, read once per request and written whole. A step
+	 * lasts twenty seconds or more: what it wrote at its end was the list of its beginning, and
+	 * the tasks that wp-cron had run meanwhile, of WordPress or of any plugin, were due again
+	 * (seen on real sites: everything overdue for as long as a job of ours ran).
+	 *
+	 * @return void
+	 */
+	public static function fresh_cron() {
+		foreach ( array( 'pre_schedule_event', 'pre_reschedule_event', 'pre_unschedule_event', 'pre_clear_scheduled_hook', 'pre_unschedule_hook' ) as $hook ) {
+			add_filter( $hook, array( __CLASS__, 'reread_cron' ), 1 );
+		}
+	}
+
+	/**
+	 * Forgets the list of scheduled tasks this request has in memory, before it is changed.
+	 *
+	 * @param mixed $pre What the filter got.
+	 * @return mixed The same.
+	 */
+	public static function reread_cron( $pre ) {
+		wp_cache_delete( 'alloptions', 'options' );
+		wp_cache_delete( 'cron', 'options' );
+		return $pre;
+	}
+
+	/**
 	 * Asks for the next step: the loopback now, and the watchdog a little later.
 	 *
 	 * @param array $job Job.
 	 * @return void
 	 */
 	public static function kick( array $job ) {
+		self::fresh_cron();
 		wp_clear_scheduled_hook( self::CRON_HOOK );
 		wp_schedule_single_event( time() + self::WATCHDOG, self::CRON_HOOK );
 
@@ -405,6 +435,7 @@ final class APG_Backup_Runner {
 			return false;
 		}
 		APG_Backup_State::set( 'tended', time() );
+		self::fresh_cron();
 		wp_clear_scheduled_hook( self::CRON_HOOK );
 		wp_schedule_single_event( time() + self::WATCHDOG, self::CRON_HOOK );
 		// Also in low-load mode: its steps are spaced by this same event, and it is already late.
@@ -629,6 +660,7 @@ final class APG_Backup_Runner {
 	public static function step( $budget = 0 ) {
 		global $wpdb;
 
+		self::fresh_cron();
 		$job = self::current();
 		if ( ! $job || 'running' !== $job['status'] ) {
 			wp_clear_scheduled_hook( self::CRON_HOOK );
@@ -972,6 +1004,7 @@ final class APG_Backup_Runner {
 	 * @return void
 	 */
 	private static function finish( array $job ) {
+		self::fresh_cron();
 		if ( self::cancelled( $job ) ) {
 			APG_Backup_State::delete( self::OPTION_CANCEL );
 		}
@@ -994,7 +1027,7 @@ final class APG_Backup_Runner {
 			$parked['updated'] = time();
 			// The backup that ran meanwhile moved versions to the history: the map of where each one
 			// is, kept by a test or an export that reads a backup, is old now. With it the test of
-			// hellotax.com/blog looked for the blocks of two tables where they no longer were, and
+			// a real site looked for the blocks of two tables where they no longer were, and
 			// took them for missing. Made again from the destination at the next step.
 			foreach ( array( 'v', 'x' ) as $work ) {
 				if ( isset( $parked['state'][ $work ] ) && is_array( $parked['state'][ $work ] ) ) {

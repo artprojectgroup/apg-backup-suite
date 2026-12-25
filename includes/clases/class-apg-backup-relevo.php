@@ -190,6 +190,7 @@ final class APG_Backup_Relevo {
 			return null;
 		}
 		self::save( $state );
+		APG_Backup_Runner::fresh_cron(); // Reading the old destinations takes a while.
 		wp_clear_scheduled_hook( self::CRON_HOOK );
 		wp_schedule_single_event( time() + 2 * MINUTE_IN_SECONDS, self::CRON_HOOK );
 		return $state;

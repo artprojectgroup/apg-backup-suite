@@ -160,7 +160,7 @@ final class APG_Backup_Textos {
 			'ftps_missing'                => __( 'The FTP server does not offer encryption (FTPS). Use SFTP, or FTP without encryption.', 'apg-backup-suite' ),
 			'ftps_certificate'            => __( 'The certificate of the FTP server cannot be checked: it may be a certificate of its own (self-signed), expired, or for another name, or someone may be between the two servers. If the server is yours, mark "Accept a certificate that cannot be checked", or use SFTP.', 'apg-backup-suite' ),
 			'no_sftp'                     => __( 'The SFTP library of the plugin is missing: install the plugin again.', 'apg-backup-suite' ),
-			'upload_incomplete'           => __( 'A file arrived incomplete to the destination; it is sent again.', 'apg-backup-suite' ),
+			'upload_incomplete'           => __( 'A file arrived incomplete to the destination every time it was sent. Check that there is free space there and make the backup again.', 'apg-backup-suite' ),
 			'object_missing'              => __( 'Pieces of the backup are missing on the destination: it cannot be restored whole.', 'apg-backup-suite' ),
 			'corrupt_blob'                => __( 'A piece of the backup is damaged: nothing was written with it.', 'apg-backup-suite' ),
 			'corrupt_snapshot'            => __( 'The backup cannot be read.', 'apg-backup-suite' ),

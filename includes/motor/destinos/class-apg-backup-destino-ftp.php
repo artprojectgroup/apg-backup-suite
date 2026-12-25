@@ -311,6 +311,32 @@ final class APG_Backup_Destino_Ftp implements APG_Backup_Destino {
 	}
 
 	/**
+	 * Size of a file on the server. PHP answers -1 for a file that is not there and also when the
+	 * connection was cut: taken for the same, a cut made a file of a backup «missing». The server
+	 * is asked whether it is still there, and the question goes again on a new connection.
+	 *
+	 * @param string $path Path on the server.
+	 * @return int -1 when it does not exist.
+	 * @throws APG_Backup_Error When the server does not answer.
+	 */
+	private function size_of( $path ) {
+		for ( $i = 1; $i <= 2; $i++ ) {
+			$conn = $this->conn();
+			$size = (int) @ftp_size( $conn, $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- -1 when it does not exist.
+			if ( $size >= 0 || ! function_exists( 'ftp_raw' ) ) {
+				return $size;
+			}
+			$reply = (array) @ftp_raw( $conn, 'NOOP' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Nothing comes back from a closed connection.
+			$last  = (string) end( $reply );
+			if ( preg_match( '/^[1-5]\d\d/', $last ) && 0 !== strpos( $last, '421' ) ) {
+				return -1;
+			}
+			$this->disconnect();
+		}
+		throw new APG_Backup_Error( 'destination_unreachable', 'The FTP server closes the connection: ' . $this->config['host'] . ':' . $this->config['port'], true );
+	}
+
+	/**
 	 * Path on the server of a relative path.
 	 *
 	 * @param string $remote Relative path.
@@ -381,6 +407,7 @@ final class APG_Backup_Destino_Ftp implements APG_Backup_Destino {
 		$conn   = $this->conn();
 		$target = $this->abs( $remote );
 		$part   = $target . '.part';
+		clearstatcache( true, $local ); // Its size now: it may have changed since this request looked at it.
 		$total  = filesize( $local );
 
 		if ( empty( $state['started'] ) ) {
@@ -391,7 +418,8 @@ final class APG_Backup_Destino_Ftp implements APG_Backup_Destino {
 			$state['at']      = 0;
 			$offset           = 0;
 		} else {
-			$offset = max( 0, (int) @ftp_size( $conn, $part ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- -1 when it does not exist.
+			$offset = max( 0, $this->size_of( $part ) );
+			$conn   = $this->conn();
 			// Some servers delete what a cut upload left, or do not say its size: a big file then
 			// began again at every step and never got there. Twice without gaining a byte, and it
 			// goes whole. Where it is also tells the runner that a long upload does move on.
@@ -452,8 +480,18 @@ final class APG_Backup_Destino_Ftp implements APG_Backup_Destino {
 			}
 		}
 
-		$size = (int) @ftp_size( $conn, $part ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Checked below.
+		$size = $this->size_of( $part );
 		if ( $size !== $total ) {
+			if ( $size > $total ) {
+				// More than the file has (it got smaller while it was being sent, or the server
+				// adds a resumed upload to what it had): no try could ever fix that. From the
+				// start, and the second time whole, without resuming.
+				@ftp_delete( $this->conn(), $part ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- An upload from the start overwrites it anyway.
+				$state = empty( $state['over'] ) ? array( 'over' => true ) : array(
+					'over'      => true,
+					'no_resume' => true,
+				);
+			}
 			throw new APG_Backup_Error( 'upload_incomplete', 'The file arrived incomplete to the FTP server: ' . $remote, true );
 		}
 		if ( ! $this->replace( $part, $target ) ) {
@@ -496,9 +534,8 @@ final class APG_Backup_Destino_Ftp implements APG_Backup_Destino {
 
 	/** {@inheritDoc} */
 	public function get_contents( $remote ) {
-		$conn = $this->conn();
 		$path = $this->abs( $remote );
-		if ( @ftp_size( $conn, $path ) < 0 ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- -1 when it does not exist.
+		if ( $this->size_of( $path ) < 0 ) {
 			return null;
 		}
 		$mem = fopen( 'php://temp', 'w+b' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- A stream in memory.
@@ -583,8 +620,8 @@ final class APG_Backup_Destino_Ftp implements APG_Backup_Destino {
 
 	/** {@inheritDoc} */
 	public function size( $remote ) {
-		$size = @ftp_size( $this->conn(), $this->abs( $remote ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- -1 when it does not exist.
-		return $size < 0 ? null : (int) $size;
+		$size = $this->size_of( $this->abs( $remote ) );
+		return $size < 0 ? null : $size;
 	}
 
 	/** {@inheritDoc} */
@@ -655,19 +692,17 @@ final class APG_Backup_Destino_Ftp implements APG_Backup_Destino {
 
 	/** {@inheritDoc} */
 	public function delete( $remote ) {
-		$conn = $this->conn();
 		$path = $this->abs( $remote );
-		if ( @ftp_size( $conn, $path ) >= 0 && ! @ftp_delete( $conn, $path ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Reported below.
+		if ( $this->size_of( $path ) >= 0 && ! @ftp_delete( $this->conn(), $path ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Reported below.
 			throw new APG_Backup_Error( 'destination_write', 'The file cannot be deleted from the FTP server: ' . $remote, true );
 		}
 	}
 
 	/** {@inheritDoc} */
 	public function move( $from, $to ) {
-		$conn   = $this->conn();
 		$source = $this->abs( $from );
 		$target = $this->abs( $to );
-		if ( @ftp_size( $conn, $source ) < 0 ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- -1: it does not exist.
+		if ( $this->size_of( $source ) < 0 ) {
 			return false;
 		}
 		$this->mkdirs( dirname( $target ) );

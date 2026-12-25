@@ -269,6 +269,12 @@ final class APG_Backup_Fase_Retener implements APG_Backup_Fase {
 					++$damaged;
 				}
 			} catch ( APG_Backup_Error $e ) {
+				if ( $e->temporal() ) {
+					// The destination does not answer now, which says nothing of the backups: no
+					// alert, and they are looked at again after the next one.
+					APG_Backup_Log::add( 'warning', 'The backups on the destination could not be checked now', array( 'code' => $e->codigo() ), $run );
+					return;
+				}
 				++$damaged;
 			}
 		}
