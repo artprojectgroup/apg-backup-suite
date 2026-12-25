@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: APG Backup Suite\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/apg-backup-suite\n"
-"POT-Creation-Date: 2026-12-25T11:54:26+00:00\n"
+"POT-Creation-Date: 2026-12-25T13:46:54+00:00\n"
 "PO-Revision-Date: 2026-12-07T10:00:00+00:00\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2060,7 +2060,7 @@ msgstr "Quitar"
 msgid "Search"
 msgstr "Buscar"
 
-#: includes/clases/class-apg-backup-antes-actualizar.php:190
+#: includes/clases/class-apg-backup-antes-actualizar.php:205
 msgid "Backing up before the update…"
 msgstr "Haciendo una copia antes de la actualización…"
 

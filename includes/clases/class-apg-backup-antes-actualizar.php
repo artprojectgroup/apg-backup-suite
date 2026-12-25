@@ -56,6 +56,13 @@ final class APG_Backup_Antes_Actualizar {
 	private static $installing = false;
 
 	/**
+	 * The upgrader whose maintenance was lifted, until its files are ready to be put in place.
+	 *
+	 * @var WP_Upgrader|null
+	 */
+	private static $lifted = null;
+
+	/**
 	 * Registers the hooks.
 	 *
 	 * @return void
@@ -67,13 +74,18 @@ final class APG_Backup_Antes_Actualizar {
 	}
 
 	/**
-	 * The new files are about to be put in place.
+	 * The new files are about to be put in place: the website closes now, if WordPress had closed
+	 * it for this update.
 	 *
 	 * @param mixed $reply Left as it comes.
 	 * @return mixed
 	 */
 	public static function install_starts( $reply ) {
 		self::$installing = ! is_wp_error( $reply );
+		if ( self::$installing && self::$lifted ) {
+			self::$lifted->maintenance_mode( true );
+		}
+		self::$lifted = null;
 		return $reply;
 	}
 
@@ -127,6 +139,10 @@ final class APG_Backup_Antes_Actualizar {
 	 * @return bool|WP_Error
 	 */
 	public static function before( $reply, $package, $upgrader = null, $hook_extra = array() ) {
+		// One lifted for an update that did not get to install is not closed by another upgrader.
+		if ( self::$lifted !== $upgrader ) {
+			self::$lifted = null;
+		}
 		if ( false !== $reply || ! APG_Backup_Settings::get( 'before_updates' ) || ! APG_Backup_Destinos::primary() || ! APG_Backup_Copias::allowed() ) {
 			return $reply;
 		}
@@ -145,18 +161,17 @@ final class APG_Backup_Antes_Actualizar {
 			add_action( 'shutdown', array( __CLASS__, 'reopen' ), 200 );
 		}
 
-		// WordPress closes the website before asking for the package, and nothing changes until
-		// the backup ends: the visitors keep it meanwhile. It closed a shop for the 41 seconds of
-		// a backup, the server cut the request, and it stayed closed for 10 minutes (seen on two
-		// real sites updated from MainWP).
-		$closed = $upgrader instanceof WP_Upgrader && self::in_maintenance();
-		if ( $closed ) {
+		// WordPress closes the website before asking for the package, and nothing changes until the
+		// new files are downloaded and unpacked: the visitors keep it meanwhile, and
+		// install_starts() closes it again. It closed a shop for the 41 seconds of a backup, the
+		// server cut the request, and it stayed closed for 10 minutes (seen on two real sites
+		// updated from MainWP). A download that fails leaves it open.
+		self::$lifted = null;
+		if ( $upgrader instanceof WP_Upgrader && self::in_maintenance() ) {
 			$upgrader->maintenance_mode( false );
+			self::$lifted = $upgrader;
 		}
 		self::back_up( $target, $upgrader );
-		if ( $closed ) {
-			$upgrader->maintenance_mode( true );
-		}
 		return $reply;
 	}
 
