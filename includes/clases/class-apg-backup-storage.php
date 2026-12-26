@@ -355,7 +355,9 @@ final class APG_Backup_Storage {
 		}
 		$items = new RecursiveIteratorIterator(
 			new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ),
-			RecursiveIteratorIterator::CHILD_FIRST
+			RecursiveIteratorIterator::CHILD_FIRST,
+			// A folder that another request deletes meanwhile is one less to delete, not a fatal error.
+			RecursiveIteratorIterator::CATCH_GET_CHILD
 		);
 		foreach ( $items as $item ) {
 			if ( $item->isDir() && ! $item->isLink() ) {

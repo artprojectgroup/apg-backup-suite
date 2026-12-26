@@ -86,6 +86,28 @@ final class APG_Backup {
 		if ( (int) get_site_option( 'apg_backup_esquema' ) === APG_BACKUP_ESQUEMA && get_site_option( 'apg_backup_version' ) === APG_BACKUP_VERSION ) {
 			return;
 		}
+		// One request at a time: right after an update several arrive at once, and each one emptied
+		// the emergency folder that another was filling, until one of them died with a fatal error.
+		// The others go on without waiting. Only "0" means taken: a server without named locks
+		// answers nothing, and there the upgrade has to run all the same.
+		global $wpdb;
+		$lock = 'apg_backup_upgrade_' . md5( DB_NAME . $wpdb->base_prefix );
+		if ( '0' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Named lock.
+			return;
+		}
+		try {
+			$this->upgrade();
+		} finally {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Named lock.
+		}
+	}
+
+	/**
+	 * What maybe_upgrade() does, under its lock.
+	 *
+	 * @return void
+	 */
+	private function upgrade() {
 		$from = (int) get_site_option( 'apg_backup_esquema' );
 		APG_Backup_Log::install();
 		APG_Backup_State::install();
