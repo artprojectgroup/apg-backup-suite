@@ -55,10 +55,19 @@ final class APG_Backup_Programador {
 	 * @return void
 	 */
 	public static function tick() {
-		if ( APG_Backup_Runner::busy() ) {
-			APG_Backup_Runner::revive();
-			return;
+		if ( ! APG_Backup_Runner::in_the_way() ) {
+			self::start_due();
 		}
+		// Whatever runs, the backup just started included, keeps its next step.
+		APG_Backup_Runner::revive();
+	}
+
+	/**
+	 * Starts the backup that is due, if any.
+	 *
+	 * @return void
+	 */
+	private static function start_due() {
 		if ( ! APG_Backup_Destinos::primary() || ! APG_Backup_Copias::allowed() ) {
 			return;
 		}

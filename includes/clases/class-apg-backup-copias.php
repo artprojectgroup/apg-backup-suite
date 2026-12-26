@@ -85,7 +85,10 @@ final class APG_Backup_Copias {
 		} elseif ( $dests ) {
 			$args['dests'] = array_values( array_map( 'strval', $dests ) );
 		}
-		return APG_Backup_Runner::start( 'backup', $args );
+		// A conversion of old backups gives way and goes on afterwards. Somebody may be waiting for the
+		// answer (the screen, MainWP): there, not a whole step of the conversion.
+		$aside = APG_Backup_Runner::busy() && ! APG_Backup_Runner::in_the_way();
+		return APG_Backup_Runner::start( 'backup', $args, $aside, in_array( $reason, array( 'scheduled', 'changes' ), true ) ? null : 25 );
 	}
 
 	/**
@@ -486,6 +489,7 @@ final class APG_Backup_Copias {
 		$last = APG_Backup_State::get( APG_Backup_Runner::OPTION_LAST );
 		$out  = array(
 			'running' => false,
+			'blocked' => APG_Backup_Runner::in_the_way(), // No backup can be asked for now.
 			'text'    => '',
 			'last'    => '',
 		);

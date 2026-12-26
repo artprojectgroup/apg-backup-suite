@@ -180,6 +180,22 @@ final class APG_Backup_Runner {
 	}
 
 	/**
+	 * Whether a job is running that a backup of the website has to wait for: any but a conversion
+	 * of an old backup that can be set aside (YIELDS_CONVERT). The old backups of a real site took
+	 * days to convert, one after another, and in all that time no scheduled backup was
+	 * made nor could one be asked for by hand: only those before an update.
+	 *
+	 * @return bool
+	 */
+	public static function in_the_way() {
+		if ( ! self::busy() ) {
+			return false;
+		}
+		$job = self::current();
+		return 'convert' !== $job['type'] || ! self::yields( $job ) || APG_Backup_State::get( self::OPTION_PARKED ) || self::cancelled( $job );
+	}
+
+	/**
 	 * Starts a job.
 	 *
 	 * @param string $type    Type of job (a key of types()).

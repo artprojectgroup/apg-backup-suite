@@ -103,7 +103,7 @@ final class APG_Backup_Admin_Copias {
 				'files' => __( 'Files only', 'apg-backup-suite' ),
 				'db'    => __( 'Database only', 'apg-backup-suite' ),
 			) as $what => $label ) {
-				echo '<button type="submit" name="what" value="' . esc_attr( $what ) . '" class="button ' . ( 'full' === $what ? 'button-primary' : '' ) . '"' . disabled( ! $dest || $status['running'], true, false ) . '>' . esc_html( $label ) . '</button> ';
+				echo '<button type="submit" name="what" value="' . esc_attr( $what ) . '" class="button ' . ( 'full' === $what ? 'button-primary' : '' ) . '"' . disabled( ! $dest || $status['blocked'], true, false ) . '>' . esc_html( $label ) . '</button> ';
 			}
 			echo '</form>';
 		}

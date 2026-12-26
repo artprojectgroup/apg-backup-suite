@@ -203,7 +203,7 @@
 				box.querySelector( '.apg-backup-cancel' ).hidden      = ! r.data.running;
 				box.querySelector( '.apg-backup-running' ).textContent = r.data.text;
 				box.querySelector( '.apg-backup-last' ).textContent    = r.data.last;
-				Array.prototype.forEach.call( box.querySelectorAll( '.apg-backup-actions button' ), function ( b ) { b.disabled = r.data.running; } );
+				Array.prototype.forEach.call( box.querySelectorAll( '.apg-backup-actions button' ), function ( b ) { b.disabled = r.data.blocked; } );
 				if ( wasRunning && ! r.data.running ) {
 					window.location.reload();
 				}
