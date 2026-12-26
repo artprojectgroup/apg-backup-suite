@@ -69,7 +69,7 @@ final class APG_Backup_Informes {
 		}
 		if ( $failed ) {
 			$lines[] = '';
-			$lines[] = __( 'Error:', 'apg-backup-suite' ) . ' ' . APG_Backup_Textos::error( $job['error'], $job['error'] );
+			$lines[] = __( 'Error:', 'apg-backup-suite' ) . ' ' . APG_Backup_Textos::failure( $job['error'] );
 			$causes  = APG_Backup_Diagnostico::causes( array( isset( $job['state']['run'] ) ? $job['state']['run'] : '', $job['id'] ), (string) $job['error'] );
 			if ( $causes ) {
 				$lines[] = '';

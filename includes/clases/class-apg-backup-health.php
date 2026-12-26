@@ -154,7 +154,7 @@ final class APG_Backup_Health {
 			'label'       => __( 'Last job', 'apg-backup-suite' ),
 			'tab'         => 'activity',
 			'status'      => is_array( $job ) && 'failed' === $job['status'] ? 'recommended' : 'good',
-			'description' => is_array( $job ) ? APG_Backup_Textos::error( $job['error'], $job['error'] ) : '',
+			'description' => is_array( $job ) ? APG_Backup_Textos::failure( $job['error'] ) : '',
 		);
 
 		$checks[] = array(

@@ -255,6 +255,10 @@ final class APG_Backup_Tabla_Actividad extends WP_List_Table {
 			return '';
 		}
 		$out = '<dl class="apg-backup-details">';
+		// The message is the text of the code: what was logged says which file or table, and why.
+		if ( ! empty( $context['code'] ) && APG_Backup_Textos::log_message( (string) $item->message, $context ) !== (string) $item->message ) {
+			$out .= '<dt>' . esc_html__( 'Technical detail', 'apg-backup-suite' ) . '</dt><dd>' . esc_html( (string) $item->message ) . '</dd>';
+		}
 		foreach ( APG_Backup_Textos::log_details( $context ) as $label => $value ) {
 			$out .= '<dt>' . esc_html( $label ) . '</dt><dd>' . esc_html( $value ) . '</dd>';
 		}

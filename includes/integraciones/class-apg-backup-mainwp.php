@@ -276,7 +276,7 @@ final class APG_Backup_MainWP {
 				'type'     => isset( $done['type'] ) ? (string) $done['type'] : '',
 				'status'   => isset( $done['status'] ) ? (string) $done['status'] : '',
 				'finished' => (int) ( isset( $done['finished'] ) ? $done['finished'] : ( isset( $done['updated'] ) ? $done['updated'] : 0 ) ),
-				'error'    => $failed ? APG_Backup_Textos::error( isset( $done['error'] ) ? (string) $done['error'] : '', '' ) : '',
+				'error'    => $failed ? APG_Backup_Textos::failure( isset( $done['error'] ) ? (string) $done['error'] : '' ) : '',
 			);
 		}
 

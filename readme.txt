@@ -4,7 +4,7 @@ Donate link: https://artprojectgroup.com/shop/donation
 Tags: backup, incremental backup, restore, google drive, dropbox
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 0.1.13
+Stable tag: 0.1.14
 Requires PHP: 7.4
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -127,6 +127,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 5. Emergency restorer, without WordPress.
 
 == Changelog ==
+= 0.1.14 =
+* Errors: every job that fails says why in plain words on every screen, in the e-mails and in MainWP, instead of an internal code or nothing; the activity adds the technical detail.
+
 = 0.1.13 =
 * Notice of the switch from another backup plugin: its links and buttons are laid out well on every screen, also on Updates.
 
@@ -185,6 +188,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 * Initial release.
 
 == Upgrade Notice ==
+= 0.1.14 =
+Every job that fails says why in plain words, also in MainWP.
+
 = 0.1.13 =
 The notice of the switch from another backup plugin looks right on every screen.
 

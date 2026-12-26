@@ -630,7 +630,7 @@ final class APG_Backup_Copias {
 			}
 			$out['last'] = sprintf( isset( $texts[ $last['status'] ] ) ? $texts[ $last['status'] ] : $texts['done'], $ago );
 			if ( 'failed' === $last['status'] ) {
-				$out['last'] .= ' ' . APG_Backup_Textos::error( $last['error'], '' );
+				$out['last'] .= ' ' . APG_Backup_Textos::failure( $last['error'] );
 			}
 		}
 		return $out;

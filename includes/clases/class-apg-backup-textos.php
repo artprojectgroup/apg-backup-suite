@@ -174,8 +174,41 @@ final class APG_Backup_Textos {
 			'step_cut'                    => __( 'Stopped: the server ends each step before it is done, always at the same place. The activity says at which file or table. Lower the seconds per step in Settings, or ask your hosting to allow longer PHP requests.', 'apg-backup-suite' ),
 			'no_progress'                 => __( 'Stopped: it repeated the same step for more than an hour without moving on. The activity says at which file or table. Check the destination with "Test" and start it again.', 'apg-backup-suite' ),
 			'php_error'                   => __( 'An unexpected error stopped it: see the activity.', 'apg-backup-suite' ),
+			'anonymize_failed'            => __( 'Some tables could not be anonymized and keep their personal data. The activity says which ones.', 'apg-backup-suite' ),
+			'bad_key'                     => __( 'The key of the backups on the destination is not valid.', 'apg-backup-suite' ),
+			'bad_path'                    => __( 'A file has a path that cannot be used. The activity says which one.', 'apg-backup-suite' ),
+			'catalog_write'               => __( 'The list of backups cannot be saved in the database of this website. The activity gives the reason.', 'apg-backup-suite' ),
+			'corrupt_file'                => __( 'A file of the backup is damaged on the destination. The activity says which one. Make a new backup.', 'apg-backup-suite' ),
+			'corrupt_table'               => __( 'A table of the backup is not as it should be and cannot be restored. The activity says which one.', 'apg-backup-suite' ),
+			'db_read'                     => __( 'A table of the database cannot be read. The activity says which one: repair it and try again.', 'apg-backup-suite' ),
+			'db_write'                    => __( 'A table of the database cannot be changed. The activity says which one and why.', 'apg-backup-suite' ),
+			'destination_busy'            => __( 'The destination is busy and does not accept more requests now. Try again later.', 'apg-backup-suite' ),
+			'destination_type'            => __( 'The kind of that destination is not known to this version of the plugin.', 'apg-backup-suite' ),
+			'disk_read'                   => __( 'A file of this server cannot be read. The activity says which one: check its permissions.', 'apg-backup-suite' ),
+			'no_curl'                     => __( 'PHP on this server does not have the cURL extension, which this destination needs. Ask your hosting to enable it.', 'apg-backup-suite' ),
+			'no_database'                 => __( 'The database of this website cannot be reached.', 'apg-backup-suite' ),
+			'no_sodium'                   => __( 'PHP on this server does not have the sodium extension, and without it backups cannot be made. Ask your hosting to enable it.', 'apg-backup-suite' ),
+			'not_encrypted'               => __( 'Those backups are not encrypted.', 'apg-backup-suite' ),
+			'repository_exists'           => __( 'There are already backups on that destination.', 'apg-backup-suite' ),
+			'repository_old'              => __( 'Those backups were made by a development version of APG Backup Suite, in a format it no longer reads. Empty the folder of the destination and make a new backup.', 'apg-backup-suite' ),
+			'restart_file'                => __( 'The working file of a restored file was cut several times. Start the restore again.', 'apg-backup-suite' ),
+			'path'                        => __( 'That folder cannot be used: write an absolute path.', 'apg-backup-suite' ),
+			'refused'                     => __( 'A filter of this website refused a file, so it was not written.', 'apg-backup-suite' ),
+			'state_write'                 => __( 'The progress of the job cannot be saved in the database of this website. The activity gives the reason.', 'apg-backup-suite' ),
+			'unknown_phase'               => __( 'The job has a step that this version of the plugin does not know. Start it again.', 'apg-backup-suite' ),
 		);
 		return isset( $texts[ $code ] ) ? $texts[ $code ] : $fallback;
+	}
+
+	/**
+	 * Why a job failed, always in the words of the user: a code with no text of its own sends to
+	 * the activity instead of showing the code (or nothing, in MainWP).
+	 *
+	 * @param string $code Code of the error of the job.
+	 * @return string '' when there was none.
+	 */
+	public static function failure( $code ) {
+		return '' === (string) $code ? '' : self::error( (string) $code, self::error( 'php_error' ) );
 	}
 
 	/**
