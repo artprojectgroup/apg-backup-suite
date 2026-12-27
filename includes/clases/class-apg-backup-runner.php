@@ -142,6 +142,8 @@ final class APG_Backup_Runner {
 		add_action( 'wp_ajax_' . self::AJAX, array( __CLASS__, 'ajax' ) );
 		add_action( 'wp_ajax_nopriv_' . self::AJAX, array( __CLASS__, 'ajax' ) );
 		add_action( 'wp_loaded', array( __CLASS__, 'tend' ) );
+		// After the plugins that replace the cron of WordPress: they answer first.
+		add_filter( 'pre_unschedule_event', array( __CLASS__, 'gone' ), PHP_INT_MAX, 4 );
 	}
 
 	/**
@@ -385,6 +387,28 @@ final class APG_Backup_Runner {
 		wp_cache_delete( 'alloptions', 'options' );
 		wp_cache_delete( 'cron', 'options' );
 		return $pre;
+	}
+
+	/**
+	 * An event of ours that WordPress is about to take away and is no longer there. wp-cron.php goes
+	 * through the list it read when it began, and meanwhile a step asked for by the website itself
+	 * has taken the event away and scheduled the next one. With its old list, WordPress wrote it
+	 * whole and the next step was lost until revive(); with the new one there was nothing to write
+	 * and it noted «could_not_set» in the error log. So: read the list again, and if the event is
+	 * gone it is already done.
+	 *
+	 * @param mixed  $pre       What the filter got (null: nobody has answered).
+	 * @param int    $timestamp Time of the event.
+	 * @param string $hook      Hook of the event.
+	 * @param array  $args      Its arguments.
+	 * @return mixed The same, or true if the event is gone.
+	 */
+	public static function gone( $pre, $timestamp, $hook, $args ) {
+		if ( null !== $pre || 0 !== strpos( (string) $hook, 'apg_backup_' ) ) {
+			return $pre;
+		}
+		self::reread_cron( null );
+		return wp_get_scheduled_event( $hook, $args, $timestamp ) ? null : true;
 	}
 
 	/**

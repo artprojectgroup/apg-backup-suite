@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: APG Backup Suite\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/apg-backup-suite\n"
-"POT-Creation-Date: 2026-12-27T11:18:45+00:00\n"
+"POT-Creation-Date: 2026-12-27T14:29:02+00:00\n"
 "PO-Revision-Date: 2026-12-07T10:00:00+00:00\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -3605,12 +3605,12 @@ msgstr ""
 "Esas partes de la copia ya no están en ningún destino: %s. Vuelve a añadir "
 "el destino que las tiene o vuelve a leer la lista."
 
-#: includes/clases/class-apg-backup-runner.php:212
+#: includes/clases/class-apg-backup-runner.php:214
 msgid "Unknown type of job."
 msgstr "Tipo de tarea desconocido."
 
-#: includes/clases/class-apg-backup-runner.php:225
-#: includes/clases/class-apg-backup-runner.php:235
+#: includes/clases/class-apg-backup-runner.php:227
+#: includes/clases/class-apg-backup-runner.php:237
 #: includes/clases/class-apg-backup-textos.php:136
 msgid ""
 "Another backup or restore is running. Wait for it to finish or cancel it."
