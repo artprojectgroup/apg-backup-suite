@@ -182,9 +182,15 @@ final class APG_Backup_Destinos {
 		// Every step of a job is a new request, and opening the repository read its configuration
 		// from the destination each time: on a slow FTP server that took the whole step and the
 		// backup never moved on. Within a job it is read once and kept here.
-		$cache = 'config:' . $dest['id'];
-		$raw   = null;
-		if ( ! empty( $state['repo'] ) ) {
+		//
+		// Only for the address it was read from: when the folder or the server of the destination
+		// was changed while the first backup ran, the job went on in the new one, with the ID kept
+		// here. What had gone up stayed in the old folder, and every backup after it took it for
+		// sent (seen on several real sites: always the same files missing).
+		$cache   = 'config:' . $dest['id'];
+		$address = md5( (string) wp_json_encode( array( $dest['type'], $dest['config'] ) ) );
+		$raw     = null;
+		if ( ! empty( $state['repo'] ) && (string) APG_Backup_State::get( 'address:' . $dest['id'], '' ) === $address ) {
 			$kept = (string) APG_Backup_State::get( $cache, '' );
 			$conf = '' === $kept ? null : json_decode( $kept, true );
 			if ( is_array( $conf ) && isset( $conf['id'] ) && $conf['id'] === $state['repo'] ) {
@@ -195,6 +201,9 @@ final class APG_Backup_Destinos {
 			$repo = self::repository( $dest, false, $raw );
 		} catch ( APG_Backup_Error $e ) {
 			if ( null === $raw ) {
+				if ( 'no_repository' === $e->codigo() && ! empty( $state['repo'] ) ) {
+					throw new APG_Backup_Error( 'destination_changed', 'A destination of this job was changed while it ran.' );
+				}
 				throw $e;
 			}
 			// What was kept no longer opens it (a new passphrase): read from the destination.
@@ -204,11 +213,12 @@ final class APG_Backup_Destinos {
 		if ( isset( $state['crypt'] ) ) {
 			$repo->write_as( $state['crypt'] );
 		}
-		if ( null === $raw || $raw !== $repo->config_json() ) {
-			APG_Backup_State::set( $cache, $repo->config_json() );
-		}
 		if ( ! empty( $state['repo'] ) && $repo->id() !== $state['repo'] ) {
 			throw new APG_Backup_Error( 'destination_changed', 'A destination of this job was changed while it ran.' );
+		}
+		if ( null === $raw || $raw !== $repo->config_json() ) {
+			APG_Backup_State::set( $cache, $repo->config_json() );
+			APG_Backup_State::set( 'address:' . $dest['id'], $address );
 		}
 		return $repo;
 	}

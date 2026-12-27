@@ -24,12 +24,65 @@ final class APG_Backup_Informes {
 	}
 
 	/**
-	 * Sends the report of a job, if it has to.
+	 * A row of the activity in one line, in the language of the e-mail. What the destination or
+	 * the server answered is kept as it came, after it.
+	 *
+	 * @param object $row Row.
+	 * @return string
+	 */
+	private static function log_line( $row ) {
+		$context = json_decode( (string) $row->context, true );
+		$context = is_array( $context ) ? $context : array();
+		$text    = APG_Backup_Textos::log_message( (string) $row->message, $context );
+		if ( ! empty( $context['code'] ) && $text !== $row->message ) {
+			$text .= ' [' . $row->message . ']';
+		}
+		unset( $context['code'] );
+		$data = array();
+		foreach ( APG_Backup_Textos::log_details( $context ) as $label => $value ) {
+			$data[] = $label . ': ' . $value;
+		}
+		return $text . ( $data ? ' (' . implode( '; ', $data ) . ')' : '' );
+	}
+
+	/**
+	 * Switches to the language of who receives the e-mails, when it is a user of the website who
+	 * chose one: a website in another language wrote to its administrator in that one.
+	 *
+	 * @return bool Whether it switched: then restore_previous_locale() after it.
+	 */
+	private static function speak() {
+		$to     = APG_Backup_Settings::get( 'report_email' );
+		$to     = trim( current( explode( ',', $to ? $to : (string) get_site_option( 'admin_email' ) ) ) );
+		$user   = is_email( $to ) ? get_user_by( 'email', $to ) : false;
+		$locale = $user ? (string) $user->locale : '';
+		return '' !== $locale && determine_locale() !== $locale && switch_to_locale( $locale );
+	}
+
+	/**
+	 * Sends the report of a job, if it has to, in the language of who receives it.
 	 *
 	 * @param array $job Job.
 	 * @return bool Whether an e-mail was sent.
 	 */
 	public static function send( array $job ) {
+		$switched = self::speak();
+		try {
+			return self::report( $job );
+		} finally {
+			if ( $switched ) {
+				restore_previous_locale();
+			}
+		}
+	}
+
+	/**
+	 * Writes and sends the report of a job, if it has to.
+	 *
+	 * @param array $job Job.
+	 * @return bool Whether an e-mail was sent.
+	 */
+	private static function report( array $job ) {
 		if ( 'backup' === $job['type'] && 'done' === $job['status'] ) {
 			update_site_option( 'apg_backup_ultima_ok', time() );
 		}
@@ -128,7 +181,7 @@ final class APG_Backup_Informes {
 			$lines[] = '';
 			$lines[] = __( 'Warnings and errors:', 'apg-backup-suite' );
 			foreach ( $rows as $row ) {
-				$lines[] = '- ' . self::redact( $row->message . ( $row->context ? ' ' . $row->context : '' ) );
+				$lines[] = '- ' . self::redact( self::log_line( $row ) );
 			}
 		}
 

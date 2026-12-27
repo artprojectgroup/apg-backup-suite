@@ -302,7 +302,16 @@ final class APG_Backup_Restaurador {
 		}
 		if ( (int) $cur['bytes'] < $size ) {
 			$len  = min( self::PIEZA, $size - (int) $cur['bytes'] );
-			$data = $repo->destino()->get_range( $cur['where'], (int) $cur['bytes'], $len );
+			try {
+				$data = $repo->destino()->get_range( $cur['where'], (int) $cur['bytes'], $len );
+			} catch ( APG_Backup_Error $e ) {
+				// Most destinations say the same of a file that is not there and of a cut: asked
+				// for its size, one that answers tells them apart, and it is not tried for hours.
+				if ( $e->temporal() && null === $repo->destino()->size( $cur['where'] ) ) {
+					throw new APG_Backup_Error( 'object_missing', 'A file of the backup is not on the destination: ' . $cur['where'] );
+				}
+				throw $e;
+			}
 			if ( strlen( $data ) !== $len ) {
 				throw new APG_Backup_Error( 'object_missing', 'A file of the backup is not whole on the destination: ' . $cur['where'] );
 			}

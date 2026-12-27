@@ -142,6 +142,52 @@ final class APG_Backup_Volcado {
 	}
 
 	/**
+	 * The values of a row written by inserts(), as they are in the file. By hand: a regular
+	 * expression stops at the limits of PHP with a value of several megabytes (the answers some
+	 * plugins keep in their logs), and a sound table came out damaged.
+	 *
+	 * @param string $line Row, from its parenthesis.
+	 * @return array Values. Those read so far when the row is not well formed.
+	 */
+	private static function tokens( $line ) {
+		$out = array();
+		$at  = 1;
+		$len = strlen( $line );
+		while ( $at < $len ) {
+			$end = $at;
+			if ( "'" === $line[ $at ] ) {
+				++$end;
+				while ( true ) {
+					$end += strcspn( $line, "'\\", $end );
+					if ( $end >= $len ) {
+						return array(); // The text never ends.
+					}
+					if ( "'" === $line[ $end ] ) {
+						break;
+					}
+					$end += 2; // A backslash and what it escapes.
+				}
+				++$end;
+			} elseif ( 'NULL' === substr( $line, $at, 4 ) ) {
+				$end += 4;
+			} elseif ( '0x' === substr( $line, $at, 2 ) ) {
+				$end += 2 + strspn( $line, '0123456789abcdef', $at + 2 );
+			} else {
+				return array();
+			}
+			$out[] = substr( $line, $at, $end - $at );
+			if ( ')' === substr( $line, $end, 1 ) ) {
+				return $out;
+			}
+			if ( ',' !== substr( $line, $end, 1 ) ) {
+				return array();
+			}
+			$at = $end + 1;
+		}
+		return array();
+	}
+
+	/**
 	 * The rows of a file of rows written by inserts().
 	 *
 	 * @param string $sql     Content of the file.
@@ -169,12 +215,12 @@ final class APG_Backup_Volcado {
 			if ( '' === $line || '(' !== $line[0] ) {
 				continue;
 			}
-			preg_match_all( "/NULL|0x[0-9a-f]+|'(?:[^'\\\\]++|\\\\.)*+'/s", $line, $m );
-			if ( count( $m[0] ) !== (int) $columns ) {
+			$tokens = self::tokens( $line );
+			if ( count( $tokens ) !== (int) $columns ) {
 				throw new APG_Backup_Error( 'corrupt_table', 'A row of the backup does not have the columns of its table.' );
 			}
 			$row = array();
-			foreach ( $m[0] as $token ) {
+			foreach ( $tokens as $token ) {
 				if ( 'NULL' === $token ) {
 					$row[] = null;
 				} elseif ( "'" === $token[0] ) {

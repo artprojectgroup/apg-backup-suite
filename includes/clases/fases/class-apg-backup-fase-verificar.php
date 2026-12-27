@@ -139,6 +139,7 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 			'bytes'    => $v['bytes'],
 			'known'    => isset( $v['known'] ) ? $v['known'] : 0,
 			'problems' => $v['problems'],
+			'resend'   => isset( $v['resend'] ) ? $v['resend'] : 0,
 		);
 		APG_Backup_State::set( APG_Backup_Prueba::ESTADO, $result );
 		$state['stats'] = array_diff_key( $result, array_flip( array( 'problems', 'snapshot', 'finished' ) ) );
@@ -149,6 +150,7 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 				array(
 					'snapshot' => $result['snapshot'],
 					'problems' => count( $v['problems'] ),
+					'resend'   => isset( $v['resend'] ) ? $v['resend'] : 0,
 				),
 				$state['run']
 			);
@@ -292,6 +294,36 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 	}
 
 	/**
+	 * Notes a piece that cannot be read, with the reason in the activity, and has the next backup
+	 * send it again. Every one, also those that no longer fit in the list of problems.
+	 *
+	 * @param APG_Backup_Repositorio $repo   Repository.
+	 * @param APG_Backup_Error       $e      Failure.
+	 * @param array                  $v      State of the test.
+	 * @param string                 $what   File or table.
+	 * @param string                 $remote Path on the destination.
+	 * @param string                 $since  Run that uploaded it.
+	 * @return void
+	 */
+	private function bad( APG_Backup_Repositorio $repo, APG_Backup_Error $e, array &$v, $what, $remote, $since ) {
+		// One that only failed to be read now may be sound: it is not sent again for that.
+		if ( ! $e->temporal() && '' !== $since && APG_Backup_Catalogo::lost( $repo->id(), $remote, $since ) ) {
+			$v['resend'] = isset( $v['resend'] ) ? $v['resend'] + 1 : 1;
+		}
+		if ( isset( $v['doubt'] ) && count( $v['problems'] ) < 10 ) {
+			APG_Backup_Log::add(
+				'warning',
+				'A piece of the backup is not right on the destination',
+				array(
+					'what'  => $what,
+					'error' => $e->getMessage(),
+				)
+			);
+		}
+		$this->problem( $v, $what, 'object_missing' === $e->codigo() ? 'missing' : 'damaged' );
+	}
+
+	/**
 	 * Whether a failure is of the destination at this moment, and not of the backup: the piece is
 	 * read again later, as any other job does, instead of being noted as damaged (seen on real
 	 * sites, with the NAS not answering for a while). When the same piece fails three times and
@@ -355,7 +387,7 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 				throw $e;
 			}
 			wp_delete_file( $v['cur']['tmp'] );
-			$this->problem( $v, $file[0], 'object_missing' === $e->codigo() ? 'missing' : 'damaged' );
+			$this->bad( $repo, $e, $v, $file[0], APG_Backup_Repositorio::file_path( $file[0] ), isset( $file[5] ) ? (string) $file[5] : '' );
 			return true;
 		}
 		if ( ! $whole ) {
@@ -386,10 +418,12 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 			return true;
 		}
 		$columns = count( (array) $t['columns'] );
-		try {
-			$count = count( $files );
-			while ( $v['k'] < $count ) {
-				$sql = APG_Backup_Volcado::read( $repo, $t['table'], $files[ $v['k'] ], APG_Backup_Restaurador::moves( $repo, $v ) );
+		$count   = count( $files );
+		$sound   = empty( $v['broken'] );
+		while ( $v['k'] < $count ) {
+			$piece = $files[ $v['k'] ];
+			try {
+				$sql = APG_Backup_Volcado::read( $repo, $t['table'], $piece, APG_Backup_Restaurador::moves( $repo, $v ) );
 				if ( 0 === $v['k'] ) {
 					// The same checks a restore makes: a structure it would refuse fails the test.
 					$create = APG_Backup_Volcado::create_of( $sql );
@@ -398,18 +432,29 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 				} else {
 					APG_Backup_Volcado::rows( $sql, $columns );
 				}
-				++$v['objects'];
 				$v['bytes'] += strlen( $sql );
-				++$v['k'];
-				if ( $v['k'] < $count && microtime( true ) >= $deadline ) {
-					return false;
+			} catch ( APG_Backup_Error $e ) {
+				if ( self::later( $repo, $e, $v, $t['table'] ) ) {
+					throw $e;
 				}
+				if ( $sound ) {
+					$this->bad( $repo, $e, $v, $t['table'], $piece[0], $piece[1] );
+				} elseif ( ! $e->temporal() && APG_Backup_Catalogo::lost( $repo->id(), $piece[0], $piece[1] ) ) {
+					$v['resend'] = isset( $v['resend'] ) ? $v['resend'] + 1 : 1;
+				}
+				// The table is one problem, but the rest of its files is read too: the next backup
+				// has to send again every one that is missing, not only the first.
+				$sound       = false;
+				$v['broken'] = true;
 			}
-		} catch ( APG_Backup_Error $e ) {
-			if ( self::later( $repo, $e, $v, $t['table'] ) ) {
-				throw $e;
+			++$v['objects'];
+			++$v['k'];
+			if ( $v['k'] < $count && microtime( true ) >= $deadline ) {
+				return false;
 			}
-			$this->problem( $v, $t['table'], 'object_missing' === $e->codigo() ? 'missing' : 'damaged' );
+		}
+		unset( $v['broken'] );
+		if ( ! $sound ) {
 			return true;
 		}
 		++$v['tables'];

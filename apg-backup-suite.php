@@ -1,7 +1,7 @@
 <?php
 /*
 Plugin Name: APG Backup Suite
-Version: 0.1.16
+Version: 0.1.17
 Plugin URI: https://wordpress.org/plugins/apg-backup-suite/
 Description: Truly incremental backups of files and database to a folder of the server, FTP, Google Drive, Dropbox or Amazon S3, with an emergency restorer that works even when WordPress does not start.
 Author URI: https://artprojectgroup.es/
@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Define constants.
 define( 'APG_BACKUP_DIRECCION', plugin_basename( __FILE__ ) );
-define( 'APG_BACKUP_VERSION', '0.1.16' );
+define( 'APG_BACKUP_VERSION', '0.1.17' );
 // Version of the tables and working files of the plugin. The plugin version does not change until
 // a release, so updates of the tables follow this number instead: raise it whenever a table changes.
 define( 'APG_BACKUP_ESQUEMA', 8 );
@@ -58,6 +58,22 @@ function apg_backup_lang_dir_for_domain( $path, $domain ) {
 	return $path;
 }
 add_filter( 'lang_dir_for_domain', 'apg_backup_lang_dir_for_domain', 10, 2 );
+
+/**
+ * Spanish for the other languages of Spain and the Spanish of other countries, as long as there is
+ * no translation of their own: a website in Catalan got its e-mails and screens in English.
+ *
+ * @param string $file   File of the translation.
+ * @param string $domain Text domain being loaded.
+ * @return string
+ */
+function apg_backup_lang_fallback( $file, $domain ) {
+	if ( 'apg-backup-suite' !== $domain || ! preg_match( '/apg-backup-suite-(ca|gl|eu|ast|arg|oci|bal|es)(_\w+)?\.(mo|l10n\.php)$/', (string) $file ) || is_file( $file ) || is_file( preg_replace( '/\.mo$/', '.l10n.php', $file ) ) ) {
+		return $file;
+	}
+	return APG_BACKUP_PATH . 'languages/apg-backup-suite-es_ES.mo';
+}
+add_filter( 'load_textdomain_mofile', 'apg_backup_lang_fallback', 10, 2 );
 
 /**
  * Language the texts of this plugin are being shown in. Not determine_locale(): another plugin

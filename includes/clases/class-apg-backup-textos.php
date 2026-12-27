@@ -296,6 +296,8 @@ final class APG_Backup_Textos {
 			'UpdraftPlus restore started'                  => __( 'Restore of a backup of UpdraftPlus started', 'apg-backup-suite' ),
 			'UpdraftPlus restore finished'                 => __( 'Restore of a backup of UpdraftPlus finished', 'apg-backup-suite' ),
 			'Restore test found problems'                  => __( 'Restore test found problems', 'apg-backup-suite' ),
+			'A piece of the backup is not right on the destination' => __( 'A piece of the backup is not right on the destination', 'apg-backup-suite' ),
+			'The first backup after the switch did not pass its test: the old plugin stays on' => __( 'The first backup after the switch did not pass its test: the old plugin stays on', 'apg-backup-suite' ),
 			'The test reads again what it found wrong'     => __( 'The test reads again what it found wrong', 'apg-backup-suite' ),
 			'No backup before the update: another job is running' => __( 'No backup before the update: another job is running', 'apg-backup-suite' ),
 			'The job gives way to a more urgent one and goes on after it' => __( 'The job gives way to a more urgent one and goes on after it', 'apg-backup-suite' ),
@@ -372,6 +374,8 @@ final class APG_Backup_Textos {
 			'zips'              => __( 'Zip files', 'apg-backup-suite' ),
 			'database'          => __( 'Database', 'apg-backup-suite' ),
 			'refused'           => __( 'Files refused by a filter', 'apg-backup-suite' ),
+			'resend'            => __( 'Sent again by the next backup', 'apg-backup-suite' ),
+			'error'             => __( 'Error', 'apg-backup-suite' ),
 			'origin'            => __( 'Origin', 'apg-backup-suite' ),
 		);
 		$out    = array();

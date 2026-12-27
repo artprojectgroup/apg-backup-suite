@@ -261,12 +261,14 @@ final class APG_Backup_Fase_Retener implements APG_Backup_Fase {
 				$data = $repo->destino()->get_contents( $row[0] );
 				if ( null === $data ) {
 					++$missing;
+					APG_Backup_Catalogo::lost( $repo->id(), $row[0], $row[3] ); // The next backup sends it again.
 				} elseif ( 0 === strpos( $row[0], 'database/' ) ) {
 					if ( preg_match( '#^database/([^/]+)/([^/]+)\.sql\.gz(\.crypt)?$#', $row[0], $m ) ) {
 						$repo->open_db( $data, $m[1], $m[2], ! empty( $m[3] ) );
 					}
 				} elseif ( '' !== $row[2] && sha1( $data ) !== $row[2] ) {
 					++$damaged;
+					APG_Backup_Catalogo::lost( $repo->id(), $row[0], $row[3] );
 				}
 			} catch ( APG_Backup_Error $e ) {
 				if ( $e->temporal() ) {
@@ -276,6 +278,7 @@ final class APG_Backup_Fase_Retener implements APG_Backup_Fase {
 					return;
 				}
 				++$damaged;
+				APG_Backup_Catalogo::lost( $repo->id(), $row[0], $row[3] );
 			}
 		}
 		APG_Backup_State::set( 'verified:' . $repo->id(), array( time(), $missing, $damaged ) );

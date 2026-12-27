@@ -228,6 +228,22 @@ final class APG_Backup_Catalogo {
 	}
 
 	/**
+	 * Forgets a version of the mirror that is not on the destination, or not as it was sent: the
+	 * next backup sends it again. Without this the catalogue went on taking it for sent, and every
+	 * later backup came out broken too. Only while the mirror still has that very version.
+	 *
+	 * @param string $repo   Repository.
+	 * @param string $remote Path on the destination.
+	 * @param string $since  Run that uploaded it.
+	 * @return bool Whether it was there.
+	 */
+	public static function lost( $repo, $remote, $since ) {
+		global $wpdb;
+		$t = self::tables();
+		return (bool) $wpdb->query( $wpdb->prepare( "DELETE FROM {$t['mirror']} WHERE repo = %s AND path_hash = %s AND since = %s", $repo, self::key( $remote ), $since ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+	}
+
+	/**
 	 * Notes moves of a run.
 	 *
 	 * @param string $repo    Repository.
@@ -438,15 +454,15 @@ final class APG_Backup_Catalogo {
 	 * @param string $repo Repository.
 	 * @param int    $n    How many.
 	 * @param int    $max  Biggest size.
-	 * @return array List of array( remote, size, hash ).
+	 * @return array List of array( remote, size, hash, since ).
 	 */
 	public static function sample( $repo, $n, $max ) {
 		global $wpdb;
 		$t    = self::tables();
-		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT remote, size, hash FROM {$t['mirror']} WHERE repo = %s AND size <= %d ORDER BY RAND() LIMIT %d", $repo, $max, $n ), ARRAY_N ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT remote, size, hash, since FROM {$t['mirror']} WHERE repo = %s AND size <= %d ORDER BY RAND() LIMIT %d", $repo, $max, $n ), ARRAY_N ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
 		$out  = array();
 		foreach ( $rows as $r ) {
-			$out[] = array( (string) $r[0], (int) $r[1], (string) $r[2] );
+			$out[] = array( (string) $r[0], (int) $r[1], (string) $r[2], (string) $r[3] );
 		}
 		return $out;
 	}

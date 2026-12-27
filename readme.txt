@@ -4,7 +4,7 @@ Donate link: https://artprojectgroup.com/shop/donation
 Tags: backup, incremental backup, restore, google drive, dropbox
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 0.1.16
+Stable tag: 0.1.17
 Requires PHP: 7.4
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -127,6 +127,13 @@ No. The backups go from your website to your destination directly. For Google Dr
 5. Emergency restorer, without WordPress.
 
 == Changelog ==
+= 0.1.17 =
+* Destinations: changing the folder or the server of a destination while a backup runs now stops that backup, instead of leaving half of it in each folder and every later backup incomplete.
+* Restore test: what it finds missing or damaged is sent again by the next backup, which comes out whole; the activity says what is wrong with each piece.
+* Restore test: a file that is not on the destination is noted at once, without trying for hours, and tables with values of several megabytes are no longer taken for damaged.
+* E-mails: warnings now come in the language of the e-mail, which is that of whoever receives it when that user has chosen one.
+* Languages: websites in Catalan, Galician, Basque and the Spanish of other countries show the plugin in Spanish, no longer in English.
+
 = 0.1.16 =
 * Conversion of old backups: scheduled backups, those after changes and those asked for by hand no longer wait for it to end; it is set aside and goes on afterwards.
 
@@ -194,6 +201,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 * Initial release.
 
 == Upgrade Notice ==
+= 0.1.17 =
+Backups with missing files repair themselves with the next backup.
+
 = 0.1.16 =
 Backups are made on time also while old backups are converted.
 
