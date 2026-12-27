@@ -182,6 +182,18 @@ final class APG_Backup_Programador {
 	}
 
 	/**
+	 * When a backup due at a time can start: one already due, out of the hours of the settings,
+	 * waits for them, and the screens said «as soon as possible».
+	 *
+	 * @param int $when Timestamp.
+	 * @return int Timestamp.
+	 */
+	public static function in_hours( $when ) {
+		$wait = $when <= time() ? APG_Backup_Runner::window_wait( 'scheduled' ) : 0;
+		return $wait ? time() + $wait : (int) $when;
+	}
+
+	/**
 	 * When a part is due next.
 	 *
 	 * @param int $last  Last successful backup of that part (0: never).
@@ -234,7 +246,14 @@ final class APG_Backup_Programador {
 	public static function done( array $job ) {
 		// A backup before an update, or one sent to another website, is not the backup of the
 		// schedule: it did not go to the destinations of every day.
-		if ( 'backup' !== $job['type'] || 'done' !== $job['status'] || in_array( isset( $job['state']['reason'] ) ? $job['state']['reason'] : '', array( 'before-update', 'migration' ), true ) ) {
+		if ( 'backup' !== $job['type'] || 'done' !== $job['status'] ) {
+			return;
+		}
+		if ( in_array( isset( $job['state']['reason'] ) ? $job['state']['reason'] : '', array( 'before-update', 'migration' ), true ) ) {
+			// It counts for the rest before a backup after changes: on a real site one
+			// began two seconds after the backup before an update.
+			$ended = empty( $job['finished'] ) ? time() : (int) $job['finished'];
+			APG_Backup_State::set( 'last_apart', array( $ended, max( 0, $ended - (int) $job['started'] ) ) );
 			return;
 		}
 		// The schedule counts from the start of a backup; what is shown, from its end: one that

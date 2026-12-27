@@ -300,7 +300,7 @@ final class APG_Backup_MainWP {
 			if ( null === $when ) {
 				continue;
 			}
-			$when = max( time(), (int) $when );
+			$when = max( time(), APG_Backup_Programador::in_hours( (int) $when ) );
 			$next = null === $next ? $when : min( $next, $when );
 		}
 

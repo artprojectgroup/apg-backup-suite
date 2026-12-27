@@ -213,7 +213,8 @@ final class APG_Backup_Runner {
 			return false;
 		}
 		$job = self::current();
-		return 'convert' !== $job['type'] || ! self::yields( $job ) || APG_Backup_State::get( self::OPTION_PARKED ) || self::cancelled( $job );
+		// Nor a scheduled backup that only waits for its hours: start() sets it aside for any job.
+		return ( 'convert' !== $job['type'] && ! self::waits_window( $job ) ) || ! self::yields( $job ) || APG_Backup_State::get( self::OPTION_PARKED ) || self::cancelled( $job );
 	}
 
 	/**
@@ -532,7 +533,7 @@ final class APG_Backup_Runner {
 	 */
 	public static function idle_since() {
 		$job = self::current();
-		if ( ! $job || 'running' !== $job['status'] || ! empty( $job['retries'] ) || self::window_wait( isset( $job['state']['args']['reason'] ) ? (string) $job['state']['args']['reason'] : '' ) ) {
+		if ( ! $job || 'running' !== $job['status'] || ! empty( $job['retries'] ) || self::hours_wait( $job ) ) {
 			return 0;
 		}
 		$load = APG_Backup_State::get( 'load_now' );
@@ -612,7 +613,7 @@ final class APG_Backup_Runner {
 		if ( is_array( $load ) && isset( $load[1] ) && $load[0] === $job['id'] && $load[1] > time() - MINUTE_IN_SECONDS ) {
 			return false;
 		}
-		return ! self::window_wait( isset( $job['state']['args']['reason'] ) ? (string) $job['state']['args']['reason'] : '' );
+		return ! self::hours_wait( $job );
 	}
 
 	/**
@@ -854,6 +855,34 @@ final class APG_Backup_Runner {
 	}
 
 	/**
+	 * Seconds until a job goes on, out of the hours of the settings (0 = it does not wait for
+	 * them). Seen on real sites: a scheduled backup caught by the end of its hours with only the old
+	 * backups left to delete kept the place until midnight, and no backup after changes was made in
+	 * all day.
+	 *
+	 * - With everything on the destination, it ends: only its list and the old backups are left.
+	 * - With backups after changes, those already work at any hour, and this one keeps them from
+	 *   being made: it ends too, unless it is the first one, which can take days.
+	 *
+	 * @param array $job Job.
+	 * @return int
+	 */
+	public static function hours_wait( array $job ) {
+		if ( ! isset( $job['type'] ) || 'backup' !== $job['type'] ) {
+			return 0;
+		}
+		$wait = self::window_wait( isset( $job['state']['args']['reason'] ) ? (string) $job['state']['args']['reason'] : '' );
+		if ( ! $wait || empty( $job['steps'] ) ) {
+			return $wait;
+		}
+		$phase = isset( $job['phases'], $job['phase'], $job['phases'][ (int) $job['phase'] ] ) ? (string) $job['phases'][ (int) $job['phase'] ] : '';
+		if ( in_array( $phase, array( 'finish', 'retain', 'next' ), true ) ) {
+			return 0;
+		}
+		return $wait;
+	}
+
+	/**
 	 * Seconds a step has to wait before working (0 = it works now).
 	 *
 	 * - A scheduled backup works only in the hours of the settings (a window that crosses midnight,
@@ -868,15 +897,12 @@ final class APG_Backup_Runner {
 		if ( 'backup' !== $job['type'] ) {
 			return 0;
 		}
-		$s    = APG_Backup_Settings::all();
-		$args = isset( $job['state']['args'] ) ? $job['state']['args'] : array();
-
-		$window = self::window_wait( isset( $args['reason'] ) ? (string) $args['reason'] : '' );
+		$window = self::hours_wait( $job );
 		if ( $window ) {
 			return $window;
 		}
 
-		$max = (int) $s['max_load'];
+		$max = (int) APG_Backup_Settings::get( 'max_load' );
 		// A value that is not one of the list is what the screen shows: not checked. On
 		// a real shop a 2 had reached the database (from where is not known), the
 		// screen said «Do not check», and every job waited up to an hour above «2%».

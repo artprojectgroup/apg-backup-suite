@@ -211,6 +211,7 @@ final class APG_Backup_Admin_Inicio {
 				$next[ $label ] = __( 'only by hand', 'apg-backup-suite' );
 				continue;
 			}
+			$when           = APG_Backup_Programador::in_hours( $when );
 			$next[ $label ] = $when <= time()
 				? __( 'as soon as possible', 'apg-backup-suite' )
 				/* translators: 1: date and time, 2: time from now */

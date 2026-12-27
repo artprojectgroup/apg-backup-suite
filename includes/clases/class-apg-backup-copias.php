@@ -563,8 +563,15 @@ final class APG_Backup_Copias {
 				);
 			}
 			// The last step did nothing but wait: they come once a minute.
-			$load = APG_Backup_State::get( 'load_now' );
-			if ( is_array( $load ) && isset( $load[3] ) && $load[0] === $job['id'] && $load[1] > time() - APG_Backup_Runner::WAIT_SHOWN && $load[1] > (int) $job['updated'] ) {
+			$load  = APG_Backup_State::get( 'load_now' );
+			$hours = APG_Backup_Runner::hours_wait( $job );
+			if ( $hours ) {
+				$out['text'] .= ' ' . sprintf(
+					/* translators: %s: time of the day */
+					__( 'It is waiting for the hours of the settings: it goes on at %s.', 'apg-backup-suite' ),
+					wp_date( get_option( 'time_format' ), time() + $hours )
+				);
+			} elseif ( is_array( $load ) && isset( $load[3] ) && $load[0] === $job['id'] && $load[1] > time() - APG_Backup_Runner::WAIT_SHOWN && $load[1] > (int) $job['updated'] ) {
 				$out['text'] .= ' ' . sprintf(
 					/* translators: 1: load of the server, 2: limit of the settings */
 					__( 'It is waiting now: the load of the server is %1$d%%, above the limit of %2$d%%.', 'apg-backup-suite' ),
