@@ -501,7 +501,7 @@ final class APG_Backup_Copias {
 					/* translators: 1: time running, 2: files checked */
 					__( 'Restore test running (%1$s): %2$d files checked.', 'apg-backup-suite' ),
 					human_time_diff( (int) $job['started'] ),
-					isset( $job['state']['v']['files'] ) ? (int) $job['state']['v']['files'] : 0
+					( isset( $job['state']['v']['files'] ) ? (int) $job['state']['v']['files'] : 0 ) + ( isset( $job['state']['v']['wrong'] ) ? (int) $job['state']['v']['wrong'] : 0 )
 				);
 				return $out + array( 'last' => '' );
 			}

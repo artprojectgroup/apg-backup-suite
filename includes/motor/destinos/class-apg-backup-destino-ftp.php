@@ -568,16 +568,32 @@ final class APG_Backup_Destino_Ftp implements APG_Backup_Destino {
 		// Where a resumed download lands in the local stream depends on PHP: from 8.3 at $offset (the
 		// gap is kept on disk by php://temp, not in memory), up to 8.2 at its start. Measured with
 		// 7.4, 8.2, 8.3, 8.4 and 8.5 against the same server.
+		$why = '';
 		$mem = fopen( 'php://temp/maxmemory:1048576', 'w+b' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- A stream in memory.
 		$ret = $this->with_data(
-			function ( $c ) use ( $mem, $path, $offset, &$conn ) {
+			function ( $c ) use ( $mem, $path, $offset, &$conn, &$why ) {
 				$conn = $c;
 				ftruncate( $mem, 0 );
 				rewind( $mem );
 				$r = @ftp_nb_fget( $c, $mem, $path, FTP_BINARY, (int) $offset ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Reported below.
-				return FTP_FAILED === $r ? false : $r;
+				if ( FTP_FAILED !== $r ) {
+					return $r;
+				}
+				$why = self::reason();
+				try {
+					return $this->size_of( $path ) < 0 ? 'gone' : false;
+				} catch ( APG_Backup_Error $e ) {
+					return false; // The connection was cut: tried again on a new one.
+				}
 			}
 		);
+		// Not there, said by the server itself: neither tried again nor a new session for the next
+		// file. A test with thousands of files missing took hours that way (seen on real sites),
+		// at several seconds each, and the backups waited for it.
+		if ( 'gone' === $ret ) {
+			fclose( $mem ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Memory.
+			throw new APG_Backup_Error( 'destination_read', 'The file cannot be read from the FTP server: ' . $remote . $why, true );
+		}
 		$ret = false === $ret ? FTP_FAILED : $ret;
 		// With what was asked for already here, the transfer is still let finish if little is left
 		// (a whole file read to its end, which is how a restore and its test read): cutting it

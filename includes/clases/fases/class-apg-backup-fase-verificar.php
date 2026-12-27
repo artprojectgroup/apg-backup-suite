@@ -387,6 +387,10 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 				throw $e;
 			}
 			wp_delete_file( $v['cur']['tmp'] );
+			// Checked too, for the status: with thousands missing it looked stopped.
+			if ( ! isset( $v['doubt'] ) ) {
+				$v['wrong'] = isset( $v['wrong'] ) ? $v['wrong'] + 1 : 1;
+			}
 			$this->bad( $repo, $e, $v, $file[0], APG_Backup_Repositorio::file_path( $file[0] ), isset( $file[5] ) ? (string) $file[5] : '' );
 			return true;
 		}
