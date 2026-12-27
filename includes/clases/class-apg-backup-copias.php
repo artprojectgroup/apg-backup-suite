@@ -564,13 +564,15 @@ final class APG_Backup_Copias {
 			}
 			// The last step did nothing but wait: they come once a minute.
 			$load = APG_Backup_State::get( 'load_now' );
-			if ( is_array( $load ) && isset( $load[3] ) && $load[0] === $job['id'] && $load[1] > time() - 2 * MINUTE_IN_SECONDS && $load[1] > (int) $job['updated'] ) {
+			if ( is_array( $load ) && isset( $load[3] ) && $load[0] === $job['id'] && $load[1] > time() - APG_Backup_Runner::WAIT_SHOWN && $load[1] > (int) $job['updated'] ) {
 				$out['text'] .= ' ' . sprintf(
 					/* translators: 1: load of the server, 2: limit of the settings */
 					__( 'It is waiting now: the load of the server is %1$d%%, above the limit of %2$d%%.', 'apg-backup-suite' ),
 					(int) $load[2],
 					(int) $load[3]
 				);
+			} elseif ( APG_Backup_Runner::waits_turn( $job ) ) {
+				$out['text'] .= ' ' . __( 'It is waiting now for its turn: another website of this server is working.', 'apg-backup-suite' );
 			}
 		}
 		if ( is_array( $last ) && ! empty( $last['id'] ) ) {

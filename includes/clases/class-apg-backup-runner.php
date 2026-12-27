@@ -133,6 +133,25 @@ final class APG_Backup_Runner {
 	const LATE = 60;
 
 	/**
+	 * State: the turn of this website among those of its server, array( job, first time it had to
+	 * wait, last time it had to wait, last time it got it ). See turn().
+	 */
+	const OPTION_TURN = 'turn_wait';
+
+	/**
+	 * Seconds waiting for the turn after which a step queues for it instead of only looking, and
+	 * after which it works without it: nobody should hold it that long.
+	 */
+	const TURN_QUEUE = 120;
+	const TURN_MOST  = 7200;
+
+	/**
+	 * Seconds after which a wait (the load, the turn) is no longer said to go on. Many servers run
+	 * the scheduled tasks every five minutes: with two, the wait showed only now and then.
+	 */
+	const WAIT_SHOWN = 360;
+
+	/**
 	 * Registers the hooks.
 	 *
 	 * @return void
@@ -517,7 +536,7 @@ final class APG_Backup_Runner {
 			return 0;
 		}
 		$load = APG_Backup_State::get( 'load_now' );
-		if ( is_array( $load ) && isset( $load[1] ) && $load[0] === $job['id'] && $load[1] > time() - 2 * MINUTE_IN_SECONDS ) {
+		if ( self::waits_turn( $job ) || ( is_array( $load ) && isset( $load[1] ) && $load[0] === $job['id'] && $load[1] > time() - self::WAIT_SHOWN ) ) {
 			return 0;
 		}
 		$since = (int) $job['updated'];
@@ -581,6 +600,9 @@ final class APG_Backup_Runner {
 		}
 		$open = APG_Backup_State::get( self::OPTION_OPEN );
 		if ( APG_Backup_Settings::get( 'low_load' ) || ( is_array( $open ) && isset( $open[0] ) && $open[0] === $job['id'] ) ) {
+			return false;
+		}
+		if ( self::waits_turn( $job ) ) {
 			return false;
 		}
 		if ( 'backup' !== $job['type'] ) {
@@ -726,8 +748,12 @@ final class APG_Backup_Runner {
 		wp_clear_scheduled_hook( self::CRON_HOOK );
 		wp_schedule_single_event( time() + self::WATCHDOG + (int) APG_Backup_Settings::get( 'step_seconds' ), self::CRON_HOOK );
 
-		// Outside the hours of the scheduled backups, or with the server busy: wait, without work.
+		// Outside the hours of the scheduled backups, with the server busy, or while another website
+		// of the server has the turn: wait, without work.
 		$wait = $job && 'running' === $job['status'] ? self::wait( $job ) : 0;
+		if ( ! $wait && $job && 'running' === $job['status'] && ! self::turn( $job ) ) {
+			$wait = MINUTE_IN_SECONDS;
+		}
 		if ( $wait ) {
 			wp_clear_scheduled_hook( self::CRON_HOOK );
 			wp_schedule_single_event( time() + $wait, self::CRON_HOOK );
@@ -774,6 +800,7 @@ final class APG_Backup_Runner {
 				}
 			}
 		} finally {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::turn_name() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Named lock.
 			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Named lock.
 		}
 
@@ -883,6 +910,92 @@ final class APG_Backup_Runner {
 			}
 		}
 		return 0;
+	}
+
+	/**
+	 * Takes the turn of the server for a step. The websites of a server are accounts that see
+	 * nothing of each other, but they share its MySQL, and a named lock is one for all its users: only
+	 * one website of ours works at a time (seen on a real server: 16 at once, each within its limit
+	 * of load when it began, and MySQL restarted). It is held during the step, so it never stays
+	 * behind; between steps the one that works usually takes it again, and the first that has waited
+	 * for a while queues for it, so a backup of days does not leave the others without theirs.
+	 *
+	 * Backups asked for by hand or before an update or a restore, and the jobs somebody looks at,
+	 * take it if it is free and work anyway if it is not.
+	 *
+	 * @param array $job Job.
+	 * @return bool Whether the step may work.
+	 */
+	private static function turn( array $job ) {
+		global $wpdb;
+
+		// Before MySQL 5.7.5 a connection holds only one lock: this one would free that of the jobs.
+		if ( false === stripos( (string) $wpdb->db_server_info(), 'mariadb' ) && version_compare( (string) $wpdb->db_version(), '5.7.5', '<' ) ) {
+			return true;
+		}
+		/**
+		 * Whether the websites of the same server take turns to work.
+		 *
+		 * @param bool  $turns Whether they do.
+		 * @param array $job   Job.
+		 */
+		if ( ! apply_filters( 'apg_backup_turno_servidor', true, $job ) ) {
+			return true;
+		}
+		$reason = isset( $job['state']['args']['reason'] ) ? (string) $job['state']['args']['reason'] : '';
+		$waits  = 'backup' === $job['type'] ? in_array( $reason, array( 'scheduled', 'changes' ), true ) : in_array( $job['type'], array( 'verify', 'convert' ), true );
+		$state  = APG_Backup_State::get( self::OPTION_TURN );
+		$state  = is_array( $state ) && isset( $state[3] ) && $state[0] === $job['id'] ? $state : null;
+		$queue  = $waits && $state && time() - $state[1] >= self::TURN_QUEUE ? min( 30, (int) APG_Backup_Settings::get( 'step_seconds' ) + 5 ) : 0;
+		// Only one website queues at a time: whoever waits keeps its PHP in memory, and with all the
+		// crons of a server at the same minute that was every website of it. The rest look and leave.
+		$first = $queue && (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', self::turn_name() . '_q' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Named lock.
+		$got   = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', self::turn_name(), $first ? $queue : 0 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Named lock.
+		if ( $first ) {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::turn_name() . '_q' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Named lock.
+		}
+
+		// Null: this database has no named locks to share.
+		if ( null === $got || (int) $got || ! $waits ) {
+			if ( $state ) {
+				$state[3] = time();
+				APG_Backup_State::set( self::OPTION_TURN, $state );
+			}
+			return true;
+		}
+		if ( ! $state ) {
+			$state = array( $job['id'], time(), 0, 0 );
+			APG_Backup_Log::add( 'info', 'Another website of the server is working: the job waits for its turn', array(), $job['id'] );
+		} elseif ( time() - max( $state[1], $state[3] ) >= self::TURN_MOST ) {
+			APG_Backup_Log::add( 'warning', 'The turn of the server does not come: the job goes on without it', array(), $job['id'] );
+			$state[3] = time();
+			APG_Backup_State::set( self::OPTION_TURN, $state );
+			return true;
+		}
+		$state[2] = time();
+		APG_Backup_State::set( self::OPTION_TURN, $state );
+		return false;
+	}
+
+	/**
+	 * Whether a job is waiting for the turn of its server.
+	 *
+	 * @param array $job Job.
+	 * @return bool
+	 */
+	public static function waits_turn( array $job ) {
+		$state = APG_Backup_State::get( self::OPTION_TURN );
+		return is_array( $state ) && isset( $state[3] ) && $state[0] === $job['id'] && $state[2] > $state[3] && $state[2] > time() - self::WAIT_SHOWN;
+	}
+
+	/**
+	 * Name of the turn: the same for every website of a server, and another on each server that
+	 * shares a database server.
+	 *
+	 * @return string
+	 */
+	private static function turn_name() {
+		return 'apg_backup_turno_' . md5( function_exists( 'php_uname' ) ? (string) php_uname( 'n' ) : '' );
 	}
 
 	/**

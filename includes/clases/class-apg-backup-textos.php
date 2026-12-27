@@ -246,6 +246,8 @@ final class APG_Backup_Textos {
 			'The job was stopped: it did not move on' => __( 'The job was stopped: it did not move on', 'apg-backup-suite' ),
 			'The last step was cut halfway: the job goes on' => __( 'The last step was cut halfway: the job goes on', 'apg-backup-suite' ),
 			'The server is busy: the backup waits'         => __( 'The server is busy: the backup waits', 'apg-backup-suite' ),
+			'Another website of the server is working: the job waits for its turn' => __( 'Another website of the server is working: the job waits for its turn', 'apg-backup-suite' ),
+			'The turn of the server does not come: the job goes on without it' => __( 'The turn of the server does not come: the job goes on without it', 'apg-backup-suite' ),
 			'Phase finished'                               => __( 'Phase finished', 'apg-backup-suite' ),
 			'Backup prepared'                              => __( 'Backup prepared', 'apg-backup-suite' ),
 			'Files listed'                                 => __( 'Files listed', 'apg-backup-suite' ),

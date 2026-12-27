@@ -4,7 +4,7 @@ Donate link: https://artprojectgroup.com/shop/donation
 Tags: backup, incremental backup, restore, google drive, dropbox
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 0.1.18
+Stable tag: 0.1.19
 Requires PHP: 7.4
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -127,6 +127,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 5. Emergency restorer, without WordPress.
 
 == Changelog ==
+= 0.1.19 =
+* Server load: only one website of the same server works on its backups at a time; the others wait for their turn, and the status says so. Backups asked for by hand or before an update do not wait.
+
 = 0.1.18 =
 * Backups: the next step of a job is no longer lost when WordPress runs its scheduled tasks at the same time, and the notice «could_not_set» of `apg_backup_paso` no longer fills the error log.
 
@@ -204,6 +207,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 * Initial release.
 
 == Upgrade Notice ==
+= 0.1.19 =
+Only one website of the same server works on its backups at a time.
+
 = 0.1.18 =
 Backups no longer stop for a while when WordPress runs its scheduled tasks.
 
