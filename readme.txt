@@ -4,7 +4,7 @@ Donate link: https://artprojectgroup.com/shop/donation
 Tags: backup, incremental backup, restore, google drive, dropbox
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 0.1.22
+Stable tag: 0.1.23
 Requires PHP: 7.4
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -127,6 +127,10 @@ No. The backups go from your website to your destination directly. For Google Dr
 5. Emergency restorer, without WordPress.
 
 == Changelog ==
+= 0.1.23 =
+* A backup no longer asks the object cache (Redis) for anything halfway through a table: when that connection was lost, each step could be cut at the same place.
+* When a step is cut, the activity says what really ended it (memory, the object cache, another plugin) and whether it was reading, packing or sending the table; the failure e-mail gives that cause.
+
 = 0.1.22 =
 * Coming from another backup plugin: the old plugin is really deactivated once the first backup passes its test. Up to now it could be noted as deactivated and go on making its own backups; those websites are put right on their own, once.
 * Site Health and the home screen warn when another plugin also makes scheduled backups, and the last backup shown counts the one made before an update.
@@ -218,6 +222,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 * Initial release.
 
 == Upgrade Notice ==
+= 0.1.23 =
+A lost connection of the object cache (Redis) no longer cuts the backup of a table, and the activity says what ended a step.
+
 = 0.1.22 =
 The backup plugin you came from is really deactivated, also on websites where it had stayed on.
 

@@ -25,6 +25,7 @@ final class APG_Backup_Diagnostico {
 	private static function rules() {
 		return array(
 			'memory'      => array( array(), array( 'allowed memory size', 'out of memory' ), 'performance', '' ),
+			'cache'       => array( array(), array( 'object cache error', 'error establishing a redis connection' ), '', '' ),
 			'time'        => array( array( 'work_lost' ), array( 'maximum execution time' ), 'performance', '' ),
 			'disk'        => array( array( 'disk_full', 'disk_write', 'state_write', 'catalog_write', 'convert_space' ), array( 'no space left', 'disk quota exceeded' ), '', '' ),
 			'full'        => array( array( 'destination_full' ), array( 'insufficient storage', 'quota exceeded', 'storage quota', 'insufficient_space' ), 'retention', '' ),
@@ -52,6 +53,8 @@ final class APG_Backup_Diagnostico {
 		switch ( $key ) {
 			case 'memory':
 				return array( __( 'PHP ran out of memory.', 'apg-backup-suite' ), __( 'Ask your hosting to raise memory_limit (256 MB is enough for most websites), or make the steps shorter in Server load.', 'apg-backup-suite' ) );
+			case 'cache':
+				return array( __( 'The object cache of the website (Redis) failed and ended the step.', 'apg-backup-suite' ), __( 'Its connection was lost in the middle of the backup. Ask your hosting to check the Redis server and its time limits; the activity says the exact error.', 'apg-backup-suite' ) );
 			case 'time':
 				return array( __( 'The server cut a step before it finished.', 'apg-backup-suite' ), __( 'Make the steps shorter in Server load (30 seconds) and keep the light steps on. The next backup goes on where this one stopped.', 'apg-backup-suite' ) );
 			case 'disk':

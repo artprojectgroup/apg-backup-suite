@@ -2,14 +2,14 @@
 # This file is distributed under the GNU General Public License v3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: APG Backup Suite 0.1.22\n"
+"Project-Id-Version: APG Backup Suite 0.1.23\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/apg-backup-suite\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T17:53:21+00:00\n"
+"POT-Creation-Date: 2026-12-28T21:00:36+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: apg-backup-suite\n"
@@ -2036,190 +2036,198 @@ msgstr ""
 msgid "The rest (core, configuration, must-use plugins and other folders)"
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:54
+#: includes/clases/class-apg-backup-diagnostico.php:55
 msgid "PHP ran out of memory."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:54
+#: includes/clases/class-apg-backup-diagnostico.php:55
 msgid "Ask your hosting to raise memory_limit (256 MB is enough for most websites), or make the steps shorter in Server load."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:56
+#: includes/clases/class-apg-backup-diagnostico.php:57
+msgid "The object cache of the website (Redis) failed and ended the step."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:57
+msgid "Its connection was lost in the middle of the backup. Ask your hosting to check the Redis server and its time limits; the activity says the exact error."
+msgstr ""
+
+#: includes/clases/class-apg-backup-diagnostico.php:59
 msgid "The server cut a step before it finished."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:56
+#: includes/clases/class-apg-backup-diagnostico.php:59
 msgid "Make the steps shorter in Server load (30 seconds) and keep the light steps on. The next backup goes on where this one stopped."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:58
+#: includes/clases/class-apg-backup-diagnostico.php:61
 msgid "The disk of the server is full."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:58
+#: includes/clases/class-apg-backup-diagnostico.php:61
 msgid "Free space on the hosting (old backups of other plugins, logs, caches) or ask for more: the plugin needs room for a few blocks of work at a time."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:60
+#: includes/clases/class-apg-backup-diagnostico.php:63
 #: includes/clases/class-apg-backup-textos.php:74
 msgid "The destination is full."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:60
+#: includes/clases/class-apg-backup-diagnostico.php:63
 msgid "Free space on it, keep fewer backups in Retention, or give the destination a space limit."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:62
+#: includes/clases/class-apg-backup-diagnostico.php:65
 msgid "The certificate or the key of the destination cannot be checked."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:62
+#: includes/clases/class-apg-backup-diagnostico.php:65
 msgid "If the destination has a certificate of its own (a NAS), tick \"Accept a certificate that cannot be checked\" in it. If its key changed and nobody changed it, check that server before going on."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:64
+#: includes/clases/class-apg-backup-diagnostico.php:67
 msgid "The destination refused the user or the key."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:64
+#: includes/clases/class-apg-backup-diagnostico.php:67
 msgid "Enter the user and the password again, or connect the account again, in Destinations, and press Test."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:66
+#: includes/clases/class-apg-backup-diagnostico.php:69
 msgid "The destination does not answer."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:66
+#: includes/clases/class-apg-backup-diagnostico.php:69
 msgid "Check its address and port in Destinations and press Test. A NAS or a server of your own must let this server through its firewall, and some hostings block outgoing FTP."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:68
+#: includes/clases/class-apg-backup-diagnostico.php:71
 msgid "The passphrase is missing or is not right."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:68
+#: includes/clases/class-apg-backup-diagnostico.php:71
 msgid "Enter it in Destinations › Encryption: without the right one, the encrypted backups cannot be read."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:70
+#: includes/clases/class-apg-backup-diagnostico.php:73
 msgid "A table of the database cannot be read."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:70
+#: includes/clases/class-apg-backup-diagnostico.php:73
 msgid "Turn on \"Damaged tables\" in What to back up › Database, so that it is repaired before the backup, or repair it in the phpMyAdmin of your hosting."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:72
+#: includes/clases/class-apg-backup-diagnostico.php:75
 msgid "The database closed the connection."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:72
+#: includes/clases/class-apg-backup-diagnostico.php:75
 msgid "Its server cut a long query. Ask your hosting to raise max_allowed_packet and wait_timeout, or make the steps shorter in Server load."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:74
+#: includes/clases/class-apg-backup-diagnostico.php:77
 msgid "A piece of a backup is missing or damaged on the destination."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:74
+#: includes/clases/class-apg-backup-diagnostico.php:77
 msgid "Something deleted or changed files on the destination. Make a new backup, which copies again what is missing; the restore test says whether the older ones can still be restored."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:76
+#: includes/clases/class-apg-backup-diagnostico.php:79
 msgid "The server does not let PHP read or write a file."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:76
+#: includes/clases/class-apg-backup-diagnostico.php:79
 msgid "The folder named in the activity must be writable by the web server; check its permissions and the open_basedir limit of the hosting."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:78
+#: includes/clases/class-apg-backup-diagnostico.php:81
 msgid "The hosting lacks a function or an extension of PHP."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:78
+#: includes/clases/class-apg-backup-diagnostico.php:81
 msgid "Ask your hosting to turn it on (the activity says which one), or use another kind of destination."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:80
+#: includes/clases/class-apg-backup-diagnostico.php:83
 msgid "There is no destination turned on."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:80
+#: includes/clases/class-apg-backup-diagnostico.php:83
 msgid "Add one in Destinations, or turn on the one you have."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:82
+#: includes/clases/class-apg-backup-diagnostico.php:85
 msgid "Writing to or reading from the destination failed."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:82
+#: includes/clases/class-apg-backup-diagnostico.php:85
 msgid "It usually passes on its own, and the next backup tries again. If it keeps failing, press Test in Destinations; the activity says which file."
 msgstr ""
 
 #. translators: 1: name or address of a server, 2: port
-#: includes/clases/class-apg-backup-diagnostico.php:159
+#: includes/clases/class-apg-backup-diagnostico.php:162
 #, php-format
 msgid "Check the server (%1$s) and the port (%2$s)."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:160
+#: includes/clases/class-apg-backup-diagnostico.php:163
 msgid "On a NAS or a server of yours, open that port in the router and allow the IP address of this website in its firewall. Your hosting can tell you which address it goes out with."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:161
+#: includes/clases/class-apg-backup-diagnostico.php:164
 msgid "If everything is right there, ask the hosting of this website whether it blocks outgoing connections to that port."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:163
+#: includes/clases/class-apg-backup-diagnostico.php:166
 msgid "Check the address of the service, and try again in a few minutes: it may be down for a moment."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:171
+#: includes/clases/class-apg-backup-diagnostico.php:174
 msgid "There is no password or key saved in this destination: it is forgotten when the server, the port or the user change. Edit it, type it and save."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:173
+#: includes/clases/class-apg-backup-diagnostico.php:176
 msgid "Edit the destination, type the user and the password or key again, and save."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:175
+#: includes/clases/class-apg-backup-diagnostico.php:178
 msgid "Check on the server that this user can connect this way (FTP or SFTP), can write in the folder and is not blocked after several failed attempts."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:175
+#: includes/clases/class-apg-backup-diagnostico.php:178
 msgid "Check in the service that the key is still active and can read, write and delete there."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:178
+#: includes/clases/class-apg-backup-diagnostico.php:181
 msgid "Turn on FTPS (explicit TLS) on the server. If it does not have it, untick \"Encrypt the connection\" in the destination: the password then travels in clear."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:181
+#: includes/clases/class-apg-backup-diagnostico.php:184
 msgid "Write the server with the name its certificate was issued for, not with its IP address."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:182
+#: includes/clases/class-apg-backup-diagnostico.php:185
 msgid "If it is a NAS or a server of yours with a certificate of its own, tick \"Accept a certificate that cannot be checked\"."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:186
+#: includes/clases/class-apg-backup-diagnostico.php:189
 msgid "If you changed or reinstalled the server, edit the destination, tick \"Forget it\" in the key of the server and save. If nobody did, check the server first."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:191
+#: includes/clases/class-apg-backup-diagnostico.php:194
 msgid "Check that the folder is right, that the user can read, write and delete in it, and that there is free space."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:193
+#: includes/clases/class-apg-backup-diagnostico.php:196
 msgid "On a NAS or a server of yours, also open the ports of the passive mode of FTP in the router and the firewall, not only the main one."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:197
+#: includes/clases/class-apg-backup-diagnostico.php:200
 msgid "Edit the destination and connect the account again."
 msgstr ""
 
-#: includes/clases/class-apg-backup-diagnostico.php:200
+#: includes/clases/class-apg-backup-diagnostico.php:203
 msgid "Edit the destination and fill in what is missing."
 msgstr ""
 

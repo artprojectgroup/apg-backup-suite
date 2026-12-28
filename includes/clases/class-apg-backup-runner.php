@@ -548,6 +548,7 @@ final class APG_Backup_Runner {
 		return time() - $since >= self::STILL_TIME ? $since : 0;
 	}
 
+
 	/**
 	 * Takes up a running job whose next step is no longer scheduled. On a real site the event of the
 	 * watchdog vanished from the cron of WordPress (the cron array saved again by another request)
@@ -624,6 +625,25 @@ final class APG_Backup_Runner {
 	private static $inside = false;
 
 	/**
+	 * The last place noted in this step: the same one is not written again.
+	 *
+	 * @var string
+	 */
+	private static $at = '';
+
+	/**
+	 * Who ended the request from the website itself (wp_die), without an error of PHP.
+	 *
+	 * @var string
+	 */
+	private static $ended = '';
+
+	/**
+	 * Errors that end a request.
+	 */
+	const FATAL = array( E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR );
+
+	/**
 	 * Notes where the step is, and the error PHP ends the request with. A process that crashes
 	 * runs nothing more, so with no error noted the place is all there is to know.
 	 *
@@ -633,12 +653,37 @@ final class APG_Backup_Runner {
 		static $ready = false;
 
 		self::$inside = true;
+		self::$at     = '';
+		self::$ended  = '';
+
+		// After a fatal error, a silenced warning of whatever another plugin does on shutdown takes
+		// its place in error_get_last(), and the activity said that nothing had failed. From then
+		// on no warning is noted; until then everything goes on as it was.
+		$before = null;
+		$before = set_error_handler( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Only while the step runs, see unwatch().
+			static function () use ( &$before ) {
+				$last = error_get_last();
+				if ( $last && in_array( (int) $last['type'], self::FATAL, true ) ) {
+					return true;
+				}
+				return $before ? call_user_func_array( $before, func_get_args() ) : false;
+			}
+		);
 		if ( $ready ) {
 			return;
 		}
-		$ready                   = true;
+		$ready = true;
+
+		// Something of the website may end the request in the middle of a step with a page of its
+		// own, and PHP sees no error: the object cache of Redis does it when it loses its server.
+		foreach ( array( 'wp_die_ajax_handler', 'wp_die_json_handler', 'wp_die_handler' ) as $hook ) {
+			add_filter( $hook, array( __CLASS__, 'note_die' ), 9999 );
+		}
+		add_action( 'redis_object_cache_error', array( __CLASS__, 'note_cache' ), 10, 2 );
+
 		APG_Backup_Http::$rastro = static function ( $where ) {
-			if ( self::$inside ) {
+			if ( self::$inside && (string) $where !== self::$at ) {
+				self::$at = (string) $where;
 				APG_Backup_State::set(
 					self::OPTION_WHERE,
 					array(
@@ -654,16 +699,63 @@ final class APG_Backup_Runner {
 					return;
 				}
 				$error = error_get_last();
-				$fatal = $error && in_array( (int) $error['type'], array( E_ERROR, E_CORE_ERROR, E_COMPILE_ERROR ), true );
+				$fatal = $error && in_array( (int) $error['type'], self::FATAL, true );
+				$ended = '' === self::$ended ? 'exit' : self::$ended;
 				APG_Backup_State::set(
 					self::OPTION_WHERE,
 					(array) APG_Backup_State::get( self::OPTION_WHERE, array() ) + array(
-						'php'  => $fatal ? substr( strtok( (string) $error['message'], "\n" ), 0, 200 ) . ' (' . basename( (string) $error['file'] ) . ':' . (int) $error['line'] . ')' : 'exit',
-						'peak' => size_format( memory_get_peak_usage( true ) ),
+						'php'   => $fatal ? substr( strtok( (string) $error['message'], "\n" ), 0, 200 ) . ' (' . basename( (string) $error['file'] ) . ':' . (int) $error['line'] . ')' : $ended,
+						'peak'  => size_format( memory_get_peak_usage( true ) ),
+						'limit' => (string) ini_get( 'memory_limit' ),
 					)
 				);
 			}
 		);
+	}
+
+	/**
+	 * The step ended by itself: warnings are again of whoever had them.
+	 *
+	 * @return void
+	 */
+	private static function unwatch() {
+		if ( self::$inside ) {
+			self::$inside = false;
+			restore_error_handler();
+		}
+	}
+
+	/**
+	 * Notes what the website says when it ends the request in the middle of a step.
+	 *
+	 * @param callable $handler Who shows the message.
+	 * @return callable
+	 */
+	public static function note_die( $handler ) {
+		if ( ! self::$inside ) {
+			return $handler;
+		}
+		return static function ( $message, $title = '', $args = array() ) use ( $handler ) {
+			if ( '' === self::$ended ) {
+				$text        = is_wp_error( $message ) ? $message->get_error_message() : ( is_scalar( $message ) ? (string) $message : '' );
+				$text        = trim( (string) preg_replace( '/\s+/', ' ', wp_strip_all_tags( str_replace( '<', ' <', $text ) ) ) );
+				self::$ended = 'wp_die' . ( '' === $text ? '' : ': ' . mb_substr( $text, 0, 200 ) );
+			}
+			call_user_func( $handler, $message, $title, $args );
+		};
+	}
+
+	/**
+	 * Notes that the object cache lost its server, before it ends the request.
+	 *
+	 * @param mixed  $error   Exception.
+	 * @param string $message Its message.
+	 * @return void
+	 */
+	public static function note_cache( $error, $message = '' ) {
+		if ( self::$inside ) {
+			self::$ended = 'object cache error: ' . mb_substr( wp_strip_all_tags( (string) $message ), 0, 200 );
+		}
 	}
 
 	/**
@@ -794,9 +886,12 @@ final class APG_Backup_Runner {
 					}
 					APG_Backup_State::delete( self::OPTION_WHERE );
 					APG_Backup_State::set( self::OPTION_OPEN, array( $job['id'], time(), 0 ) );
+					// Read now, while the step begins: this option was first asked for after the long
+					// queries of a table, and an object cache that had hung up by then ended the step.
+					APG_Backup_Storage::base();
 					self::watch();
-					$job          = self::run_step( $job, (float) $budget );
-					self::$inside = false;
+					$job = self::run_step( $job, (float) $budget );
+					self::unwatch();
 					APG_Backup_State::delete( self::OPTION_OPEN );
 				}
 			}

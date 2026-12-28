@@ -626,6 +626,7 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 			if ( ! is_file( $e['sealed'] ) ) {
 				throw new APG_Backup_Error( 'work_lost', 'The working files of the backup are gone.' );
 			}
+			APG_Backup_Http::trace( 'table: ' . $t['table'] . ', block ' . $name . ': sending ' . size_format( $size ) );
 			if ( $size <= self::DE_UNA_VEZ ) {
 				$espejo->upload_contents( (string) file_get_contents( $e['sealed'] ), $remote ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Working file.
 			} elseif ( ! $espejo->upload( $e['sealed'], $remote, $e['up'], $deadline ) ) {
@@ -669,6 +670,7 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 		}
 		fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Working file.
 
+		APG_Backup_Http::trace( 'table: ' . $t['table'] . ', block ' . APG_Backup_Volcado::part_name( $e['k'], $e['part'] ) . ': reading' );
 		$rows = $this->read_rows( $t, $e );
 		if ( $rows ) {
 			$sql = APG_Backup_Volcado::inserts( $t['name'], $t['columns'], $t['binary'], $rows );
@@ -684,7 +686,8 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 
 		// A file of the block is complete: sealed, and uploaded in the next steps.
 		$name = APG_Backup_Volcado::part_name( $e['k'], $e['part'] );
-		$sql  = file_get_contents( $file, false, null, strlen( self::GUARDA ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Working file.
+		APG_Backup_Http::trace( 'table: ' . $t['table'] . ', block ' . $name . ': packing ' . size_format( $e['bytes'] ) );
+		$sql = file_get_contents( $file, false, null, strlen( self::GUARDA ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Working file.
 		if ( false === $sql ) {
 			throw new APG_Backup_Error( 'work_lost', 'The working files of the backup are gone.' );
 		}

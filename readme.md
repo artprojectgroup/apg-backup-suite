@@ -1,6 +1,6 @@
 # APG Backup Suite
 
-**Versión:** 0.1.22 · **Requiere:** WordPress 6.6, PHP 7.4 · **Licencia:** GPL v3 o posterior
+**Versión:** 0.1.23 · **Requiere:** WordPress 6.6, PHP 7.4 · **Licencia:** GPL v3 o posterior
 
 Copias de seguridad incrementales de verdad, de archivos y base de datos, a FTP, Amazon S3, Google Drive, Dropbox o una carpeta, con restaurador de emergencia.
 
@@ -98,6 +98,11 @@ Esta versión es para webs individuales. La completa copia y restaura redes, tam
 No. Las copias van de tu web a tu destino directamente. Con Google Drive y Dropbox, el servicio de conexión de Art Project Group solo le da a tu web sus tokens de acceso: nunca ve un archivo.
 
 ## Registro de cambios
+
+### 0.1.23
+
+* La copia ya no consulta la caché de objetos (Redis) a mitad de una tabla: si esa conexión se perdía, cada paso podía cortarse en el mismo punto.
+* Cuando un paso se corta, la actividad dice qué lo cortó de verdad (la memoria, la caché de objetos, otro plugin) y si estaba leyendo, empaquetando o enviando la tabla; el correo de fallo da esa causa.
 
 ### 0.1.22
 
