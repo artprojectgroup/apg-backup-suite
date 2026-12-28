@@ -4,7 +4,7 @@ Donate link: https://artprojectgroup.com/shop/donation
 Tags: backup, incremental backup, restore, google drive, dropbox
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 0.1.21
+Stable tag: 0.1.22
 Requires PHP: 7.4
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -127,6 +127,11 @@ No. The backups go from your website to your destination directly. For Google Dr
 5. Emergency restorer, without WordPress.
 
 == Changelog ==
+= 0.1.22 =
+* Coming from another backup plugin: the old plugin is really deactivated once the first backup passes its test. Up to now it could be noted as deactivated and go on making its own backups; those websites are put right on their own, once.
+* Site Health and the home screen warn when another plugin also makes scheduled backups, and the last backup shown counts the one made before an update.
+* The notice of a full disk no longer speaks of a restored file when what failed is a backup.
+
 = 0.1.21 =
 * Hours of the scheduled backups: one with only the old backups left to delete ends, instead of keeping its place until the next night, and the status and the dashboard say when a waiting backup goes on.
 
@@ -213,6 +218,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 * Initial release.
 
 == Upgrade Notice ==
+= 0.1.22 =
+The backup plugin you came from is really deactivated, also on websites where it had stayed on.
+
 = 0.1.21 =
 A scheduled backup caught by the end of its hours no longer keeps its place all day.
 

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: APG Backup Suite\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/apg-backup-suite\n"
-"POT-Creation-Date: 2026-12-27T19:10:58+00:00\n"
+"POT-Creation-Date: 2026-12-28T17:53:21+00:00\n"
 "PO-Revision-Date: 2026-12-07T10:00:00+00:00\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -900,7 +900,7 @@ msgstr "Cancelar"
 #: includes/clases/class-apg-backup-admin-asistente.php:178
 #: includes/clases/class-apg-backup-destinos.php:48
 #: includes/clases/relevo/class-apg-backup-relevo-origen.php:535
-#: includes/clases/relevo/class-apg-backup-relevo-updraft.php:373
+#: includes/clases/relevo/class-apg-backup-relevo-updraft.php:375
 msgid "Folder of this server"
 msgstr "Carpeta de este servidor"
 
@@ -1238,7 +1238,7 @@ msgstr ""
 #: includes/clases/class-apg-backup-admin.php:111
 #: includes/clases/class-apg-backup-help.php:114
 #: includes/clases/class-apg-backup-help.php:142
-#: includes/clases/class-apg-backup-relevo.php:549
+#: includes/clases/class-apg-backup-relevo.php:640
 msgid "Destinations"
 msgstr "Destinos"
 
@@ -1295,7 +1295,7 @@ msgid "Receives"
 msgstr "Recibe"
 
 #: includes/clases/class-apg-backup-admin-destinos.php:164
-#: includes/clases/class-apg-backup-health.php:168
+#: includes/clases/class-apg-backup-health.php:207
 msgid "Encryption"
 msgstr "Cifrado"
 
@@ -1442,7 +1442,7 @@ msgid "What you can try"
 msgstr "Qué puedes probar"
 
 #: includes/clases/class-apg-backup-admin-destinos.php:324
-#: includes/clases/class-apg-backup-relevo.php:551
+#: includes/clases/class-apg-backup-relevo.php:642
 msgid "Close"
 msgstr "Cerrar"
 
@@ -1597,7 +1597,7 @@ msgstr "Hay una tarea en marcha."
 
 #: includes/clases/class-apg-backup-admin-inicio.php:78
 #: includes/clases/class-apg-backup-admin-inicio.php:165
-#: includes/clases/class-apg-backup-health.php:121
+#: includes/clases/class-apg-backup-health.php:152
 #: includes/clases/class-apg-backup-help.php:110
 msgid "Last backup"
 msgstr "Última copia"
@@ -2067,7 +2067,7 @@ msgstr "Haciendo una copia antes de la actualización…"
 
 #: includes/clases/class-apg-backup-copias.php:67
 #: includes/clases/class-apg-backup-copias.php:82
-#: includes/clases/class-apg-backup-habilidades.php:158
+#: includes/clases/class-apg-backup-habilidades.php:159
 #: includes/clases/class-apg-backup-textos.php:137
 msgid "Add a destination for the backups first."
 msgstr "Añade primero un destino para las copias."
@@ -2775,21 +2775,48 @@ msgstr "Las copias de APG Backup Suite necesitan tu atención"
 msgid "Open APG Backup Suite"
 msgstr "Abrir APG Backup Suite"
 
-#: includes/clases/class-apg-backup-health.php:80
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-health.php:92
+#, php-format
+msgid "The only backup is the one made before an update, %s ago."
+msgstr "La única copia es la que se hizo antes de actualizar, hace %s."
+
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-health.php:92
+msgid "No backup has been made yet."
+msgstr "Todavía no se ha hecho ninguna copia."
+
+#. translators: 1: time ago, 2: time ago
+#: includes/clases/class-apg-backup-health.php:96
+#, php-format
+msgid ""
+"The last backup was %1$s ago, not counting the one made before an update, "
+"%2$s ago."
+msgstr ""
+"La última copia fue hace %1$s, sin contar la que se hizo antes de "
+"actualizar, hace %2$s."
+
+#. translators: %s: time ago
+#: includes/clases/class-apg-backup-health.php:99
+#, php-format
+msgid "The last backup was %s ago."
+msgstr "La última copia fue hace %s."
+
+#: includes/clases/class-apg-backup-health.php:111
 #: includes/clases/class-apg-backup-tabla-copias.php:479
 #: includes/clases/class-apg-backup-textos.php:331
 msgid "Destination"
 msgstr "Destino"
 
-#: includes/clases/class-apg-backup-health.php:83
+#: includes/clases/class-apg-backup-health.php:114
 msgid "There is no destination: no backup is being made."
 msgstr "No hay destino: no se está haciendo ninguna copia."
 
-#: includes/clases/class-apg-backup-health.php:90
+#: includes/clases/class-apg-backup-health.php:121
 msgid "PHP sodium extension"
 msgstr "Extensión sodium de PHP"
 
-#: includes/clases/class-apg-backup-health.php:93
+#: includes/clases/class-apg-backup-health.php:124
 msgid ""
 "PHP on this server does not have the sodium extension: backups run very "
 "slowly and big files may never be copied. Enable it in the control panel of "
@@ -2801,22 +2828,26 @@ msgstr ""
 "en el panel de control de tu alojamiento (entre las extensiones de la "
 "versión de PHP) o pide a su soporte técnico que la active."
 
-#. translators: %s: time ago
-#: includes/clases/class-apg-backup-health.php:126
+#: includes/clases/class-apg-backup-health.php:161
+msgid "Another backup plugin"
+msgstr "Otro plugin de copias"
+
+#. translators: %s: names of plugins
+#: includes/clases/class-apg-backup-health.php:165
 #, php-format
-msgid "The last backup was %s ago."
-msgstr "La última copia fue hace %s."
+msgid ""
+"Scheduled backups are also being made by %s: twice the load on the server "
+"and twice the space. Deactivate it in Plugins if you do not need it."
+msgstr ""
+"También hace copias programadas %s: el doble de carga en el servidor y el "
+"doble de espacio. Desactívalo en Plugins si no lo necesitas."
 
-#: includes/clases/class-apg-backup-health.php:127
-msgid "No backup has been made yet."
-msgstr "Todavía no se ha hecho ninguna copia."
-
-#: includes/clases/class-apg-backup-health.php:133
+#: includes/clases/class-apg-backup-health.php:172
 msgid "Job running"
 msgstr "Trabajo en marcha"
 
 #. translators: %s: time without moving on
-#: includes/clases/class-apg-backup-health.php:137
+#: includes/clases/class-apg-backup-health.php:176
 #, php-format
 msgid ""
 "The job that is running has not moved on for %s: see the activity, or cancel "
@@ -2825,12 +2856,12 @@ msgstr ""
 "El trabajo en marcha no avanza desde hace %s: mira la actividad, o cancélalo "
 "y empiézalo de nuevo."
 
-#: includes/clases/class-apg-backup-health.php:144
+#: includes/clases/class-apg-backup-health.php:183
 msgid "Scheduled tasks"
 msgstr "Tareas programadas"
 
 #. translators: %s: time without running
-#: includes/clases/class-apg-backup-health.php:148
+#: includes/clases/class-apg-backup-health.php:187
 #, php-format
 msgid ""
 "The scheduled tasks of WordPress have not run for %s, so the backups do not "
@@ -2841,15 +2872,15 @@ msgstr ""
 "las copias no empiezan a su hora. Crea en el panel de tu alojamiento un cron "
 "que abra wp-cron.php cada 5 minutos, o revisa el que haya."
 
-#: includes/clases/class-apg-backup-health.php:154
+#: includes/clases/class-apg-backup-health.php:193
 msgid "Last job"
 msgstr "Último trabajo"
 
-#: includes/clases/class-apg-backup-health.php:161
+#: includes/clases/class-apg-backup-health.php:200
 msgid "Passwords and keys"
 msgstr "Contraseñas y claves"
 
-#: includes/clases/class-apg-backup-health.php:164
+#: includes/clases/class-apg-backup-health.php:203
 msgid ""
 "The passwords saved can no longer be read (the secret keys of wp-config.php "
 "changed, or wp-content/apg-claves/claves.php is missing): enter again the "
@@ -2859,7 +2890,7 @@ msgstr ""
 "secretas de wp-config.php o falta wp-content/apg-claves/claves.php): vuelve "
 "a introducir la contraseña de cada destino y después la frase de paso."
 
-#: includes/clases/class-apg-backup-health.php:173
+#: includes/clases/class-apg-backup-health.php:212
 msgid ""
 "The backups are not encrypted: whoever has access to a destination can read "
 "the personal data in them."
@@ -3524,7 +3555,7 @@ msgid "There are no backups to test yet."
 msgstr "Aún no hay copias que probar."
 
 #. translators: 1: names of plugins, 2: number of destinations.
-#: includes/clases/class-apg-backup-relevo.php:513
+#: includes/clases/class-apg-backup-relevo.php:604
 #, php-format
 msgid ""
 "APG Backup Suite brought the settings of %1$s: schedule, retention, what is "
@@ -3540,7 +3571,7 @@ msgstr[1] ""
 "se copia, informes y %2$d destinos."
 
 #. translators: %s: names of destinations.
-#: includes/clases/class-apg-backup-relevo.php:516
+#: includes/clases/class-apg-backup-relevo.php:607
 #, php-format
 msgid ""
 "Connect these clouds again with «Save and connect» in Destinations: their "
@@ -3550,7 +3581,7 @@ msgstr ""
 "permiso era del otro plugin. %s"
 
 #. translators: 1: names of plugins, 2: names of destinations.
-#: includes/clases/class-apg-backup-relevo.php:520
+#: includes/clases/class-apg-backup-relevo.php:611
 #, php-format
 msgid ""
 "These destinations were switched off in %1$s and came switched off too: "
@@ -3560,7 +3591,7 @@ msgstr ""
 "se les envía nada hasta que los actives en Destinos. %2$s"
 
 #. translators: %s: names of destinations.
-#: includes/clases/class-apg-backup-relevo.php:524
+#: includes/clases/class-apg-backup-relevo.php:615
 #, php-format
 msgid ""
 "These destinations use implicit FTPS (port 990), which PHP cannot use: they "
@@ -3570,13 +3601,13 @@ msgstr ""
 "quedan desactivados. %s"
 
 #. translators: %s: names of storages of the other plugin.
-#: includes/clases/class-apg-backup-relevo.php:528
+#: includes/clases/class-apg-backup-relevo.php:619
 #, php-format
 msgid "Storages with no equivalent here were not brought: %s."
 msgstr ""
 "No se han traído los almacenamientos que no tienen equivalente aquí: %s."
 
-#: includes/clases/class-apg-backup-relevo.php:532
+#: includes/clases/class-apg-backup-relevo.php:623
 msgid ""
 "There was no destination to bring: add one in Destinations and the first "
 "backup will be made there."
@@ -3585,7 +3616,7 @@ msgstr ""
 "se hará allí."
 
 #. translators: %s: names of plugins.
-#: includes/clases/class-apg-backup-relevo.php:538
+#: includes/clases/class-apg-backup-relevo.php:629
 #, php-format
 msgid ""
 "The first backup was made and passed its test, so %s has been deactivated."
@@ -3594,7 +3625,7 @@ msgstr ""
 "desactivado."
 
 #. translators: %s: names of plugins.
-#: includes/clases/class-apg-backup-relevo.php:541
+#: includes/clases/class-apg-backup-relevo.php:632
 #, php-format
 msgid ""
 "%s stays on until the first backup of APG Backup Suite is made and passes "
@@ -3603,7 +3634,7 @@ msgstr ""
 "%s sigue activo hasta que APG Backup Suite haga su primera copia y supere la "
 "prueba; entonces se desactiva solo."
 
-#: includes/clases/class-apg-backup-relevo.php:563
+#: includes/clases/class-apg-backup-relevo.php:654
 msgid "You are not allowed to do this."
 msgstr "No tienes permiso para hacer esto."
 
@@ -4509,11 +4540,13 @@ msgstr ""
 
 #: includes/clases/class-apg-backup-textos.php:146
 msgid ""
-"The disk of this server is full or over its quota: a restored file did not "
-"fit. The files in place were kept."
+"The disk of this server is full or over its quota, and a file did not fit. "
+"Free some space or ask your hosting for more, and try again. The files of "
+"the website were kept."
 msgstr ""
-"El disco de este servidor está lleno o ha superado su cuota: un archivo "
-"restaurado no cabía. Se han conservado los archivos que había."
+"El disco de este servidor está lleno o supera su cuota, y un archivo no ha "
+"cabido. Libera espacio o pide más a tu alojamiento, y vuelve a intentarlo. "
+"Los archivos de la web se han conservado."
 
 #: includes/clases/class-apg-backup-textos.php:147
 msgid ""
@@ -5370,12 +5403,12 @@ msgstr ""
 "la nube de WPMU DEV (para también la programación de Snapshot en su Hub)"
 
 #. translators: %s: name of the destination.
-#: includes/clases/relevo/class-apg-backup-relevo-updraft.php:349
+#: includes/clases/relevo/class-apg-backup-relevo-updraft.php:351
 #, php-format
 msgid "%s (from UpdraftPlus)"
 msgstr "%s (de UpdraftPlus)"
 
-#: includes/clases/relevo/class-apg-backup-relevo-updraft.php:407
+#: includes/clases/relevo/class-apg-backup-relevo-updraft.php:409
 msgid "Email"
 msgstr "Correo electrónico"
 

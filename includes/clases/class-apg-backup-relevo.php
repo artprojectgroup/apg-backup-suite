@@ -55,6 +55,9 @@ final class APG_Backup_Relevo {
 		add_action( self::CRON_HOOK, array( __CLASS__, 'check' ) );
 		add_action( 'apg_backup_trabajo_terminado', array( __CLASS__, 'after_job' ) );
 		add_action( 'admin_init', array( __CLASS__, 'retry_deactivate' ) );
+		// After the check of the schedule: a website nobody visits also lets the old plugin go.
+		add_action( APG_Backup_Programador::CRON_HOOK, array( __CLASS__, 'settle' ), 20 );
+		add_action( 'apg_backup_disparo', array( __CLASS__, 'settle' ), 20 );
 		add_action( 'apg_backup_destinos_cambiados', array( __CLASS__, 'switched_on' ) );
 		add_action( is_multisite() ? 'network_admin_notices' : 'admin_notices', array( __CLASS__, 'notice' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'style' ) );
@@ -409,14 +412,18 @@ final class APG_Backup_Relevo {
 	}
 
 	/**
-	 * Deactivates the old plugins, unless one is in the middle of a backup (then on a later
-	 * visit to the admin).
+	 * Deactivates the old plugins, unless one is in the middle of a backup (then settle() tries
+	 * again).
+	 *
+	 * Never inside a step: the light steps load only this plugin, and there the list of active
+	 * plugins has nothing else. Up to 0.1.21 the old plugin looked already off in them: it was
+	 * noted as deactivated and stayed on, making its backups beside the ones of this plugin.
 	 *
 	 * @return void
 	 */
 	public static function deactivate() {
 		$state = self::state();
-		if ( ! $state || 'deactivate' !== $state['phase'] ) {
+		if ( ! $state || 'deactivate' !== $state['phase'] || wp_doing_ajax() ) {
 			return;
 		}
 		$pending = false;
@@ -425,7 +432,26 @@ final class APG_Backup_Relevo {
 			if ( ! empty( $source['deactivated'] ) || ! class_exists( $class ) ) {
 				continue;
 			}
-			if ( ! $class::active() || $class::deactivate() ) {
+			$off = ! $class::active();
+			if ( ! $off && ! $class::busy() && time() - ( isset( $source['tried'] ) ? (int) $source['tried'] : 0 ) >= DAY_IN_SECONDS ) {
+				// Noted first: its own code runs here, and if it breaks the request the next try
+				// waits a day instead of breaking every scheduled task.
+				$state['sources'][ $name ]['tried'] = time();
+				self::save( $state );
+				try {
+					$off = $class::deactivate();
+				} catch ( Throwable $e ) {
+					APG_Backup_Log::add(
+						'warning',
+						'The old backup plugin could not be deactivated',
+						array(
+							'plugin' => $name,
+							'error'  => $e->getMessage(),
+						)
+					);
+				}
+			}
+			if ( $off ) {
 				$state['sources'][ $name ]['deactivated'] = true;
 				APG_Backup_Log::add( 'info', 'Old backup plugin deactivated', array( 'plugin' => $name ) );
 			} else {
@@ -433,23 +459,88 @@ final class APG_Backup_Relevo {
 			}
 		}
 		if ( ! $pending ) {
-			$state['phase'] = 'done';
-			$state['done']  = time();
+			$state['phase']   = 'done';
+			$state['done']    = time();
+			$state['settled'] = true;
 		}
 		self::save( $state );
 	}
 
 	/**
-	 * Tries again to deactivate an old plugin that was busy.
+	 * Tries again on a visit to the admin, where the scheduled tasks do not run.
 	 *
 	 * @return void
 	 */
 	public static function retry_deactivate() {
-		$state = self::state();
-		if ( $state && 'deactivate' === $state['phase'] && current_user_can( apg_backup_capacidad() ) ) {
-			self::deactivate();
+		if ( current_user_can( apg_backup_capacidad() ) ) {
+			self::settle();
 		}
 	}
+
+	/**
+	 * Deactivates the old plugin once the switch lets it go. A switch that an older version noted
+	 * as done without deactivating it (see deactivate()) is done now, once: whoever turns the old
+	 * plugin on again after this keeps it on.
+	 *
+	 * @return void
+	 */
+	public static function settle() {
+		$state = self::state();
+		if ( ! $state || wp_doing_ajax() || ( 'done' === $state['phase'] && ! empty( $state['settled'] ) ) ) {
+			return;
+		}
+		if ( 'done' === $state['phase'] ) {
+			$on = array();
+			foreach ( $state['sources'] as $name => $source ) {
+				if ( class_exists( $source['class'] ) && $source['class']::active() ) {
+					$on[] = $name;
+				}
+			}
+			if ( ! $on ) {
+				$state['settled'] = true;
+				self::save( $state );
+				return;
+			}
+			// The test passed days ago: the old plugin goes only if backups are still being made.
+			if ( time() - APG_Backup_Health::last_backup() > WEEK_IN_SECONDS ) {
+				return;
+			}
+			foreach ( $on as $name ) {
+				$state['sources'][ $name ]['deactivated'] = false;
+			}
+			$state['phase'] = 'deactivate';
+			// The sets it made meanwhile are still to be converted.
+			$state['again'] = true;
+			self::save( $state );
+		}
+		self::deactivate();
+	}
+
+	/**
+	 * Names of the backup plugins that go on making scheduled backups beside this one, when no
+	 * switch is under way: during a switch the old one stays on for a reason.
+	 *
+	 * @return string[]
+	 */
+	public static function doubled() {
+		$state = self::state();
+		if ( $state && ( 'done' !== $state['phase'] || empty( $state['settled'] ) ) ) {
+			return array();
+		}
+		$names = array();
+		foreach ( self::sources() as $class ) {
+			if ( ! class_exists( $class ) || ! $class::active() ) {
+				continue;
+			}
+			// One used only by hand, to move a website for example, bothers nobody.
+			$settings = $class::settings();
+			if ( ! empty( $settings['files_every'] ) || ! empty( $settings['db_every'] ) ) {
+				$names[] = $class::name();
+			}
+		}
+		return $names;
+	}
+
 
 	/**
 	 * Whether there is a notice of the switch to show to this user.

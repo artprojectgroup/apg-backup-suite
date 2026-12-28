@@ -254,6 +254,9 @@ final class APG_Backup_Programador {
 			// began two seconds after the backup before an update.
 			$ended = empty( $job['finished'] ) ? time() : (int) $job['finished'];
 			APG_Backup_State::set( 'last_apart', array( $ended, max( 0, $ended - (int) $job['started'] ) ) );
+			if ( 'before-update' === $job['state']['reason'] ) {
+				APG_Backup_State::set( 'last_before', $ended );
+			}
 			return;
 		}
 		// The schedule counts from the start of a backup; what is shown, from its end: one that

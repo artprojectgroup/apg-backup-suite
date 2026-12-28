@@ -110,13 +110,15 @@ final class APG_Backup_Relevo_Updraft {
 	}
 
 	/**
-	 * Whether UpdraftPlus is in the middle of a backup: it is never deactivated then.
+	 * Whether UpdraftPlus is in the middle of a backup: it is never deactivated then. A task to
+	 * go on with one that is more than a day late belongs to a backup that died: UpdraftPlus
+	 * leaves it behind, and it kept the switch waiting forever.
 	 *
 	 * @return bool
 	 */
 	public static function busy() {
-		foreach ( (array) _get_cron_array() as $hooks ) {
-			if ( isset( $hooks['updraft_backup_resume'] ) ) {
+		foreach ( (array) _get_cron_array() as $time => $hooks ) {
+			if ( isset( $hooks['updraft_backup_resume'] ) && (int) $time > time() - DAY_IN_SECONDS ) {
 				return true;
 			}
 		}

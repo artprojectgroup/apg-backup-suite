@@ -69,6 +69,37 @@ final class APG_Backup_Health {
 	}
 
 	/**
+	 * When the last backup ended or, from versions that did not note it, began (0 = never).
+	 * Without the ones before an update, which do not go to every destination.
+	 *
+	 * @return int
+	 */
+	public static function last_backup() {
+		return max( (int) APG_Backup_State::get( 'last_files', 0 ), (int) APG_Backup_State::get( 'last_db', 0 ), (int) APG_Backup_State::get( 'last_done', 0 ) );
+	}
+
+	/**
+	 * Text of the last backup, with the one made before an update when it is newer: without it
+	 * the screen said «4 days ago» while the list showed one of that same day.
+	 *
+	 * @param int $last When the last backup was (0 = never).
+	 * @return string
+	 */
+	private static function last_text( $last ) {
+		$before = (int) APG_Backup_State::get( 'last_before', 0 );
+		if ( ! $last ) {
+			/* translators: %s: time ago */
+			return $before ? sprintf( __( 'The only backup is the one made before an update, %s ago.', 'apg-backup-suite' ), human_time_diff( $before ) ) : __( 'No backup has been made yet.', 'apg-backup-suite' );
+		}
+		if ( $before > $last ) {
+			/* translators: 1: time ago, 2: time ago */
+			return sprintf( __( 'The last backup was %1$s ago, not counting the one made before an update, %2$s ago.', 'apg-backup-suite' ), human_time_diff( $last ), human_time_diff( $before ) );
+		}
+		/* translators: %s: time ago */
+		return sprintf( __( 'The last backup was %s ago.', 'apg-backup-suite' ), human_time_diff( $last ) );
+	}
+
+	/**
 	 * Checks.
 	 *
 	 * @return array List of array( label, tab, status, description ): tab is the screen that fixes it ('' when none does).
@@ -93,7 +124,7 @@ final class APG_Backup_Health {
 			'description' => __( 'PHP on this server does not have the sodium extension: backups run very slowly and big files may never be copied. Enable it in the control panel of your hosting (among the extensions of the PHP version), or ask its technical support to enable it.', 'apg-backup-suite' ),
 		);
 
-		$last = max( (int) APG_Backup_State::get( 'last_files', 0 ), (int) APG_Backup_State::get( 'last_db', 0 ), (int) APG_Backup_State::get( 'last_done', 0 ) );
+		$last = self::last_backup();
 		// Destinations with a schedule of their own count their own backups.
 		foreach ( APG_Backup_Destinos::targets() as $dest ) {
 			if ( APG_Backup_Destinos::every( $dest ) ) {
@@ -121,11 +152,19 @@ final class APG_Backup_Health {
 			'label'       => __( 'Last backup', 'apg-backup-suite' ),
 			'tab'         => 'backups',
 			'status'      => $last && time() - $last <= $limit ? 'good' : 'recommended',
-			'description' => $last
-				/* translators: %s: time ago */
-				? sprintf( __( 'The last backup was %s ago.', 'apg-backup-suite' ), human_time_diff( $last ) )
-				: __( 'No backup has been made yet.', 'apg-backup-suite' ),
+			'description' => self::last_text( $last ),
 		);
+
+		$doubled = APG_Backup_Relevo::doubled();
+		if ( $doubled ) {
+			$checks[] = array(
+				'label'       => __( 'Another backup plugin', 'apg-backup-suite' ),
+				'tab'         => '', // Fixed on the screen of the plugins, not on one of this plugin.
+				'status'      => 'recommended',
+				/* translators: %s: names of plugins */
+				'description' => sprintf( __( 'Scheduled backups are also being made by %s: twice the load on the server and twice the space. Deactivate it in Plugins if you do not need it.', 'apg-backup-suite' ), implode( ', ', $doubled ) ),
+			);
+		}
 
 		$idle = APG_Backup_Runner::idle_since();
 		if ( $idle ) {

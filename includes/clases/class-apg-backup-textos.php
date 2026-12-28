@@ -143,7 +143,7 @@ final class APG_Backup_Textos {
 			'other_site'                  => __( 'This backup was made on another website (another address, folders or prefix of tables). Restoring it here is a migration, which this version does not do: restore it on the website where it was made.', 'apg-backup-suite' ),
 			'destination_changed'         => __( 'A destination was changed or deleted while the job ran: it stopped so as not to mix two places. Start it again.', 'apg-backup-suite' ),
 			'parts_missing'               => __( 'Some parts of that backup are on no destination now. Add the destination that has them again, or read the list again.', 'apg-backup-suite' ),
-			'disk_full'                   => __( 'The disk of this server is full or over its quota: a restored file did not fit. The files in place were kept.', 'apg-backup-suite' ),
+			'disk_full'                   => __( 'The disk of this server is full or over its quota, and a file did not fit. Free some space or ask your hosting for more, and try again. The files of the website were kept.', 'apg-backup-suite' ),
 			'repository_downgraded'       => __( 'The backups of this destination were encrypted, and now the destination says they are not: somebody without the key changed it. Nothing was read from it.', 'apg-backup-suite' ),
 			'no_repository'               => __( 'There are no backups of APG Backup Suite on the destination.', 'apg-backup-suite' ),
 			'repository_newer'            => __( 'The backups were made by a newer version of APG Backup Suite: update the plugin.', 'apg-backup-suite' ),

@@ -117,6 +117,7 @@ final class APG_Backup_Habilidades {
 						),
 					),
 					'additionalProperties' => false,
+					'default'              => array(), // Before WordPress 7.3, a call without input fails without it.
 				),
 				'output_schema'       => array(
 					'type'  => 'array',
