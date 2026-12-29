@@ -47,6 +47,7 @@ final class APG_Backup {
 
 		APG_Backup_Runner::hooks();
 		APG_Backup_Copias::hooks();
+		APG_Backup_Tablas::hooks();
 		APG_Backup_Restauracion::hooks();
 		APG_Backup_Vecinos::hooks();
 		APG_Backup_Relevo::hooks();

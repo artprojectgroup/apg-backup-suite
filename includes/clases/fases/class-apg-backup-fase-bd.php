@@ -72,6 +72,7 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 	 * @param array $state    State.
 	 * @param float $deadline Deadline.
 	 * @return bool
+	 * @throws APG_Backup_Error When a table cannot be read or written.
 	 */
 	public function run( array &$state, $deadline ) {
 		if ( 'files' === $state['what'] ) {
@@ -92,6 +93,13 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 		}
 		$db = &$state['db'];
 
+		// The tables of a conversion are made by it, a moment before: a damaged one is a failure.
+		$guard   = empty( $state['tables_map'] );
+		$reading = APG_Backup_Storage::dir( 'temp' ) . $state['run'] . '-reading.json';
+		if ( $guard && $db['i'] < count( $db['tables'] ) && ! isset( $db['bad'] ) && APG_Backup_Tablas::falls( $reading, $db['tables'][ $db['i'] ], $db['current'] ) ) {
+			$this->found_bad( $db, $state, 'The database server stopped every time it was read', 'caida' );
+		}
+
 		while ( microtime( true ) < $deadline ) {
 			if ( $db['i'] >= count( $db['tables'] ) ) {
 				if ( ! $db['swept'] ) {
@@ -99,6 +107,7 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 					continue;
 				}
 				$espejo->flush();
+				wp_delete_file( $reading );
 				APG_Backup_Log::add(
 					'info',
 					'Database stored',
@@ -111,14 +120,44 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 				return true;
 			}
 
-			if ( null === $db['current'] ) {
-				$db['current'] = $this->start_table( $db['tables'][ $db['i'] ], $state, $espejo );
+			$table = $db['tables'][ $db['i'] ];
+			if ( $guard && null === $db['current'] && ! isset( $db['bad'] ) ) {
+				$why = APG_Backup_Tablas::why_bad( $table );
+				if ( '' !== $why ) {
+					$db['bad'] = $why;
+				} elseif ( ! isset( $db['fixed'][ $table ] ) && APG_Backup_Tablas::suspect( $table ) ) {
+					$this->found_bad( $db, $state, 'WPOptimizing found it damaged', 'corrupta' );
+				} else {
+					APG_Backup_Tablas::falls( $reading, $table, null );
+				}
+			}
+			if ( isset( $db['bad'] ) ) {
+				if ( ! $this->bad_table( $table, $state, $espejo, $deadline ) ) {
+					return false; // The lock of the step went with the connection: the runner sees to it.
+				}
+				continue;
+			}
+
+			try {
+				if ( null === $db['current'] ) {
+					$db['current'] = $this->start_table( $table, $state, $espejo );
+				}
+				$ended = null !== $db['current'] && $this->work_table( $db['current'], $state, $espejo, $deadline );
+			} catch ( APG_Backup_Error $e ) {
+				if ( ! $guard || ! in_array( $e->codigo(), array( 'table_damaged', 'table_fell' ), true ) ) {
+					throw $e;
+				}
+				$fell = 'table_fell' === $e->codigo();
+				$this->found_bad( $db, $state, $e->getMessage(), $fell ? 'caida' : 'corrupta' );
+				if ( $fell ) {
+					return false; // The lock of the step went with the connection: the runner sees to it.
+				}
+				continue;
 			}
 
 			// A table deleted while the backup runs (a temporary table of another plugin) is skipped.
 			$gone = null === $db['current'];
-			APG_Backup_Http::trace( 'table: ' . $db['tables'][ $db['i'] ] );
-			if ( ! $gone && $this->work_table( $db['current'], $state, $espejo, $deadline ) ) {
+			if ( ! $gone && $ended ) {
 				$gone = ! empty( $db['current']['gone'] );
 				if ( ! $gone ) {
 					$this->end_table( $db['current'], $state );
@@ -192,10 +231,188 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 	private static function must_be_gone( $table ) {
 		$db     = APG_Backup_Fuentes::conn( $table );
 		$last   = $db->last_error;
+		$error  = self::unread( $db, 'The table ' . $table . ' cannot be read: ' . $last );
 		$exists = $db->get_var( $db->prepare( 'SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s', APG_Backup_Fuentes::real_table( $table ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Checking a table.
 		if ( null === $exists || (int) $exists > 0 ) {
-			throw new APG_Backup_Error( 'db_read', 'The table ' . $table . ' cannot be read: ' . $last, true );
+			throw $error;
 		}
+	}
+
+	/**
+	 * The error of a table that cannot be read: damaged, or one that may go away by itself.
+	 *
+	 * @param wpdb   $db   Connection, right after the query that failed.
+	 * @param string $text Message.
+	 * @return APG_Backup_Error
+	 */
+	private static function unread( $db, $text ) {
+		if ( APG_Backup_Tablas::last_is_damage( $db ) ) {
+			return new APG_Backup_Error( 'table_damaged', $text );
+		}
+		return APG_Backup_Tablas::fell_twice( $db ) ? new APG_Backup_Error( 'table_fell', $text ) : new APG_Backup_Error( 'db_read', $text, true );
+	}
+
+	/**
+	 * A table turned out to be damaged: it is not read any more.
+	 *
+	 * @param array  $db    Work of the phase, changed in place.
+	 * @param array  $state State.
+	 * @param string $error What happened.
+	 * @param string $kind  How it was found, see APG_Backup_Tablas::note_bad().
+	 * @return void
+	 */
+	private function found_bad( array &$db, array $state, $error, $kind ) {
+		$table = $db['tables'][ $db['i'] ];
+		// Repaired in this same backup and damaged again: once is enough.
+		$db['bad']     = isset( $db['fixed'][ $table ] ) ? 'falls' : 'new';
+		$db['current'] = null;
+		APG_Backup_Tablas::note_bad( $table, $db['bad'], $kind );
+		APG_Backup_Log::add(
+			'warning',
+			'Damaged table found',
+			array(
+				'table' => $table,
+				'error' => $error,
+			),
+			$state['run']
+		);
+	}
+
+	/**
+	 * What is done with a damaged table: it is repaired and then backed up as any other, or, when
+	 * it cannot be, the backup goes on with its last good version. A backup without one table is
+	 * worth more than none, which is what a website had for three weeks because of one.
+	 *
+	 * @param string            $table    Table.
+	 * @param array             $state    State, changed in place.
+	 * @param APG_Backup_Espejo $espejo   Mirror.
+	 * @param float             $deadline Deadline.
+	 * @return bool Whether the step may go on: not after the database server went down.
+	 */
+	private function bad_table( $table, array &$state, APG_Backup_Espejo $espejo, $deadline ) {
+		$db     = &$state['db'];
+		$before = self::last_line( $table, $espejo->repo() );
+		if ( 'new' === $db['bad'] ) {
+			$why = 'off';
+			$db['bad'] = $why;
+		}
+
+		$kept = $before ? $this->keep_last( $before, $state, $espejo ) : false;
+		APG_Backup_Tablas::note_bad( $table, $db['bad'], null, $kept ? self::good_since( $before ) : 0 );
+		APG_Backup_Log::add(
+			'warning',
+			$kept ? 'A damaged table goes in the backup as it was in the last one' : 'A damaged table is not in the backup',
+			array(
+				'table' => $table,
+				'why'   => $db['bad'], // The code: each one reads it in their language.
+			),
+			$state['run']
+		);
+		$state['stats']['damaged'][] = $table;
+		unset( $db['bad'] );
+		$db['current'] = null;
+		++$db['i'];
+		return true;
+	}
+
+	/**
+	 * When the version of a table that a backup keeps was good: the newest run of its pieces, whose
+	 * name begins with its date.
+	 *
+	 * @param array $line Line of the table.
+	 * @return int
+	 */
+	private static function good_since( array $line ) {
+		$runs = array_merge( array( (string) $line['structure'][1] ), array_map( 'strval', array_column( $line['blocks'], 3 ) ) );
+		return preg_match( '/(\d{8})-(\d{6})/', max( $runs ), $m ) ? (int) strtotime( $m[1] . 'T' . $m[2] . 'Z' ) : 0;
+	}
+
+	/**
+	 * Line of a table in the last backup of the destination.
+	 *
+	 * @param string                 $table Table.
+	 * @param APG_Backup_Repositorio $repo  Repository.
+	 * @return array|null
+	 */
+	private static function last_line( $table, APG_Backup_Repositorio $repo ) {
+		// The manifest of a big website takes a while to read, and this is asked for in every call.
+		static $lines = array();
+
+		$key = $repo->id() . '|' . $table;
+		if ( ! array_key_exists( $key, $lines ) ) {
+			$lines[ $key ] = null;
+			$manifest      = APG_Backup_Fase_Cerrar::last_manifest( $repo );
+			foreach ( $manifest && ! empty( $manifest['tables'] ) ? $manifest['tables'] : array() as $line ) {
+				if ( $line['table'] === $table ) {
+					$lines[ $key ] = $line;
+				}
+			}
+		}
+		return $lines[ $key ];
+	}
+
+	/**
+	 * Puts a table in the backup as it was in the last one. Each piece is noted as found by this
+	 * run, so that it stays in the mirror; one that this run already moved to the history,
+	 * before the table turned out to be damaged, is brought back.
+	 *
+	 * @param array             $line   Line of the table in the last backup.
+	 * @param array             $state  State, changed in place.
+	 * @param APG_Backup_Espejo $espejo Mirror.
+	 * @return bool Whether it could.
+	 * @throws APG_Backup_Error When the disk is full.
+	 */
+	private function keep_last( array $line, array &$state, APG_Backup_Espejo $espejo ) {
+		$repo   = $espejo->repo();
+		$pieces = APG_Backup_Volcado::pieces( $repo, $line );
+		if ( ! $pieces ) {
+			return false;
+		}
+		$known = $espejo->known( wp_list_pluck( $pieces, 0 ) );
+		$same  = array();
+		$back  = array();
+		foreach ( $pieces as $piece ) {
+			list( $remote, $size, $number, $hash, $since ) = $piece;
+			if ( isset( $known[ $remote ] ) && $known[ $remote ][3] === $since ) {
+				$same[ $remote ] = $since;
+				continue;
+			}
+			$raw = $repo->read_version( $remote, $since, $repo->load_moves() );
+			if ( null === $raw ) {
+				return false;
+			}
+			if ( isset( $known[ $remote ] ) ) {
+				$espejo->retire( array( $remote => $known[ $remote ][3] ) );
+			}
+			$espejo->upload_contents( $raw, $remote );
+			$espejo->note( array( array( $remote, $size, $number, $hash, $state['run'], $state['run'] ) ) );
+			$back[ $remote ] = true;
+		}
+		$espejo->same( $same );
+
+		// A block has one run for all its files, so one brought back in part goes up whole.
+		foreach ( $line['blocks'] as $i => $block ) {
+			$files = array();
+			foreach ( array_keys( array_values( (array) $block[4] ) ) as $p ) {
+				$files[] = $repo->db_path( $line['table'], APG_Backup_Volcado::part_name( (string) $block[0], $p ), $repo->table_sealed( $line ) );
+			}
+			$moved = array_intersect( $files, array_keys( $back ) );
+			if ( ! $moved ) {
+				continue;
+			}
+			if ( count( $moved ) < count( $files ) ) {
+				return false;
+			}
+			$line['blocks'][ $i ][3] = $state['run'];
+		}
+		if ( isset( $back[ $pieces[0][0] ] ) ) {
+			$line['structure'][1] = $state['run'];
+		}
+		$text = wp_json_encode( $line ) . "\n";
+		if ( strlen( $text ) !== (int) file_put_contents( $state['work']['tables'], $text, FILE_APPEND ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Working file.
+			throw new APG_Backup_Error( 'disk_full', 'The list of the backup cannot be written whole (disk full or over quota).' );
+		}
+		return true;
 	}
 
 	/**
@@ -305,8 +522,8 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 
 	/**
 	 * Checks a MyISAM or Aria table before it is copied, and repairs it when it is damaged: a
-	 * damaged one cannot be read whole, and the backup would fail on it. InnoDB tables mend
-	 * themselves and are not checked.
+	 * damaged one cannot be read whole. InnoDB tables are not checked: with a damaged page the
+	 * check itself stops the server, on a table that was fine for everything else.
 	 *
 	 * @param string $table Table.
 	 * @param string $run   Run.
@@ -317,6 +534,11 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 		$real   = APG_Backup_Fuentes::real_table( $table );
 		$engine = (string) $db->get_var( $db->prepare( 'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s', $real ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Engine of a table.
 		if ( ! in_array( strtolower( $engine ), array( 'myisam', 'aria' ), true ) ) {
+			return;
+		}
+		// Checked or optimized by WPOptimizing in the last day: not twice.
+		$checked = (array) apply_filters( 'wpoptimizing_tablas_revisadas', array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Hook of WPOptimizing.
+		if ( isset( $checked[ $table ] ) && time() - (int) $checked[ $table ] < DAY_IN_SECONDS ) {
 			return;
 		}
 		$suppress = $db->suppress_errors( true );
@@ -335,7 +557,44 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 				$run
 			);
 		}
+		if ( null === $bad ) {
+			self::optimize_table( $db, $table, $real, $run );
+		}
 		$db->suppress_errors( $suppress );
+	}
+
+	/**
+	 * Gives back the space that the deleted rows of a MyISAM or Aria table still take, when it is
+	 * worth it: 32 MB and a tenth of the table, once a week at most. Never an InnoDB one, whose
+	 * optimization writes the whole table again: a backup is not the moment for that.
+	 *
+	 * @param wpdb   $db    Connection.
+	 * @param string $table Table.
+	 * @param string $real  Its name in its database.
+	 * @param string $run   Run.
+	 * @return void
+	 */
+	private static function optimize_table( $db, $table, $real, $run ) {
+		$size = $db->get_row( $db->prepare( 'SELECT DATA_LENGTH + INDEX_LENGTH, DATA_FREE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s', $real ), ARRAY_N ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Size of a table.
+		if ( ! $size || $size[1] < 32 * MB_IN_BYTES || $size[1] * 10 < $size[0] || APG_Backup_Tablas::others_at_work() ) {
+			return;
+		}
+		$done = (array) APG_Backup_State::get( 'optimized_tables', array() );
+		if ( isset( $done[ $table ] ) && time() - (int) $done[ $table ] < WEEK_IN_SECONDS ) {
+			return;
+		}
+		$done[ $table ] = time();
+		APG_Backup_State::set( 'optimized_tables', $done ); // Before: one that never ends is not tried in every step.
+		$db->get_results( 'OPTIMIZE TABLE ' . APG_Backup_Volcado::q( $real ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- Identifier quoted.
+		APG_Backup_Log::add(
+			'info',
+			'Table optimized before its backup',
+			array(
+				'table' => $table,
+				'bytes' => (int) $size[1],
+			),
+			$run
+		);
 	}
 
 	/**
@@ -399,7 +658,7 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 		}
 		$keys = (array) $db->get_results( 'SHOW KEYS FROM ' . APG_Backup_Volcado::q( $real ) . " WHERE Key_name = 'PRIMARY'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- Identifier quoted.
 		if ( '' !== (string) $db->last_error ) {
-			throw new APG_Backup_Error( 'db_read', 'The keys of ' . $table . ' cannot be read: ' . $db->last_error, true );
+			throw self::unread( $db, 'The keys of ' . $table . ' cannot be read: ' . $db->last_error );
 		}
 		usort(
 			$keys,
@@ -428,7 +687,7 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 			} else {
 				$range = $db->get_row( 'SELECT MIN(' . APG_Backup_Volcado::q( $block_col ) . ') lo, MAX(' . APG_Backup_Volcado::q( $block_col ) . ') hi, COUNT(*) n FROM ' . APG_Backup_Volcado::q( $real ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- Identifiers quoted.
 				if ( '' !== (string) $db->last_error || ! $range ) {
-					throw new APG_Backup_Error( 'db_read', 'The size of ' . $table . ' cannot be read: ' . $db->last_error, true );
+					throw self::unread( $db, 'The size of ' . $table . ' cannot be read: ' . $db->last_error );
 				}
 				$n    = (int) $range->n;
 				$span = $n ? (float) $range->hi - (float) $range->lo + 1 : 0;
@@ -748,8 +1007,10 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 		if ( '' !== $out ) {
 			$where .= ( '' === $where ? ' WHERE ' : ' AND ' ) . $out;
 		}
+		// By position: GROUP BY k is the column k of a table that has one, not the block, and then
+		// most of its rows were left out of the backup.
 		$suppress = $db->suppress_errors( true );
-		$rows     = $db->get_results( "SELECT FLOOR($col / $step) k, COUNT(*) n, BIT_XOR($hash) x, SUM($hash) s, CONNECTION_ID() fresh FROM $table$where GROUP BY k ORDER BY k LIMIT " . self::VENTANA, ARRAY_N ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- Identifiers quoted, numbers.
+		$rows     = $db->get_results( "SELECT FLOOR($col / $step) k, COUNT(*) n, BIT_XOR($hash) x, SUM($hash) s, CONNECTION_ID() fresh FROM $table$where GROUP BY 1 ORDER BY 1 LIMIT " . self::VENTANA, ARRAY_N ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- Identifiers quoted, numbers.
 		$db->suppress_errors( $suppress );
 		if ( null === $rows || $db->last_error ) {
 			self::must_be_gone( $t['table'] );
@@ -797,7 +1058,7 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 		$rows = $db->get_results( "SELECT *, CONNECTION_ID() AS apg_fresh FROM $table$where$order LIMIT " . (int) $e['offset'] . ',' . self::PAGINA, ARRAY_N ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- Identifiers quoted, numbers.
 		// A failed query is not "no more rows": the block would be saved short.
 		if ( null === $rows || '' !== (string) $db->last_error ) {
-			throw new APG_Backup_Error( 'db_read', 'Rows of ' . $t['table'] . ' cannot be read: ' . $db->last_error, true );
+			throw self::unread( $db, 'Rows of ' . $t['table'] . ' cannot be read: ' . $db->last_error );
 		}
 		foreach ( $rows as $i => $row ) {
 			array_pop( $rows[ $i ] ); // The column of CONNECTION_ID().
@@ -911,7 +1172,7 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 		if ( $col ) {
 			$c    = APG_Backup_Volcado::q( $col );
 			$step = max( 1, (int) $step );
-			$rows = $db->get_results( "SELECT FLOOR($c / $step) k, COUNT(*) n, BIT_XOR($hash) x, SUM($hash) s, CONNECTION_ID() fresh FROM $q$where GROUP BY k", ARRAY_N ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Identifiers quoted, numbers, fixed conditions.
+			$rows = $db->get_results( "SELECT FLOOR($c / $step) k, COUNT(*) n, BIT_XOR($hash) x, SUM($hash) s, CONNECTION_ID() fresh FROM $q$where GROUP BY 1", ARRAY_N ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Identifiers quoted, numbers, fixed conditions.
 		} else {
 			$rows = $db->get_results( "SELECT 'all' k, COUNT(*) n, BIT_XOR($hash) x, SUM($hash) s, CONNECTION_ID() fresh FROM $q$where", ARRAY_N ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Identifiers quoted, fixed conditions.
 		}

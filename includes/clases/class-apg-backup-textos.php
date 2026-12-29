@@ -172,6 +172,7 @@ final class APG_Backup_Textos {
 			'disk_write'                  => __( 'This server cannot write its working files: check the free space.', 'apg-backup-suite' ),
 			'work_lost'                   => __( 'The working files of the backup disappeared from the server. Start it again.', 'apg-backup-suite' ),
 			'step_cut'                    => __( 'Stopped: the server ends each step before it is done, always at the same place. The activity says at which file or table. Lower the seconds per step in Settings, or ask your hosting to allow longer PHP requests.', 'apg-backup-suite' ),
+			'no_memory'                   => __( 'Stopped: PHP ran out of memory at every step, always at the same place. Ask your hosting to raise memory_limit.', 'apg-backup-suite' ),
 			'no_progress'                 => __( 'Stopped: it repeated the same step for more than an hour without moving on. The activity says at which file or table. Check the destination with "Test" and start it again.', 'apg-backup-suite' ),
 			'php_error'                   => __( 'An unexpected error stopped it: see the activity.', 'apg-backup-suite' ),
 			'anonymize_failed'            => __( 'Some tables could not be anonymized and keep their personal data. The activity says which ones.', 'apg-backup-suite' ),
@@ -180,6 +181,9 @@ final class APG_Backup_Textos {
 			'catalog_write'               => __( 'The list of backups cannot be saved in the database of this website. The activity gives the reason.', 'apg-backup-suite' ),
 			'corrupt_file'                => __( 'A file of the backup is damaged on the destination. The activity says which one. Make a new backup.', 'apg-backup-suite' ),
 			'corrupt_table'               => __( 'A table of the backup is not as it should be and cannot be restored. The activity says which one.', 'apg-backup-suite' ),
+			'table_damaged'               => __( 'A table of the database is damaged. The activity says which one.', 'apg-backup-suite' ),
+			'table_fell'                  => __( 'A table of the database is damaged. The activity says which one.', 'apg-backup-suite' ),
+			'table_not_now'               => __( 'It could not be done now: a backup or a restore is running, or the table is no longer as it was. Try again when it ends.', 'apg-backup-suite' ),
 			'db_read'                     => __( 'A table of the database cannot be read. The activity says which one: repair it and try again.', 'apg-backup-suite' ),
 			'db_write'                    => __( 'A table of the database cannot be changed. The activity says which one and why.', 'apg-backup-suite' ),
 			'destination_busy'            => __( 'The destination is busy and does not accept more requests now. Try again later.', 'apg-backup-suite' ),
@@ -276,6 +280,10 @@ final class APG_Backup_Textos {
 			'Content imported'                             => __( 'Content imported', 'apg-backup-suite' ),
 			'Damaged table repaired'                       => __( 'Damaged table repaired', 'apg-backup-suite' ),
 			'A damaged table could not be repaired'        => __( 'A damaged table could not be repaired', 'apg-backup-suite' ),
+			'Damaged table found'                          => __( 'Damaged table found', 'apg-backup-suite' ),
+			'A damaged table goes in the backup as it was in the last one' => __( 'A damaged table goes in the backup as it was in the last one', 'apg-backup-suite' ),
+			'A damaged table is not in the backup'         => __( 'A damaged table is not in the backup', 'apg-backup-suite' ),
+			'Table optimized before its backup'            => __( 'Table optimized before its backup', 'apg-backup-suite' ),
 			'Restore prepared'                             => __( 'Restore prepared', 'apg-backup-suite' ),
 			'Restore compared'                             => __( 'Restore compared', 'apg-backup-suite' ),
 			'Tables restored'                              => __( 'Tables restored', 'apg-backup-suite' ),
@@ -379,9 +387,17 @@ final class APG_Backup_Textos {
 			'resend'            => __( 'Sent again by the next backup', 'apg-backup-suite' ),
 			'error'             => __( 'Error', 'apg-backup-suite' ),
 			'origin'            => __( 'Origin', 'apg-backup-suite' ),
+			'why'               => __( 'Why', 'apg-backup-suite' ),
+			'from_copy'         => __( 'Rows from the last backup', 'apg-backup-suite' ),
+			'unread'            => __( 'Not read', 'apg-backup-suite' ),
+			'repaired'          => __( 'Tables repaired', 'apg-backup-suite' ),
+			'damaged'           => __( 'Damaged tables', 'apg-backup-suite' ),
 		);
 		$out    = array();
 		foreach ( $context as $key => $value ) {
+			if ( 'why' === $key ) {
+				$value = APG_Backup_Tablas::why_text( (string) $value );
+			}
 			$label = isset( $labels[ $key ] ) ? $labels[ $key ] : ucfirst( str_replace( '_', ' ', (string) $key ) );
 			if ( is_array( $value ) ) {
 				$value = implode( ', ', array_map( 'strval', array_filter( $value, 'is_scalar' ) ) );

@@ -18,6 +18,11 @@ defined( 'ABSPATH' ) || exit;
 final class APG_Backup_Proteccion {
 
 	/**
+	 * First version of WPOptimizing that works together with this plugin on the database.
+	 */
+	const WPO_DESDE = '0.4.0';
+
+	/**
 	 * Name of the must-use plugin.
 	 */
 	const MU = 'apg-backup-suite-ligero.php';
@@ -173,7 +178,7 @@ final class APG_Backup_Proteccion {
 		return "<?php\n"
 			. "/**\n"
 			. " * Plugin Name: APG Backup Suite - light steps\n"
-			. " * Description: The requests that run a step of a backup of APG Backup Suite load only APG Backup Suite. It does nothing in any other request. Written and deleted by APG Backup Suite.\n"
+			. " * Description: The requests that run a step of a backup of APG Backup Suite load only APG Backup Suite (and WPOptimizing, if it is active). It does nothing in any other request. Written and deleted by APG Backup Suite.\n"
 			. ' * Version: ' . APG_BACKUP_VERSION . "\n"
 			. " *\n"
 			. " * @package APG_Backup_Suite\n"
@@ -186,11 +191,16 @@ final class APG_Backup_Proteccion {
 			. "\t&& abs( time() - (int) gmmktime( (int) substr( \$apg_backup_m[1], 8, 2 ), (int) substr( \$apg_backup_m[1], 10, 2 ), (int) substr( \$apg_backup_m[1], 12, 2 ), (int) substr( \$apg_backup_m[1], 4, 2 ), (int) substr( \$apg_backup_m[1], 6, 2 ), (int) substr( \$apg_backup_m[1], 0, 4 ) ) ) < 86400\n"
 			. "\t&& hash_equals( hash_hmac( 'sha256', 'apg_backup_ligero|' . \$_POST['job'], '" . self::mu_secret() . "' ), \$_POST['light'] ) ) {\n"
 			. "\t\$apg_backup_ligero = " . var_export( APG_BACKUP_DIRECCION, true ) . ";\n" // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export -- Writes a literal.
-			. "\tadd_filter( 'option_active_plugins', function ( \$plugins ) use ( \$apg_backup_ligero ) {\n"
-			. "\t\treturn in_array( \$apg_backup_ligero, (array) \$plugins, true ) ? array( \$apg_backup_ligero ) : \$plugins;\n"
+			// WPOptimizing stays too, from the version that shares the damaged tables and the turns on the
+			// database with this plugin: left out of the steps, neither knew of the other.
+			. "\t\$apg_backup_otro   = 'wpoptimizing/wpoptimizing.php';\n"
+			. "\t\$apg_backup_v      = is_readable( WP_PLUGIN_DIR . '/' . \$apg_backup_otro ) ? get_file_data( WP_PLUGIN_DIR . '/' . \$apg_backup_otro, array( 'v' => 'Version' ) ) : array( 'v' => '0' );\n"
+			. "\t\$apg_backup_quedan = version_compare( \$apg_backup_v['v'], '" . self::WPO_DESDE . "', '>=' ) ? array( \$apg_backup_ligero, \$apg_backup_otro ) : array( \$apg_backup_ligero );\n"
+			. "\tadd_filter( 'option_active_plugins', function ( \$plugins ) use ( \$apg_backup_ligero, \$apg_backup_quedan ) {\n"
+			. "\t\treturn in_array( \$apg_backup_ligero, (array) \$plugins, true ) ? array_values( array_intersect( \$plugins, \$apg_backup_quedan ) ) : \$plugins;\n"
 			. "\t} );\n"
-			. "\tadd_filter( 'site_option_active_sitewide_plugins', function ( \$plugins ) use ( \$apg_backup_ligero ) {\n"
-			. "\t\treturn isset( \$plugins[ \$apg_backup_ligero ] ) ? array( \$apg_backup_ligero => \$plugins[ \$apg_backup_ligero ] ) : \$plugins;\n"
+			. "\tadd_filter( 'site_option_active_sitewide_plugins', function ( \$plugins ) use ( \$apg_backup_ligero, \$apg_backup_quedan ) {\n"
+			. "\t\treturn isset( \$plugins[ \$apg_backup_ligero ] ) ? array_intersect_key( \$plugins, array_flip( \$apg_backup_quedan ) ) : \$plugins;\n"
 			. "\t} );\n"
 			. "}\n";
 	}

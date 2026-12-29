@@ -121,13 +121,34 @@ final class APG_Backup_Informes {
 	private static function report( array $job ) {
 		if ( 'backup' === $job['type'] && 'done' === $job['status'] ) {
 			update_site_option( 'apg_backup_ultima_ok', time() );
-			delete_site_option( self::OPTION_FAILURE );
+			if ( empty( $job['state']['stats']['damaged'] ) ) {
+				delete_site_option( self::OPTION_FAILURE );
+			}
 		}
 		if ( in_array( $job['type'], array( 'export', 'free' ), true ) ) {
 			return false; // Asked for on the screen, and shown there.
 		}
 		$when = APG_Backup_Settings::get( 'report_on' );
-		if ( 'never' === $when || ( 'errors' === $when && 'failed' !== $job['status'] ) || 'cancelled' === $job['status'] ) {
+		// A backup with a damaged table ends well, and is not one more: the website lost rows, or its
+		// database stopped. Told as a failure is, and the same tables once a day at most.
+		$stats  = isset( $job['state']['stats'] ) ? (array) $job['state']['stats'] : array();
+		$tables = array();
+		if ( 'done' === $job['status'] && 'backup' === $job['type'] ) {
+			// The ones WPOptimizing found were already told by it; their repair was not.
+			$others = (array) apply_filters( 'wpoptimizing_tablas_danadas', array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Hook of WPOptimizing.
+			foreach ( empty( $stats['repaired'] ) ? array() : (array) $stats['repaired'] as $table ) {
+				$tables[] = 'repaired ' . $table;
+			}
+			foreach ( empty( $stats['damaged'] ) ? array() : (array) $stats['damaged'] as $table ) {
+				if ( ! isset( $others[ $table ] ) ) {
+					$tables[] = 'damaged ' . $table;
+				}
+			}
+		}
+		if ( 'never' === $when || ( 'errors' === $when && 'failed' !== $job['status'] && ! $tables ) || 'cancelled' === $job['status'] ) {
+			return false;
+		}
+		if ( 'errors' === $when && $tables && self::told( array( 'error' => implode( ',', $tables ) ) ) ) {
 			return false;
 		}
 
@@ -146,6 +167,11 @@ final class APG_Backup_Informes {
 			$what = $failed ? __( 'Restore failed', 'apg-backup-suite' ) : __( 'Restore finished', 'apg-backup-suite' );
 		} else {
 			$what = $failed ? __( 'Backup failed', 'apg-backup-suite' ) : __( 'Backup finished', 'apg-backup-suite' );
+			if ( ! empty( $stats['damaged'] ) ) {
+				$what = __( 'Backup finished, but a table of the database is damaged', 'apg-backup-suite' );
+			} elseif ( ! empty( $stats['repaired'] ) ) {
+				$what = __( 'Backup finished, and a damaged table was repaired', 'apg-backup-suite' );
+			}
 		}
 		$subject = sprintf(
 			/* translators: 1: website, 2: what happened */
@@ -176,6 +202,12 @@ final class APG_Backup_Informes {
 			if ( $repeats ) {
 				$lines[] = '';
 				$lines[] = __( 'The backup is tried again on its own. While it fails for this same reason, this notice comes once a day.', 'apg-backup-suite' );
+			}
+		}
+		if ( ! empty( $s['repaired'] ) || ! empty( $s['damaged'] ) ) {
+			$lines[] = '';
+			foreach ( empty( $s['damaged'] ) ? array() : (array) $s['damaged'] as $table ) {
+				$lines[] = '- ' . $table . ': ' . APG_Backup_Tablas::why_text( APG_Backup_Tablas::why_bad( $table ) );
 			}
 		}
 		if ( ! $restore && ! $test && $s ) {

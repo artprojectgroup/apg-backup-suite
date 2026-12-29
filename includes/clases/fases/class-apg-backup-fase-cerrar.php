@@ -48,10 +48,12 @@ final class APG_Backup_Fase_Cerrar implements APG_Backup_Fase {
 		// A backup of some paths only (before an update): the other files come from the last
 		// snapshot, so this one is complete too.
 		$only = isset( $state['args']['only'] ) ? (array) $state['args']['only'] : array();
+		// Read once for all that needs it: on a big website it takes hundreds of MB of memory.
+		$last = null;
 		if ( $only && null !== $files ) {
-			$previous = self::last_manifest( $repo );
-			$merged   = array();
-			foreach ( $previous ? $previous['files'] : array() as $file ) {
+			$last   = self::last_manifest( $repo );
+			$merged = array();
+			foreach ( $last ? $last['files'] : array() as $file ) {
 				if ( ! self::under( $file[0], $only ) ) {
 					$merged[ $file[0] ] = $file;
 				}
@@ -61,6 +63,7 @@ final class APG_Backup_Fase_Cerrar implements APG_Backup_Fase {
 			}
 			ksort( $merged, SORT_STRING );
 			$files = array_values( $merged );
+			unset( $merged );
 		}
 
 		// The part this run did not make comes from the last snapshot.
@@ -71,7 +74,8 @@ final class APG_Backup_Fase_Cerrar implements APG_Backup_Fase {
 		// really had). A part configured but never backed up is not claimed.
 		$receives = isset( $state['dest_parts'] ) ? (array) $state['dest_parts'] : APG_Backup_Destinos::PARTES;
 		$made     = isset( $state['parts'] ) ? (array) $state['parts'] : $receives;
-		$previous = ( null === $files || null === $tables || $only || array_diff( $receives, $made ) ) ? self::last_manifest( $repo ) : null;
+		$previous = ( null === $files || null === $tables || $only || array_diff( $receives, $made ) ) ? ( null === $last ? self::last_manifest( $repo ) : $last ) : null;
+		unset( $last );
 		// A backup of some paths (before an update) makes a whole part only with the rest of it
 		// carried from the last snapshot: a plugin alone is not "the plugins".
 		if ( $only ) {
@@ -104,6 +108,7 @@ final class APG_Backup_Fase_Cerrar implements APG_Backup_Fase {
 		}
 		ksort( $by_path, SORT_STRING );
 		$files = array_values( $by_path );
+		unset( $by_path );
 		if ( $previous && in_array( 'database', $inherit, true ) && ! $tables ) {
 			$tables = $previous['tables'];
 		}
@@ -111,6 +116,7 @@ final class APG_Backup_Fase_Cerrar implements APG_Backup_Fase {
 			$tables[ $k ]['crypt'] = $repo->table_sealed( (array) $table );
 		}
 		$parts = array_values( array_unique( array_merge( $made, $inherit ) ) );
+		unset( $previous );
 		// Nothing of a part the destination does not receive (the paths carried before an update).
 		$files = array_values(
 			array_filter(
@@ -213,7 +219,7 @@ final class APG_Backup_Fase_Cerrar implements APG_Backup_Fase {
 	 * @param APG_Backup_Repositorio $repo Repository.
 	 * @return array|null
 	 */
-	private static function last_manifest( APG_Backup_Repositorio $repo ) {
+	public static function last_manifest( APG_Backup_Repositorio $repo ) {
 		// The last one made here: a converted one, put before the others, never counts.
 		foreach ( array_reverse( $repo->snapshots() ) as $id ) {
 			$manifest = json_decode( (string) $repo->read_snapshot( $id ), true );

@@ -61,6 +61,9 @@ final class APG_Backup_Fase_Siguiente implements APG_Backup_Fase {
 			foreach ( (array) $done['stats'] as $key => $value ) {
 				if ( is_numeric( $value ) ) {
 					$total[ $key ] = ( isset( $total[ $key ] ) ? $total[ $key ] : 0 ) + $value;
+				} elseif ( is_array( $value ) ) {
+					// Lists of tables: a repaired one is damaged only for the first destination.
+					$total[ $key ] = array_values( array_unique( array_merge( isset( $total[ $key ] ) ? $total[ $key ] : array(), $value ) ) );
 				}
 			}
 		}

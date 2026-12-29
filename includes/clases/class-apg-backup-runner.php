@@ -122,6 +122,11 @@ final class APG_Backup_Runner {
 	const STILL_TIME  = 3600;
 
 	/**
+	 * Steps cut in a row at the same place for lack of memory after which a job is stopped.
+	 */
+	const MEMORY_STEPS = 5;
+
+	/**
 	 * Types stopped when they stand still. Stopping one of these changes nothing on the website; a
 	 * restore, a replacement or a copy of a test environment is left to go on, and only said.
 	 */
@@ -863,9 +868,12 @@ final class APG_Backup_Runner {
 					APG_Backup_Log::add( 'info', 'The last step was cut halfway: the job goes on', array( 'seconds' => time() - (int) $open[1] ) + $where, $job['id'] );
 				}
 				$still = self::still( $job, $cut );
-				if ( $still[2] >= self::STILL_STEPS && time() - $still[3] >= self::STILL_TIME && in_array( $job['type'], self::STILL_STOPS, true ) ) {
+				// Out of memory at the same place, time after time: neither waiting nor shorter steps
+				// give it more, and an hour of them only loads the server.
+				$memory = $cut && $still[4] >= self::MEMORY_STEPS && isset( $where['php'] ) && false !== stripos( (string) $where['php'], 'allowed memory size' );
+				if ( ( $memory || ( $still[2] >= self::STILL_STEPS && time() - $still[3] >= self::STILL_TIME ) ) && in_array( $job['type'], self::STILL_STOPS, true ) ) {
 					$job['status'] = 'failed';
-					$job['error']  = $still[4] >= $still[2] / 2 ? 'step_cut' : 'no_progress';
+					$job['error']  = $memory ? 'no_memory' : ( $still[4] >= $still[2] / 2 ? 'step_cut' : 'no_progress' );
 					APG_Backup_Log::add(
 						'error',
 						'The job was stopped: it did not move on',
@@ -1137,6 +1145,27 @@ final class APG_Backup_Runner {
 	}
 
 	/**
+	 * Whether the step still has its lock. The database frees it when the connection is cut, and
+	 * $wpdb connects again without a word: from then on another step could start beside this one.
+	 * It is taken back when nobody worked meanwhile.
+	 *
+	 * @param array $job Job, as this step saved it last.
+	 * @return bool
+	 */
+	private static function holds_lock( array $job ) {
+		global $wpdb;
+		$lock = self::lock_name();
+		if ( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT IS_USED_LOCK(%s) = CONNECTION_ID()', $lock ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Named lock.
+			return true;
+		}
+		if ( ! (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Named lock.
+			return false;
+		}
+		$saved = self::current();
+		return ! $saved || $saved['id'] !== $job['id'] || ( (int) $saved['steps'] <= (int) $job['steps'] && (int) $saved['updated'] === (int) $job['updated'] );
+	}
+
+	/**
 	 * Runs the phases until the step is spent.
 	 *
 	 * @param array $job    Job.
@@ -1177,6 +1206,9 @@ final class APG_Backup_Runner {
 
 				$phase = self::make_phase( $phases[ $name ] );
 				$done  = $phase->run( $job['state'], $deadline );
+				if ( ! self::holds_lock( $job ) ) {
+					return $job; // Another step went on from what was saved: nothing is written over it.
+				}
 
 				$job['retries'] = 0;
 				if ( $done ) {

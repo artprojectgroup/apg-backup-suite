@@ -134,6 +134,10 @@ final class APG_Backup_Fase_R_Comparar implements APG_Backup_Fase {
 	 * @return bool
 	 */
 	private function table_same( array $table ) {
+		// A damaged one is not read to compare it: that is what stops the database.
+		if ( '' !== APG_Backup_Tablas::why_bad( $table['table'] ) ) {
+			return false;
+		}
 		$db = APG_Backup_Fuentes::conn( $table['table'] );
 		// The structure first: a column or an index added since the backup must go back too.
 		$suppress = $db->suppress_errors( true );

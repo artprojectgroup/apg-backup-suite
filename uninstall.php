@@ -65,7 +65,7 @@ foreach ( $apg_backup_prefijos as $apg_backup_prefijo ) {
 }
 
 // Work tables of a restore that never finished: copies of tables, never the tables of a site.
-foreach ( array( $wpdb->base_prefix . 'apgbr_', $wpdb->base_prefix . 'apgbo_', 'apgbe_', 'apgbo_' ) as $apg_backup_prefijo ) {
+foreach ( array( $wpdb->base_prefix . 'apgbr_', $wpdb->base_prefix . 'apgbo_', 'apgbe_', 'apgbo_', 'apgbs_' ) as $apg_backup_prefijo ) {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Listing the plugin's own work tables.
 	foreach ( (array) $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $apg_backup_prefijo ) . '%' ) ) as $apg_backup_tabla ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The plugin's own work tables.

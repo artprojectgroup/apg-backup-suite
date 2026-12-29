@@ -121,6 +121,7 @@ final class APG_Backup_Admin_Inicio {
 			APG_Backup_Admin_Asistente::render_offer();
 		}
 		self::render_health();
+		APG_Backup_Tablas::render();
 		APG_Backup_Admin_Copias::render_status_box();
 
 		$points = APG_Backup_Copias::points();

@@ -1,6 +1,6 @@
 # APG Backup Suite
 
-**Versión:** 0.1.24 · **Requiere:** WordPress 6.6, PHP 7.4 · **Licencia:** GPL v3 o posterior
+**Versión:** 0.2.0 · **Requiere:** WordPress 6.6, PHP 7.4 · **Licencia:** GPL v3 o posterior
 
 Copias de seguridad incrementales de verdad, de archivos y base de datos, a FTP, Amazon S3, Google Drive, Dropbox o una carpeta, con restaurador de emergencia.
 
@@ -19,7 +19,7 @@ Copias de seguridad incrementales de verdad, de archivos y base de datos, a FTP,
 
 ### Ligero para la web
 
-- Pasos cortos reanudables que se ejecutan con solo APG Backup Suite cargado (los demás plugins se quedan fuera).
+- Pasos cortos reanudables que se ejecutan con solo APG Backup Suite cargado (los demás plugins se quedan fuera, salvo WPOptimizing 0.4.0 o posterior, que trabaja con él).
 - Las actualizaciones automáticas esperan mientras se hace una copia: una copia nunca mezcla dos versiones de un plugin.
 
 ### Destinos
@@ -98,6 +98,12 @@ Esta versión es para webs individuales. La completa copia y restaura redes, tam
 No. Las copias van de tu web a tu destino directamente. Con Google Drive y Dropbox, el servicio de conexión de Art Project Group solo le da a tu web sus tokens de acceso: nunca ve un archivo.
 
 ## Registro de cambios
+
+### 0.2.0
+
+* Una tabla dañada que detiene la base de datos al leerla ya no detiene la copia ni tira la base de datos una y otra vez: no se vuelve a leer, en la copia va su última versión buena, y recibes el aviso en Inicio, en Salud del sitio y por correo.
+* Corregido: una tabla con una columna llamada «k» iba en la copia sin parte de sus filas. La siguiente copia la envía entera.
+* La copia previa a una actualización usa mucha menos memoria en webs con muchos archivos, y un trabajo que siempre se queda sin memoria en el mismo sitio se para en minutos, no tras una hora.
 
 ### 0.1.24
 

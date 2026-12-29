@@ -4,7 +4,7 @@ Donate link: https://artprojectgroup.com/shop/donation
 Tags: backup, incremental backup, restore, google drive, dropbox
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 0.1.24
+Stable tag: 0.2.0
 Requires PHP: 7.4
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -23,7 +23,7 @@ Truly incremental backups of files and database to FTP, Amazon S3, Google Drive,
 * Files bigger than the size you choose and the tables you exclude are left out.
 
 = Light on the website =
-* Short resumable steps that run with only APG Backup Suite loaded (the other plugins stay out).
+* Short resumable steps that run with only APG Backup Suite loaded (the other plugins stay out, except WPOptimizing 0.4.0 or later, which works together with it).
 * Automatic updates wait while a backup runs: a backup never mixes two versions of a plugin.
 
 = Destinations =
@@ -127,6 +127,11 @@ No. The backups go from your website to your destination directly. For Google Dr
 5. Emergency restorer, without WordPress.
 
 == Changelog ==
+= 0.2.0 =
+* A damaged table that stops the database when it is read no longer stops the backup nor brings the database down again and again: it is not read any more, its last good version goes in the backup, and you are told on the Home screen, in Site Health and by e-mail.
+* Fixed: a table with a column named "k" went in the backup without part of its rows. The next backup sends it whole.
+* The backup before an update takes much less memory on websites with many files, and a job that always runs out of memory at the same place stops in minutes, not after an hour.
+
 = 0.1.24 =
 * E-mails: a scheduled backup that keeps failing for the same reason sends its notice once a day, not after every attempt.
 
@@ -225,6 +230,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 * Initial release.
 
 == Upgrade Notice ==
+= 0.2.0 =
+A damaged table no longer stops the backups, and a table with a column named "k" is backed up whole.
+
 = 0.1.24 =
 A backup that keeps failing for the same reason sends its notice once a day.
 

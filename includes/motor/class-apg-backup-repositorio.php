@@ -633,7 +633,7 @@ final class APG_Backup_Repositorio {
 		$local = $this->local_snapshot( $id );
 		if ( ! $fresh && null !== $local && is_file( $local ) ) {
 			$raw = (string) file_get_contents( $local ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Working file; runs without WordPress too.
-			if ( is_array( json_decode( $raw, true ) ) ) {
+			if ( self::whole( $raw ) ) {
 				@touch( $local ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.file_system_operations_touch -- Only to keep it while it is used.
 				return $raw;
 			}
@@ -644,7 +644,7 @@ final class APG_Backup_Repositorio {
 		}
 		// Only a whole one is kept, and it takes its place at once: a step that dies halfway
 		// leaves nothing that a later one would take for good.
-		if ( null !== $local && is_array( json_decode( $raw, true ) ) ) {
+		if ( null !== $local && self::whole( $raw ) ) {
 			// A name of its own for this request. Not getmypid(): hosts such as Kinsta disable it, and
 			// since PHP 8 a disabled function does not exist (an Error, which @ does not silence).
 			$part = $local . '.' . bin2hex( random_bytes( 4 ) ) . '.part';
@@ -653,6 +653,25 @@ final class APG_Backup_Repositorio {
 			}
 		}
 		return $raw;
+	}
+
+	/**
+	 * Whether a snapshot was read whole. Not decoding it: that of a big website takes hundreds of
+	 * MB, only to throw them away, and who asked for it decodes it again (a backup of a real
+	 * site ran out of 1 GB here, at every step).
+	 *
+	 * @param string $raw Snapshot.
+	 * @return bool
+	 */
+	private static function whole( $raw ) {
+		if ( function_exists( 'json_validate' ) ) {
+			return '{' === substr( $raw, 0, 1 ) && json_validate( $raw ); // phpcs:ignore PHPCompatibility.FunctionUse.NewFunctions.json_validateFound -- Only where it exists.
+		}
+		if ( strlen( $raw ) < 4194304 ) {
+			return is_array( json_decode( $raw, true ) );
+		}
+		// It ends with the list of tables, or with the mark of a converted one.
+		return '{' === $raw[0] && (bool) preg_match( '/(\]|true)\}$/D', substr( $raw, -8 ) );
 	}
 
 	/**

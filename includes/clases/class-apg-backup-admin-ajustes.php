@@ -405,7 +405,7 @@ final class APG_Backup_Admin_Ajustes {
 		self::open( 'performance' );
 		self::number_row( $s, 'step_seconds', __( 'Seconds per step', 'apg-backup-suite' ), 5, 120, __( 'seconds', 'apg-backup-suite' ), __( 'Shorter steps load the server less.', 'apg-backup-suite' ) );
 		self::check_row( $s, 'low_load', __( 'Low load', 'apg-backup-suite' ), __( 'Pause between steps', 'apg-backup-suite' ) );
-		self::check_row( $s, 'light_steps', __( 'Light steps', 'apg-backup-suite' ), __( 'Load only APG Backup Suite in the requests that run the steps', 'apg-backup-suite' ), __( 'Less memory and time for every step. It uses a small must-use plugin that does nothing in any other request.', 'apg-backup-suite' ) );
+		self::check_row( $s, 'light_steps', __( 'Light steps', 'apg-backup-suite' ), __( 'Load only APG Backup Suite in the requests that run the steps', 'apg-backup-suite' ), __( 'Less memory and time for every step. It uses a small must-use plugin that does nothing in any other request. WPOptimizing 0.4.0 or later stays in them too: both share the work on the database.', 'apg-backup-suite' ) );
 		self::check_row( $s, 'block_updates', __( 'While a backup runs', 'apg-backup-suite' ), __( 'Automatic updates wait for it to finish', 'apg-backup-suite' ) );
 		self::close();
 	}

@@ -166,6 +166,17 @@ final class APG_Backup_Health {
 			);
 		}
 
+		$bad = array_keys( APG_Backup_Tablas::bad_tables() );
+		if ( $bad ) {
+			$checks[] = array(
+				'label'       => __( 'Damaged tables', 'apg-backup-suite' ),
+				'tab'         => 'home',
+				'status'      => 'critical',
+				/* translators: %s: names of tables */
+				'description' => sprintf( __( 'These tables of the database are damaged and the backups cannot read them: %s.', 'apg-backup-suite' ), implode( ', ', $bad ) ),
+			);
+		}
+
 		$idle = APG_Backup_Runner::idle_since();
 		if ( $idle ) {
 			$checks[] = array(
