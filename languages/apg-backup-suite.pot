@@ -2,14 +2,14 @@
 # This file is distributed under the GNU General Public License v3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: APG Backup Suite 0.1.23\n"
+"Project-Id-Version: APG Backup Suite 0.1.24\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/apg-backup-suite\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T21:00:36+00:00\n"
+"POT-Creation-Date: 2026-12-29T10:05:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: apg-backup-suite\n"
@@ -151,7 +151,7 @@ msgid "The last job failed. What it may be, and what to do:"
 msgstr ""
 
 #: includes/clases/class-apg-backup-admin-actividad.php:117
-#: includes/clases/class-apg-backup-informes.php:129
+#: includes/clases/class-apg-backup-informes.php:171
 msgid "What it may be, and what to do:"
 msgstr ""
 
@@ -2711,128 +2711,132 @@ msgstr ""
 msgid "when the plugin is deleted, also the activity and the catalogue. The backups on the destinations are never touched."
 msgstr ""
 
-#: includes/clases/class-apg-backup-informes.php:102
+#: includes/clases/class-apg-backup-informes.php:144
 msgid "Restore test failed: a backup cannot be restored whole"
 msgstr ""
 
-#: includes/clases/class-apg-backup-informes.php:102
+#: includes/clases/class-apg-backup-informes.php:144
 #: includes/clases/class-apg-backup-textos.php:293
 msgid "Restore test passed"
 msgstr ""
 
-#: includes/clases/class-apg-backup-informes.php:104
+#: includes/clases/class-apg-backup-informes.php:146
 msgid "Restore failed"
 msgstr ""
 
-#: includes/clases/class-apg-backup-informes.php:104
+#: includes/clases/class-apg-backup-informes.php:146
 #: includes/clases/class-apg-backup-textos.php:282
 msgid "Restore finished"
 msgstr ""
 
-#: includes/clases/class-apg-backup-informes.php:106
+#: includes/clases/class-apg-backup-informes.php:148
 msgid "Backup failed"
 msgstr ""
 
-#: includes/clases/class-apg-backup-informes.php:106
+#: includes/clases/class-apg-backup-informes.php:148
 #: includes/clases/class-apg-backup-textos.php:256
 msgid "Backup finished"
 msgstr ""
 
 #. translators: 1: website, 2: what happened
-#: includes/clases/class-apg-backup-informes.php:110
+#: includes/clases/class-apg-backup-informes.php:152
 #, php-format
 msgid "[%1$s] %2$s"
 msgstr ""
 
 #. translators: %s: address
-#: includes/clases/class-apg-backup-informes.php:117
+#: includes/clases/class-apg-backup-informes.php:159
 #, php-format
 msgid "Website: %s"
 msgstr ""
 
 #. translators: %s: date
-#: includes/clases/class-apg-backup-informes.php:118
+#: includes/clases/class-apg-backup-informes.php:160
 #, php-format
 msgid "Started: %s"
 msgstr ""
 
 #. translators: %s: duration
-#: includes/clases/class-apg-backup-informes.php:119
+#: includes/clases/class-apg-backup-informes.php:161
 #, php-format
 msgid "Duration: %s"
 msgstr ""
 
 #. translators: %s: ID
-#: includes/clases/class-apg-backup-informes.php:121
+#: includes/clases/class-apg-backup-informes.php:163
 #, php-format
 msgid "Backup ID: %s"
 msgstr ""
 
-#: includes/clases/class-apg-backup-informes.php:125
+#: includes/clases/class-apg-backup-informes.php:167
 msgid "Error:"
 msgstr ""
 
+#: includes/clases/class-apg-backup-informes.php:178
+msgid "The backup is tried again on its own. While it fails for this same reason, this notice comes once a day."
+msgstr ""
+
 #. translators: 1: files, 2: size
-#: includes/clases/class-apg-backup-informes.php:138
+#: includes/clases/class-apg-backup-informes.php:184
 #, php-format
 msgid "Files in the backup: %1$s (%2$s)"
 msgstr ""
 
 #. translators: 1: files, 2: size
-#: includes/clases/class-apg-backup-informes.php:139
+#: includes/clases/class-apg-backup-informes.php:185
 #, php-format
 msgid "Files read because they changed: %1$s (%2$s)"
 msgstr ""
 
 #. translators: 1: files, 2: size in MB
-#: includes/clases/class-apg-backup-informes.php:143
+#: includes/clases/class-apg-backup-informes.php:189
 #, php-format
 msgid "Files left out because they are bigger than %2$d MB: %1$s (listed in the activity)"
 msgstr ""
 
 #. translators: %d: tables
-#: includes/clases/class-apg-backup-informes.php:145
+#: includes/clases/class-apg-backup-informes.php:191
 #, php-format
 msgid "Tables: %d"
 msgstr ""
 
 #. translators: %d: blocks
-#: includes/clases/class-apg-backup-informes.php:146
+#: includes/clases/class-apg-backup-informes.php:192
 #, php-format
 msgid "Blocks of tables that changed: %d"
 msgstr ""
 
 #. translators: %s: number of files
-#: includes/clases/class-apg-backup-informes.php:148
+#: includes/clases/class-apg-backup-informes.php:194
 #, php-format
 msgid "Older versions moved to the history: %s"
 msgstr ""
 
 #. translators: %s: size
-#: includes/clases/class-apg-backup-informes.php:150
+#: includes/clases/class-apg-backup-informes.php:196
 #, php-format
 msgid "New data sent: %s"
 msgstr ""
 
 #. translators: 1: written, 2: equal, 3: deleted
-#: includes/clases/class-apg-backup-informes.php:154
+#: includes/clases/class-apg-backup-informes.php:200
 #, php-format
 msgid "Files: %1$d written, %2$d already equal, %3$d deleted"
 msgstr ""
 
 #. translators: 1: written, 2: equal
-#: includes/clases/class-apg-backup-informes.php:155
+#: includes/clases/class-apg-backup-informes.php:201
 #, php-format
 msgid "Tables: %1$d restored, %2$d already equal"
 msgstr ""
 
 #. translators: %s: number of files
-#: includes/clases/class-apg-backup-informes.php:160
+#: includes/clases/class-apg-backup-informes.php:206
 #, php-format
 msgid "Files not written because a filter refused them: %s (listed in the activity)"
 msgstr ""
 
-#: includes/clases/class-apg-backup-informes.php:182
+#: includes/clases/class-apg-backup-informes.php:228
 msgid "Warnings and errors:"
 msgstr ""
 

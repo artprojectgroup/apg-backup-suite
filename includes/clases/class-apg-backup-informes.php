@@ -15,6 +15,11 @@ defined( 'ABSPATH' ) || exit;
 final class APG_Backup_Informes {
 
 	/**
+	 * Last failure told by e-mail: its reason and when.
+	 */
+	const OPTION_FAILURE = 'apg_backup_fallo_avisado';
+
+	/**
 	 * Registers the hooks.
 	 *
 	 * @return void
@@ -77,6 +82,37 @@ final class APG_Backup_Informes {
 	}
 
 	/**
+	 * Whether a job is one that starts again on its own after failing: every backup but those
+	 * asked for by hand or made before an update, whose result somebody is waiting for.
+	 *
+	 * @param array $job Job.
+	 * @return bool
+	 */
+	private static function repeats( array $job ) {
+		$reason = isset( $job['state']['reason'] ) ? $job['state']['reason'] : '';
+		return 'backup' === $job['type'] && in_array( $reason, array( 'scheduled', 'changes' ), true );
+	}
+
+	/**
+	 * Whether this same failure was already told in the last day, and notes it if not. A backup
+	 * that is due starts again as soon as it fails: on a real site, the same e-mail came every
+	 * two hours, day and night. Another reason is told at once, and so is the first failure after
+	 * a backup that ends well.
+	 *
+	 * @param array $job Job.
+	 * @return bool
+	 */
+	private static function told( array $job ) {
+		$key  = md5( (string) $job['error'] );
+		$last = (array) get_site_option( self::OPTION_FAILURE, array() );
+		if ( isset( $last[0], $last[1] ) && $key === $last[0] && time() - (int) $last[1] < DAY_IN_SECONDS ) {
+			return true;
+		}
+		update_site_option( self::OPTION_FAILURE, array( $key, time() ) );
+		return false;
+	}
+
+	/**
 	 * Writes and sends the report of a job, if it has to.
 	 *
 	 * @param array $job Job.
@@ -85,12 +121,18 @@ final class APG_Backup_Informes {
 	private static function report( array $job ) {
 		if ( 'backup' === $job['type'] && 'done' === $job['status'] ) {
 			update_site_option( 'apg_backup_ultima_ok', time() );
+			delete_site_option( self::OPTION_FAILURE );
 		}
 		if ( in_array( $job['type'], array( 'export', 'free' ), true ) ) {
 			return false; // Asked for on the screen, and shown there.
 		}
 		$when = APG_Backup_Settings::get( 'report_on' );
 		if ( 'never' === $when || ( 'errors' === $when && 'failed' !== $job['status'] ) || 'cancelled' === $job['status'] ) {
+			return false;
+		}
+
+		$repeats = 'failed' === $job['status'] && self::repeats( $job );
+		if ( $repeats && self::told( $job ) ) {
 			return false;
 		}
 
@@ -130,6 +172,10 @@ final class APG_Backup_Informes {
 				foreach ( $causes as $cause ) {
 					$lines[] = '- ' . $cause[0] . ' ' . $cause[1];
 				}
+			}
+			if ( $repeats ) {
+				$lines[] = '';
+				$lines[] = __( 'The backup is tried again on its own. While it fails for this same reason, this notice comes once a day.', 'apg-backup-suite' );
 			}
 		}
 		if ( ! $restore && ! $test && $s ) {

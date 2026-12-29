@@ -40,6 +40,7 @@ foreach ( array(
 	'apg_backup_emergencia_entrada',
 	'apg_backup_emergencia_enviada',
 	'apg_backup_ultima_ok',
+	'apg_backup_fallo_avisado',
 	'apg_backup_relevo',
 	'apg_backup_resumen',
 	'apg_backup_wizard',

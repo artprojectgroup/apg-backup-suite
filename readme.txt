@@ -4,7 +4,7 @@ Donate link: https://artprojectgroup.com/shop/donation
 Tags: backup, incremental backup, restore, google drive, dropbox
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 0.1.23
+Stable tag: 0.1.24
 Requires PHP: 7.4
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -127,6 +127,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 5. Emergency restorer, without WordPress.
 
 == Changelog ==
+= 0.1.24 =
+* E-mails: a scheduled backup that keeps failing for the same reason sends its notice once a day, not after every attempt.
+
 = 0.1.23 =
 * A backup no longer asks the object cache (Redis) for anything halfway through a table: when that connection was lost, each step could be cut at the same place.
 * When a step is cut, the activity says what really ended it (memory, the object cache, another plugin) and whether it was reading, packing or sending the table; the failure e-mail gives that cause.
@@ -222,6 +225,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 * Initial release.
 
 == Upgrade Notice ==
+= 0.1.24 =
+A backup that keeps failing for the same reason sends its notice once a day.
+
 = 0.1.23 =
 A lost connection of the object cache (Redis) no longer cuts the backup of a table, and the activity says what ended a step.
 
