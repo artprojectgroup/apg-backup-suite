@@ -4,7 +4,7 @@ Donate link: https://artprojectgroup.com/shop/donation
 Tags: backup, incremental backup, restore, google drive, dropbox
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 Requires PHP: 7.4
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -127,6 +127,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 5. Emergency restorer, without WordPress.
 
 == Changelog ==
+= 0.2.1 =
+* No changes in this version of the plugin: only the number, to match the full version.
+
 = 0.2.0 =
 * A damaged table that stops the database when it is read no longer stops the backup nor brings the database down again and again: it is not read any more, its last good version goes in the backup, and you are told on the Home screen, in Site Health and by e-mail.
 * Fixed: a table with a column named "k" went in the backup without part of its rows. The next backup sends it whole.
@@ -230,6 +233,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 * Initial release.
 
 == Upgrade Notice ==
+= 0.2.1 =
+No changes: only the number, to match the full version.
+
 = 0.2.0 =
 A damaged table no longer stops the backups, and a table with a column named "k" is backed up whole.
 
