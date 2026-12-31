@@ -52,6 +52,22 @@ final class APG_Backup_Fase_Retener implements APG_Backup_Fase {
 	}
 
 	/**
+	 * Some backups and those their parts come from: a backup of the database alone is tested, and
+	 * restored, with the files of the one before it. That one was deleted while the test waited,
+	 * and the test failed for want of it (seen on a real site).
+	 *
+	 * @param string[] $ids IDs of the backups.
+	 * @return string[]
+	 */
+	private static function with_sources( array $ids ) {
+		$all = $ids;
+		foreach ( array_unique( $ids ) as $id ) {
+			$all = array_merge( $all, array_values( APG_Backup_Copias::sources_at( $id ) ) );
+		}
+		return array_values( array_unique( $all ) );
+	}
+
+	/**
 	 * Runs the phase.
 	 *
 	 * @param array $state    State.
@@ -72,14 +88,20 @@ final class APG_Backup_Fase_Retener implements APG_Backup_Fase {
 
 		if ( ! isset( $state['retain'] ) ) {
 			$keep = (array) APG_Backup_State::get( 'keep:' . $repo->id(), array() );
+			$used = array();
 			// The backup a test is about to read: a backup before an update parks the test and
 			// runs first, and its retention deleted the backup the test then did not find (seen on
 			// a real site, where the switch took it for a failed test and kept the old plugin on).
-			$keep = array_merge( $keep, self::tested_snapshots() );
+			$used = array_merge( $used, self::tested_snapshots() );
 			// The backup a restore is about to put back is never deleted by the backup made before it.
+			// Nor those of the rest of the chain, when each part comes from a different one.
 			if ( ! empty( $state['args']['then']['snapshot'] ) ) {
-				$keep[] = (string) $state['args']['then']['snapshot'];
+				$then = (array) $state['args']['then'];
+				foreach ( array_merge( array( $then ), isset( $then['chain'] ) ? (array) $then['chain'] : array() ) as $item ) {
+					$used[] = (string) $item['snapshot'];
+				}
 			}
+			$keep = array_merge( $keep, self::with_sources( $used ) );
 			$list = array();
 			foreach ( $repo->snapshots() as $id ) {
 				$list[] = array( $id, self::time_of( $id ), in_array( $id, $keep, true ) );

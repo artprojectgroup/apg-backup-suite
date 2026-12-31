@@ -4,7 +4,7 @@ Donate link: https://artprojectgroup.com/shop/donation
 Tags: backup, incremental backup, restore, google drive, dropbox
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 0.3.0
+Stable tag: 0.3.1
 Requires PHP: 7.4
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -127,6 +127,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 5. Emergency restorer, without WordPress.
 
 == Changelog ==
+= 0.3.1 =
+* Fixed: the backup made before an update, or before a restore, could delete an older one that a test or that restore still needed, and it failed.
+
 = 0.3.0 =
 * The backups take less room on every destination: a file with a new date and the same content is no longer sent nor kept again, the lists of the backups go compressed, and a change in a table sends a smaller piece.
 * What the older backups keep twice on the destinations is deleted little by little, after each backup, and their lists are compressed. A version before 0.3.0 cannot read these backups.
@@ -241,6 +244,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 * Initial release.
 
 == Upgrade Notice ==
+= 0.3.1 =
+A test or a restore no longer fails because the backup made before it deleted one it needed.
+
 = 0.3.0 =
 The backups take less room on the destinations, and those of big websites need much less memory.
 
