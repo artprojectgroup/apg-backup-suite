@@ -168,25 +168,21 @@ final class APG_Backup_Fase_Exportar implements APG_Backup_Fase {
 		}
 		// Where every version is, from the journals of the destination, as a restore reads it.
 		$moves    = APG_Backup_Restaurador::moves( $repo, $x );
-		$manifest = json_decode( $repo->read_snapshot( $item['src'] ), true );
-		if ( ! is_array( $manifest ) ) {
-			throw new APG_Backup_Error( 'corrupt_snapshot', 'The backup cannot be read: ' . $item['src'] );
-		}
+		$manifest = $repo->snapshot_head( $item['src'] );
 		if ( ! isset( $x['source'] ) && isset( $manifest['source'] ) ) {
 			$x['source'] = APG_Backup_Exportacion::source_of( (array) $manifest['source'], $x['site'] );
 		}
 
 		// The files, into the tar.
-		if ( $item['files'] && $x['f'] < count( $manifest['files'] ) ) {
+		if ( $item['files'] && $x['f'] < $manifest['count'] ) {
 			$gz   = $this->open( $x, 'tar' );
 			$done = 0;
 			$made = APG_Backup_Regenerables::rules();
-			while ( $x['f'] < count( $manifest['files'] ) ) {
+			foreach ( $repo->snapshot_files( $item['src'], (int) $x['f'] ) as $file ) {
 				if ( $done && microtime( true ) >= $deadline ) {
 					$this->close( $x, 'tar', $gz );
 					return false;
 				}
-				$file = $manifest['files'][ $x['f'] ];
 				$name = $x['site'] ? APG_Backup_Exportacion::site_path( $file[0], $x['site'], ! empty( $x['shared'] ) ) : $file[0];
 				if ( null === $name || $made( $file[0] ) || ! in_array( APG_Backup_Fuentes::part( $file[0] ), $item['files'], true ) ) {
 					++$x['f'];

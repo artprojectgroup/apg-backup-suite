@@ -42,9 +42,20 @@ final class APG_Backup_Storage {
 	 * @return string
 	 */
 	public static function base() {
+		static $new = '';
+
 		$name = get_site_option( self::OPTION );
 		if ( ! is_string( $name ) || ! preg_match( '/^apg-backup-suite-[a-z0-9]{12}$/', $name ) ) {
+			// Asked again to the database itself: an object cache that hung up said there was none,
+			// and each time another folder was made and the one in use left (seven on a real site).
+			$name = self::saved_name();
+		}
+		if ( '' === $name && '' !== $new ) {
+			$name = $new; // Not saved (the database does not answer): at least one for the whole request.
+		}
+		if ( '' === $name ) {
 			$name = 'apg-backup-suite-' . strtolower( wp_generate_password( 12, false, false ) );
+			$new  = $name;
 			update_site_option( self::OPTION, $name );
 		}
 		// The staging of a single website shares wp-content with production: its own folder is
@@ -54,6 +65,57 @@ final class APG_Backup_Storage {
 			return trailingslashit( WP_CONTENT_DIR ) . 'apg-backup-staging/' . $name . '/';
 		}
 		return trailingslashit( WP_CONTENT_DIR ) . $name . '/';
+	}
+
+	/**
+	 * Name of the folder, read from the database without the object cache.
+	 *
+	 * @return string '' when there is none.
+	 */
+	private static function saved_name() {
+		global $wpdb;
+		$name = is_multisite()
+			? $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->sitemeta} WHERE meta_key = %s AND site_id = %d", self::OPTION, get_current_network_id() ) ) // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- See base().
+			: $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::OPTION ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- See base().
+		return is_string( $name ) && preg_match( '/^apg-backup-suite-[a-z0-9]{12}$/', $name ) ? $name : '';
+	}
+
+	/**
+	 * Working folders of this plugin in wp-content that are not the one in use.
+	 *
+	 * @return array Paths.
+	 */
+	public static function others() {
+		$base = self::base();
+		$out  = array();
+		foreach ( (array) glob( trailingslashit( WP_CONTENT_DIR ) . 'apg-backup-suite-*', GLOB_ONLYDIR ) as $dir ) {
+			if ( is_string( $dir ) && ! is_link( $dir ) && preg_match( '/^apg-backup-suite-[a-z0-9]{12}$/', basename( $dir ) ) && basename( $dir ) !== basename( $base ) ) {
+				$out[] = $dir;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Deletes the working folders nobody has used for a week.
+	 *
+	 * @return void
+	 */
+	private static function clean_others() {
+		// The staging of a website shares wp-content with it: there, the other folder is that of production.
+		if ( defined( 'APG_BACKUP_STAGING' ) ) {
+			return;
+		}
+		foreach ( self::others() as $dir ) {
+			$last = 0;
+			foreach ( array_merge( array( $dir ), (array) glob( $dir . '/*' ), (array) glob( $dir . '/*/*' ) ) as $path ) {
+				$last = max( $last, (int) @filemtime( (string) $path ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Deleted meanwhile.
+			}
+			if ( $last < time() - WEEK_IN_SECONDS ) {
+				self::remove( $dir );
+				APG_Backup_Log::add( 'info', 'A working folder no longer in use was deleted', array( 'folder' => basename( $dir ) ) );
+			}
+		}
 	}
 
 	/**
@@ -223,6 +285,24 @@ final class APG_Backup_Storage {
 				$busy += array_flip( self::work_files( $job ) );
 			}
 		}
+		// The local copies of the lists of the backups: the last one used of each destination, which
+		// the next backup reads, and those a job is using. As text (those of before 0.3.0), none.
+		$lists = array();
+		foreach ( (array) glob( self::dir( 'temp' ) . 'snapshot-*' ) as $file ) {
+			if ( is_string( $file ) && filemtime( $file ) < time() - HOUR_IN_SECONDS ) {
+				$lists[ $file ] = filemtime( $file );
+			}
+		}
+		arsort( $lists );
+		$seen = array();
+		foreach ( array_keys( $lists ) as $file ) {
+			$repo = preg_replace( '/-\d{8}-\d{6}-[a-z0-9]{4}\.json(\.gz)?$/', '', basename( $file ) );
+			if ( isset( $seen[ $repo ] ) || '.gz' !== substr( $file, -3 ) ) {
+				wp_delete_file( $file );
+			} else {
+				$seen[ $repo ] = true;
+			}
+		}
 		foreach ( array( 'temp', 'restore' ) as $sub ) {
 			foreach ( (array) glob( self::dir( $sub ) . '*' ) as $file ) {
 				$file = wp_normalize_path( $file );
@@ -231,6 +311,112 @@ final class APG_Backup_Storage {
 				}
 			}
 		}
+		self::clean_conversions();
+		self::clean_others();
+		APG_Backup_State::set( 'tidy', array( time(), self::used() ) );
+	}
+
+	/**
+	 * Deletes what conversions that no job goes on with left: their folders in restore/ and their
+	 * tables aside. Each can take as much as the website.
+	 *
+	 * @return void
+	 */
+	public static function clean_conversions() {
+		global $wpdb;
+		$runs   = array();
+		$tables = array();
+		// What there is first, and whose it is afterwards: a conversion is noted before it makes its
+		// folder. The running job is looked at twice, for one that is set aside or comes back meanwhile.
+		$dirs  = (array) glob( self::dir( 'restore' ) . 'convert-*', GLOB_ONLYDIR );
+		$aside = (array) $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( 'apgbc' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Working tables of this plugin.
+		foreach ( array( APG_Backup_Runner::OPTION, APG_Backup_Runner::OPTION_PARKED, APG_Backup_Runner::OPTION ) as $slot ) {
+			$job = APG_Backup_State::get( $slot );
+			if ( is_array( $job ) && isset( $job['state']['c']['base'] ) ) {
+				$runs[] = basename( (string) $job['state']['c']['base'] );
+			}
+			if ( is_array( $job ) && ! empty( $job['state']['u']['work'] ) ) {
+				$tables[] = (string) $job['state']['u']['work'];
+			}
+		}
+		foreach ( $dirs as $dir ) {
+			if ( is_string( $dir ) && ! in_array( basename( $dir ), $runs, true ) ) {
+				self::delete_inside( $dir );
+				APG_Backup_Log::add( 'info', 'What an old conversion left was deleted', array( 'folder' => basename( $dir ) ) );
+			}
+		}
+		foreach ( $aside as $table ) {
+			if ( preg_match( '/^(apgbc[a-z0-9]{4}_)/', (string) $table, $m ) && ! in_array( $m[1], $tables, true ) ) {
+				$wpdb->query( 'DROP TABLE IF EXISTS `' . str_replace( '`', '``', $table ) . '`' ); // phpcs:ignore WordPress.DB -- See above; the name comes from the database.
+			}
+		}
+	}
+
+	/**
+	 * Free room a disk is always left with: a twentieth of it, between 1 and 5 GB.
+	 *
+	 * @param string $dir Folder.
+	 * @return float Bytes.
+	 */
+	public static function margin( $dir ) {
+		$total = function_exists( 'disk_total_space' ) ? @disk_total_space( $dir ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Not every host tells.
+		/**
+		 * Filters the free room, in bytes, that the works that can wait leave on the disk.
+		 *
+		 * @param float  $margin Bytes.
+		 * @param string $dir    Folder.
+		 */
+		return (float) apply_filters( 'apg_backup_margen_disco', min( 5 * GB_IN_BYTES, max( GB_IN_BYTES, (float) $total / 20 ) ), $dir );
+	}
+
+	/**
+	 * Whether some bytes fit in a folder and leave the disk its margin.
+	 *
+	 * @param string $dir   Folder.
+	 * @param float  $bytes Bytes.
+	 * @return bool Also when the host does not tell.
+	 */
+	public static function fits( $dir, $bytes ) {
+		$dir = (string) $dir;
+		while ( '' !== $dir && ! is_dir( $dir ) && dirname( $dir ) !== $dir ) {
+			$dir = dirname( $dir );
+		}
+		$free = function_exists( 'disk_free_space' ) ? @disk_free_space( $dir ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Not every host tells.
+		return false === $free || $free >= (float) $bytes + self::margin( $dir );
+	}
+
+	/**
+	 * Bytes of the working folder.
+	 *
+	 * @return float
+	 */
+	public static function used() {
+		$bytes = 0.0;
+		$base  = self::base();
+		if ( ! is_dir( $base ) ) {
+			return $bytes;
+		}
+		$items = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $base, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD );
+		foreach ( $items as $item ) {
+			$stat = @lstat( $item->getPathname() ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Deleted meanwhile.
+			// A second name of a file of the website takes no room.
+			$bytes += $stat && $stat['nlink'] < 2 ? (float) $stat['size'] : 0;
+		}
+		return $bytes;
+	}
+
+	/**
+	 * Once a day, at the end of a job too: a website whose scheduled tasks do not run never
+	 * tidied up.
+	 *
+	 * @return void
+	 */
+	public static function tidy_up() {
+		$last = (array) APG_Backup_State::get( 'tidy', array() );
+		if ( isset( $last[0] ) && time() - (int) $last[0] < DAY_IN_SECONDS ) {
+			return;
+		}
+		self::clean_temp();
 	}
 
 	/**

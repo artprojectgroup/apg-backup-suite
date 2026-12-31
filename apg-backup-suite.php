@@ -1,7 +1,7 @@
 <?php
 /*
 Plugin Name: APG Backup Suite
-Version: 0.2.1
+Version: 0.3.0
 Plugin URI: https://wordpress.org/plugins/apg-backup-suite/
 Description: Truly incremental backups of files and database to a folder of the server, FTP, Google Drive, Dropbox or Amazon S3, with an emergency restorer that works even when WordPress does not start.
 Author URI: https://artprojectgroup.es/
@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Define constants.
 define( 'APG_BACKUP_DIRECCION', plugin_basename( __FILE__ ) );
-define( 'APG_BACKUP_VERSION', '0.2.1' );
+define( 'APG_BACKUP_VERSION', '0.3.0' );
 // Version of the tables and working files of the plugin. The plugin version does not change until
 // a release, so updates of the tables follow this number instead: raise it whenever a table changes.
 define( 'APG_BACKUP_ESQUEMA', 8 );
@@ -216,6 +216,7 @@ require_once APG_BACKUP_PATH . 'includes/clases/class-apg-backup-log.php';
 require_once APG_BACKUP_PATH . 'includes/clases/class-apg-backup-state.php';
 require_once APG_BACKUP_PATH . 'includes/clases/class-apg-backup-runner.php';
 require_once APG_BACKUP_PATH . 'includes/clases/class-apg-backup-catalogo.php';
+require_once APG_BACKUP_PATH . 'includes/clases/class-apg-backup-compacta.php';
 require_once APG_BACKUP_PATH . 'includes/clases/class-apg-backup-fuentes.php';
 require_once APG_BACKUP_PATH . 'includes/clases/class-apg-backup-destinos.php';
 require_once APG_BACKUP_PATH . 'includes/clases/class-apg-backup-espejo.php';

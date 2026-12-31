@@ -29,6 +29,12 @@ defined( 'ABSPATH' ) || exit;
 final class APG_Backup_Catalogo {
 
 	/**
+	 * Beginning of the hash of a move that names the version of its path that is the same, the one
+	 * kept on the destination.
+	 */
+	const SAME = 'same:';
+
+	/**
 	 * Names of the tables.
 	 *
 	 * @return array
@@ -192,6 +198,18 @@ final class APG_Backup_Catalogo {
 	}
 
 	/**
+	 * How many files of the website are in the mirror.
+	 *
+	 * @param string $repo Repository.
+	 * @return int
+	 */
+	public static function count_files( $repo ) {
+		global $wpdb;
+		$t = self::tables();
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['mirror']} WHERE repo = %s AND ( remote LIKE %s OR remote LIKE %s )", $repo, 'files/%', 'extra/%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+	}
+
+	/**
 	 * Paths of the mirror under a folder that a run did not find: deleted from the website.
 	 *
 	 * @param string $repo   Repository.
@@ -280,9 +298,9 @@ final class APG_Backup_Catalogo {
 		$out  = array();
 		$last = '';
 		do {
-			$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT path_hash, since, run, remote FROM {$t['moves']} WHERE repo = %s AND CONCAT(path_hash, '|', since) > %s ORDER BY path_hash, since LIMIT 5000", $repo, $last ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+			$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT path_hash, since, run, remote, hash FROM {$t['moves']} WHERE repo = %s AND CONCAT(path_hash, '|', since) > %s ORDER BY path_hash, since LIMIT 5000", $repo, $last ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
 			foreach ( $rows as $r ) {
-				$out[ $r->remote . '|' . $r->since ] = (string) $r->run;
+				$out[ $r->remote . '|' . $r->since ] = $r->run . ( 0 === strpos( $r->hash, self::SAME ) ? '=' . substr( $r->hash, strlen( self::SAME ) ) : '' );
 				$last                                = $r->path_hash . '|' . $r->since;
 			}
 		} while ( count( $rows ) >= 5000 );
@@ -294,17 +312,51 @@ final class APG_Backup_Catalogo {
 	 *
 	 * @param string $repo Repository.
 	 * @param string $run  Run.
-	 * @return array List of array( remote, since, reach, size ).
+	 * @return array List of array( remote, since, reach, size, whether another one is kept for it ).
 	 */
 	public static function moves_of( $repo, $run ) {
 		global $wpdb;
 		$t    = self::tables();
-		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT remote, since, reach, size FROM {$t['moves']} WHERE repo = %s AND run = %s ORDER BY since", $repo, $run ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT remote, since, reach, size, hash FROM {$t['moves']} WHERE repo = %s AND run = %s ORDER BY since", $repo, $run ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
 		$out  = array();
 		foreach ( $rows as $r ) {
-			$out[] = array( (string) $r->remote, (string) $r->since, '' === (string) $r->reach ? (string) $r->since : (string) $r->reach, (int) $r->size );
+			$out[] = array( (string) $r->remote, (string) $r->since, '' === (string) $r->reach ? (string) $r->since : (string) $r->reach, (int) $r->size, 0 === strpos( (string) $r->hash, self::SAME ) );
 		}
 		return $out;
+	}
+
+	/**
+	 * Files of the histories that are the same as the one now in the mirror, the biggest first: a
+	 * plugin updated or installed again changes the date of all its files, and before 0.3.0 each
+	 * one was kept twice.
+	 *
+	 * @param string $repo  Repository.
+	 * @param int    $limit How many at most.
+	 * @return array List of array( remote, since, run, reach, since of the one in the mirror, size ).
+	 */
+	public static function repeated( $repo, $limit ) {
+		global $wpdb;
+		$t   = self::tables();
+		$out = array();
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT m.remote, m.since, m.run, IF(m.reach = '', m.since, m.reach) AS oldest, x.since AS kept, m.size FROM {$t['moves']} m INNER JOIN {$t['mirror']} x ON x.repo = m.repo AND x.path_hash = m.path_hash AND x.hash = m.hash AND x.size = m.size WHERE m.repo = %s AND m.hash <> '' AND m.size > 0 AND x.since > m.since AND m.remote NOT LIKE %s ORDER BY m.size DESC LIMIT %d", $repo, $wpdb->esc_like( 'database/' ) . '%', $limit ), ARRAY_N ) as $r ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own tables.
+			$out[] = array( (string) $r[0], (string) $r[1], (string) $r[2], (string) $r[3], (string) $r[4], (int) $r[5] );
+		}
+		return $out;
+	}
+
+	/**
+	 * Notes that a version is no longer in its history: another one, the same, is kept for it.
+	 *
+	 * @param string $repo   Repository.
+	 * @param string $remote Path on the destination.
+	 * @param string $since  Run that uploaded it.
+	 * @param string $kept   Run that uploaded the one kept.
+	 * @return void
+	 */
+	public static function set_same( $repo, $remote, $since, $kept ) {
+		global $wpdb;
+		$t = self::tables();
+		$wpdb->query( $wpdb->prepare( "UPDATE {$t['moves']} SET size = 0, hash = %s WHERE repo = %s AND path_hash = %s AND since = %s", self::SAME . $kept, $repo, self::key( $remote ), $since ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
 	}
 
 	/**
@@ -339,8 +391,14 @@ final class APG_Backup_Catalogo {
 		global $wpdb;
 		$t = self::tables();
 		foreach ( $entries as $remote => $since ) {
-			foreach ( array( $t['mirror'], $t['moves'] ) as $table ) {
-				$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET reach = %s WHERE repo = %s AND path_hash = %s AND since = %s AND ( reach = '' OR reach > %s )", $reach, $repo, self::key( (string) $remote ), (string) $since, $reach ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+			$since = (string) $since;
+			for ( $i = 0; $i < 1000 && '' !== $since; $i++ ) {
+				foreach ( array( $t['mirror'], $t['moves'] ) as $table ) {
+					$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET reach = %s WHERE repo = %s AND path_hash = %s AND since = %s AND ( reach = '' OR reach > %s )", $reach, $repo, self::key( (string) $remote ), $since, $reach ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+				}
+				// One that another is kept for: that other one is the one needed.
+				$hash  = (string) $wpdb->get_var( $wpdb->prepare( "SELECT hash FROM {$t['moves']} WHERE repo = %s AND path_hash = %s AND since = %s", $repo, self::key( (string) $remote ), $since ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+				$since = 0 === strpos( $hash, self::SAME ) ? substr( $hash, strlen( self::SAME ) ) : '';
 			}
 		}
 	}
@@ -502,39 +560,63 @@ final class APG_Backup_Catalogo {
 	 *
 	 * @param APG_Backup_Repositorio $repo Repository.
 	 * @return void
+	 * @throws APG_Backup_Error When the destination cannot be read.
 	 */
 	public static function rebuild( APG_Backup_Repositorio $repo ) {
 		$id = $repo->id();
 		self::forget( $id );
 		$ids = $repo->snapshots();
 
-		// Every version every backup has: its size, its hash, and the oldest backup that has it
-		// (a conversion may have put a backup before the one that uploaded it).
+		// Of the versions that were moved, their size, their hash and the oldest backup that has them;
+		// of the others, only that backup when it is before the one that uploaded them (a
+		// conversion). All of every backup of a big website did not fit in memory.
+		$moves = $repo->load_moves();
 		$known = array();
+		$reach = array();
 		$last  = null;
 		foreach ( $ids as $snap ) {
-			$manifest = json_decode( (string) $repo->read_snapshot( $snap ), true );
-			if ( ! is_array( $manifest ) ) {
+			try {
+				$manifest = $repo->snapshot_head( $snap );
+				foreach ( self::batches( $repo, $manifest ) as $rows ) {
+					foreach ( $rows as $v ) {
+						$key  = $v[0] . '|' . $v[4];
+						$kept = APG_Backup_Repositorio::kept_as( $v[0], $v[4], $moves );
+						if ( $kept !== $v[4] ) {
+							// Another one is kept for it, which this backup needs then.
+							if ( ! isset( $known[ $key ] ) ) {
+								$known[ $key ] = array( 0, 0, self::SAME . $kept, $snap );
+							}
+							$v[4] = $kept;
+							$key  = $v[0] . '|' . $kept;
+						}
+						if ( isset( $moves[ $key ] ) ) {
+							if ( ! isset( $known[ $key ] ) ) {
+								$known[ $key ] = array( $v[1], $v[2], $v[3], $snap );
+							}
+						} elseif ( strcmp( $snap, $v[4] ) < 0 && ! isset( $reach[ md5( $key, true ) ] ) ) {
+							$reach[ md5( $key, true ) ] = $snap;
+						}
+					}
+				}
+			} catch ( APG_Backup_Error $e ) {
+				if ( 'corrupt_snapshot' !== $e->codigo() ) {
+					throw $e;
+				}
 				continue;
 			}
 			// The mirror is what the last backup made here left: never a converted one.
 			if ( empty( $manifest['converted'] ) ) {
 				$last = $manifest;
 			}
-			foreach ( self::versions_of( $repo, $manifest ) as $v ) {
-				$key = $v[0] . '|' . $v[4];
-				if ( ! isset( $known[ $key ] ) ) {
-					$known[ $key ] = array( $v[1], $v[2], $v[3], $snap );
-				}
-			}
 		}
 
-		$moves = $repo->load_moves();
 		$by    = array();
 		foreach ( $moves as $key => $run ) {
 			$at           = strrpos( $key, '|' );
-			$k            = isset( $known[ $key ] ) ? $known[ $key ] : array( 0, 0, '', '' );
 			$since        = substr( $key, $at + 1 );
+			$same         = strpos( $run, '=' );
+			$k            = isset( $known[ $key ] ) ? $known[ $key ] : array( 0, 0, false === $same ? '' : self::SAME . substr( $run, $same + 1 ), '' );
+			$run          = false === $same ? $run : substr( $run, 0, $same );
 			$by[ $run ][] = array( substr( $key, 0, $at ), $since, $k[0], $k[2], '' !== $k[3] && strcmp( $k[3], $since ) < 0 ? $k[3] : $since );
 		}
 		foreach ( $by as $run => $entries ) {
@@ -544,15 +626,38 @@ final class APG_Backup_Catalogo {
 		if ( ! $last ) {
 			return;
 		}
-		$rows = array();
-		foreach ( self::versions_of( $repo, $last ) as $v ) {
-			$key = $v[0] . '|' . $v[4];
-			// Only what is still in the mirror: a version moved since then is in a history.
-			if ( ! isset( $moves[ $key ] ) ) {
-				$reach  = isset( $known[ $key ] ) && strcmp( $known[ $key ][3], $v[4] ) < 0 ? $known[ $key ][3] : $v[4];
-				$rows[] = array( $v[0], $v[1], $v[2], $v[3], $v[4], '', $reach );
+		foreach ( self::batches( $repo, $last ) as $batch ) {
+			$rows = array();
+			foreach ( $batch as $v ) {
+				$key = $v[0] . '|' . $v[4];
+				// Only what is still in the mirror: a version moved since then is in a history.
+				if ( ! isset( $moves[ $key ] ) ) {
+					$old    = md5( $key, true );
+					$rows[] = array( $v[0], $v[1], $v[2], $v[3], $v[4], '', isset( $reach[ $old ] ) ? $reach[ $old ] : $v[4] );
+				}
+			}
+			self::save_mirror( $id, $rows );
+		}
+	}
+
+	/**
+	 * The versions of a backup (versions_of()), a few thousand at a time: those of a big website
+	 * take hundreds of MB together.
+	 *
+	 * @param APG_Backup_Repositorio $repo Repository.
+	 * @param array                  $head What snapshot_head() returned.
+	 * @return Generator
+	 */
+	public static function batches( APG_Backup_Repositorio $repo, array $head ) {
+		yield self::versions_of( $repo, array( 'tables' => isset( $head['tables'] ) ? $head['tables'] : array() ) );
+		$files = array();
+		foreach ( $repo->snapshot_files( $head['id'] ) as $file ) {
+			$files[] = $file;
+			if ( count( $files ) >= 3000 ) {
+				yield self::versions_of( $repo, array( 'files' => $files ) );
+				$files = array();
 			}
 		}
-		self::save_mirror( $id, $rows );
+		yield self::versions_of( $repo, array( 'files' => $files ) );
 	}
 }

@@ -22,7 +22,7 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 	const MAX_PROBLEMAS = 50;
 
 	/**
-	 * Versions already tested, by repository and backup: array( "path|since|sha1" => true ).
+	 * Versions already tested, by repository and backup: array( MD5 of "path|since|sha1" => true ).
 	 *
 	 * @var array
 	 */
@@ -72,22 +72,18 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 			// From the destination the first time, which is what is being tested; the next steps
 			// take the copy that read left in the working folder.
 			$fresh     = empty( $v['read'] );
-			$manifest  = json_decode( $repo->read_snapshot( $item['src'], $fresh ), true );
+			$manifest  = $repo->snapshot_head( $item['src'], $fresh );
 			$v['read'] = true;
-			if ( ! is_array( $manifest ) ) {
-				throw new APG_Backup_Error( 'corrupt_snapshot', 'The backup cannot be read: ' . $item['src'] );
-			}
-			$files  = $item['files'] ? (array) $manifest['files'] : array();
-			$tables = $item['db'] ? (array) $manifest['tables'] : array();
-			$known  = empty( $state['args']['known'] ) ? array() : self::known( $repo, (string) $state['args']['known'], $v );
-			$nf     = count( $files );
-			$nt     = count( $tables );
-			$made   = APG_Backup_Regenerables::rules();
-			while ( $v['f'] < $nf ) {
+			$tables    = $item['db'] ? (array) $manifest['tables'] : array();
+			// From the one it stopped at, and never all of them in memory.
+			$files = $item['files'] && $v['f'] < $manifest['count'] ? $repo->snapshot_files( $item['src'], (int) $v['f'] ) : array();
+			$known = empty( $state['args']['known'] ) ? array() : self::known( $repo, (string) $state['args']['known'], $v );
+			$nt    = count( $tables );
+			$made  = APG_Backup_Regenerables::rules();
+			foreach ( $files as $file ) {
 				if ( $done && microtime( true ) >= $deadline ) {
 					return false;
 				}
-				$file = $files[ $v['f'] ];
 				if ( ! in_array( APG_Backup_Fuentes::part( $file[0] ), $item['files'], true ) || in_array( (string) $file[3], array( 'd', 'l' ), true ) || $made( $file[0] ) ) {
 					++$v['f'];
 					continue;
@@ -95,7 +91,7 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 				// The same version of the same file, already read whole by the test of the
 				// backup it shares it with: one version is one file on the destination, written
 				// once and never again (it only moves, and the restore finds it by its journal).
-				if ( $known && isset( $file[5] ) && isset( $known[ $file[0] . '|' . $file[5] . '|' . $file[4] ] ) ) {
+				if ( $known && isset( $file[5] ) && isset( $known[ md5( $file[0] . '|' . $file[5] . '|' . $file[4], true ) ] ) ) {
 					++$v['f'];
 					++$v['known'];
 					continue;
@@ -118,7 +114,7 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 				$v['k'] = 0;
 				++$done;
 			}
-			if ( ! $this->recheck( $repo, $files, $tables, $v, $deadline, $done ) ) {
+			if ( ! $this->recheck( $repo, $item, $tables, $v, $deadline, $done ) ) {
 				return false;
 			}
 			APG_Backup_Restaurador::forget_moves( $v );
@@ -182,7 +178,7 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 	 * @param APG_Backup_Repositorio $repo  Repository.
 	 * @param string                 $known ID of the backup.
 	 * @param array                  $v     State of the test.
-	 * @return array array( "path|since|sha1" => true ).
+	 * @return array array( MD5 of "path|since|sha1" => true ).
 	 * @throws APG_Backup_Error When the destination does not answer now.
 	 */
 	private static function known( APG_Backup_Repositorio $repo, $known, array &$v ) {
@@ -190,23 +186,21 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 		if ( ! isset( self::$known[ $key ] ) ) {
 			self::$known[ $key ] = array();
 			try {
-				$manifest = json_decode( $repo->read_snapshot( $known ), true );
+				foreach ( $repo->snapshot_files( $known ) as $file ) {
+					if ( isset( $file[5] ) && ! in_array( (string) $file[3], array( 'd', 'l' ), true ) ) {
+						self::$known[ $key ][ md5( $file[0] . '|' . $file[5] . '|' . $file[4], true ) ] = true;
+					}
+				}
 			} catch ( APG_Backup_Error $e ) {
 				if ( $e->temporal() ) {
 					unset( self::$known[ $key ] );
 					throw $e;
 				}
-				$manifest = null;
-			}
-			if ( is_array( $manifest ) && isset( $manifest['files'] ) ) {
-				foreach ( (array) $manifest['files'] as $file ) {
-					if ( isset( $file[5] ) && ! in_array( (string) $file[3], array( 'd', 'l' ), true ) ) {
-						self::$known[ $key ][ $file[0] . '|' . $file[5] . '|' . $file[4] ] = true;
-					}
+				self::$known[ $key ] = array();
+				if ( empty( $v['known_lost'] ) ) {
+					$v['known_lost'] = true;
+					APG_Backup_Log::add( 'info', 'The backup tested before is no longer there: every file is read', array( 'backup' => $known ) );
 				}
-			} elseif ( empty( $v['known_lost'] ) ) {
-				$v['known_lost'] = true;
-				APG_Backup_Log::add( 'info', 'The backup tested before is no longer there: every file is read', array( 'backup' => $known ) );
 			}
 		}
 		return self::$known[ $key ];
@@ -222,14 +216,14 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 	 * «damaged» while the backup was sound. A real fault is found again; a wrong address is not.
 	 *
 	 * @param APG_Backup_Repositorio $repo     Repository.
-	 * @param array                  $files    Files of the manifest.
+	 * @param array                  $item     What is tested of the backup.
 	 * @param array                  $tables   Tables of the manifest.
 	 * @param array                  $v        State of the test.
 	 * @param float                  $deadline Deadline.
 	 * @param int                    $done     Pieces read in this call.
 	 * @return bool Whether it is finished.
 	 */
-	private function recheck( APG_Backup_Repositorio $repo, array $files, array $tables, array &$v, $deadline, &$done ) {
+	private function recheck( APG_Backup_Repositorio $repo, array $item, array $tables, array &$v, $deadline, &$done ) {
 		if ( ! isset( $v['doubt'] ) ) {
 			// The problems of this destination: those of the ones before it are already checked.
 			$from  = isset( $v['from'] ) ? (int) $v['from'] : 0;
@@ -247,8 +241,11 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 		}
 		$by_path  = array();
 		$by_table = array();
-		foreach ( $files as $i => $file ) {
-			$by_path[ $file[0] ] = $i;
+		$wrong    = array_flip( array_column( $v['doubt'], 1 ) );
+		foreach ( $item['files'] ? $repo->snapshot_files( $item['src'] ) : array() as $file ) {
+			if ( isset( $wrong[ $file[0] ] ) ) {
+				$by_path[ $file[0] ] = $file;
+			}
 		}
 		foreach ( $tables as $i => $t ) {
 			$by_table[ $t['table'] ] = $i;
@@ -260,7 +257,7 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 			}
 			list( $kind, $what ) = $v['doubt'][ $v['d'] ];
 			if ( isset( $by_path[ $what ] ) ) {
-				if ( ! $this->file( $repo, $files[ $by_path[ $what ] ], $v, $deadline ) ) {
+				if ( ! $this->file( $repo, $by_path[ $what ], $v, $deadline ) ) {
 					return false;
 				}
 				$v['cur'] = null;
@@ -364,7 +361,7 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 	 * @throws APG_Backup_Error When the destination does not answer now.
 	 */
 	private function file( APG_Backup_Repositorio $repo, array $file, array &$v, $deadline ) {
-		APG_Backup_Http::trace( 'file: ' . $file[0] );
+		APG_Backup_Http::trace( 'file: ' . $file[0], (int) $file[1] > MB_IN_BYTES );
 		if ( empty( $v['cur'] ) ) {
 			$tmp      = APG_Backup_Storage::dir( 'temp' ) . 'test-' . md5( $file[0] ) . '.part';
 			$v['cur'] = array(

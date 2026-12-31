@@ -4,7 +4,7 @@ Donate link: https://artprojectgroup.com/shop/donation
 Tags: backup, incremental backup, restore, google drive, dropbox
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 0.2.1
+Stable tag: 0.3.0
 Requires PHP: 7.4
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -15,7 +15,7 @@ Truly incremental backups of files and database to FTP, Amazon S3, Google Drive,
 **APG Backup Suite** backs up only what changed since the last backup, both files and database tables, so it works on hosts that forbid full backups and keeps every restore point at the cost of the changes alone. Each backup is still complete: any of them restores the whole website.
 
 = Truly incremental =
-* Files: only new or changed files are read and uploaded; the version they replace goes to the history.
+* Files: only new or changed files are read and uploaded; the version they replace goes to the history. A plugin updated or installed again sends only the files that are different.
 * Database: every table is split into blocks; only the blocks whose fingerprint changed are exported.
 * Backups that open without the plugin: the last one is in `files/` file by file, each table in its folder of `database/` as compressed SQL, and the older versions in `history/` under the same path.
 * Files that are made again by themselves (styles and scripts of Avada and WPOptimizing, error logs) left out of the backups, and a button to free what the older backups hold of them.
@@ -127,6 +127,14 @@ No. The backups go from your website to your destination directly. For Google Dr
 5. Emergency restorer, without WordPress.
 
 == Changelog ==
+= 0.3.0 =
+* The backups take less room on every destination: a file with a new date and the same content is no longer sent nor kept again, the lists of the backups go compressed, and a change in a table sends a smaller piece.
+* What the older backups keep twice on the destinations is deleted little by little, after each backup, and their lists are compressed. A version before 0.3.0 cannot read these backups.
+* Backups, tests and restores take much less memory on websites with many files, and a backup writes far less in the database.
+* The test of a backup that takes days no longer holds back the next backups: it gives way to them and goes on afterwards.
+* Site Health and the Home screen tell you when the disk of the server is almost full or the working files of the plugin take too much.
+* Working folders of the plugin that are no longer in use are deleted on their own.
+
 = 0.2.1 =
 * No changes in this version of the plugin: only the number, to match the full version.
 
@@ -233,6 +241,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 * Initial release.
 
 == Upgrade Notice ==
+= 0.3.0 =
+The backups take less room on the destinations, and those of big websites need much less memory.
+
 = 0.2.1 =
 No changes: only the number, to match the full version.
 

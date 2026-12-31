@@ -102,6 +102,9 @@ final class APG_Backup_Fase_Retener implements APG_Backup_Fase {
 			);
 		}
 		$r = &$state['retain'];
+		if ( ! empty( $r['pruned'] ) ) {
+			return APG_Backup_Compacta::run( $repo, $state, $deadline );
+		}
 
 		while ( $r['runs'] ) {
 			if ( microtime( true ) >= $deadline ) {
@@ -147,7 +150,8 @@ final class APG_Backup_Fase_Retener implements APG_Backup_Fase {
 				$state['run']
 			);
 		}
-		return true;
+		$r['pruned'] = true;
+		return APG_Backup_Compacta::run( $repo, $state, $deadline );
 	}
 
 	/**
@@ -205,7 +209,9 @@ final class APG_Backup_Fase_Retener implements APG_Backup_Fase {
 				$r['gone'] += count( $gone );
 				return false;
 			}
-			$repo->destino()->delete( APG_Backup_Repositorio::history_path( $entry[0], $run ) );
+			if ( ! $entry[4] ) { // With another one kept for it, there is nothing there.
+				$repo->destino()->delete( APG_Backup_Repositorio::history_path( $entry[0], $run ) );
+			}
 			$gone[] = $entry;
 		}
 		APG_Backup_Catalogo::forget_moves( $repo->id(), $gone );

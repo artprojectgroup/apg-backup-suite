@@ -83,22 +83,28 @@ final class APG_Backup_Restaurador {
 	 * @return array
 	 */
 	public function start( $snapshot, array $selection, $own = false ) {
-		$manifest = json_decode( $this->repo->read_snapshot( $snapshot ), true );
-		if ( ! is_array( $manifest ) ) {
-			throw new APG_Backup_Error( 'corrupt_snapshot', 'The backup cannot be read.' );
-		}
+		$this->repo->keep_in( $this->work );
+		$manifest = $this->repo->snapshot_head( $snapshot );
 
-		$files = array();
-		foreach ( $manifest['files'] as $file ) {
+		// One line per file: the list of a big website did not fit in the memory of many hostings.
+		$count = 0;
+		$ok    = true;
+		$list  = fopen( $this->work . 'files.jsonl', 'wb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- No WordPress here.
+		foreach ( $list ? $this->repo->snapshot_files( $snapshot ) : array() as $file ) {
 			// Made again by the website itself, and maybe no longer on the destination.
 			if ( APG_Backup_Escaner::regenerates( $file[0] ) ) {
 				continue;
 			}
 			if ( 'l' !== $file[3] && $this->selected( $file[0], $selection ) && ( $own || 0 !== strpos( $file[0], 'content/plugins/apg-backup-suite' ) ) ) {
-				$files[] = $file;
+				$line = json_encode( $file ) . "\n"; // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- No WordPress here.
+				$ok   = strlen( $line ) === (int) fwrite( $list, $line ) && $ok; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- No WordPress here.
+				++$count;
 			}
 		}
-		file_put_contents( $this->work . 'files.json', json_encode( $files ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents,WordPress.WP.AlternativeFunctions.json_encode_json_encode -- No WordPress here.
+		if ( ! $list || ! fclose( $list ) || ! $ok ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- No WordPress here.
+			throw new APG_Backup_Error( 'disk_full', 'The list of the files to restore cannot be written.' );
+		}
+		@unlink( $this->work . 'snapshot-' . APG_Backup_Repositorio::safe( $snapshot ) . '.json.gz' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.unlink_unlink -- Working file.
 
 		$tables = array();
 		foreach ( $manifest['tables'] as $t ) {
@@ -115,7 +121,8 @@ final class APG_Backup_Restaurador {
 			'i'        => 0,
 			'j'        => 0,
 			'k'        => 0,
-			'files'    => count( $files ),
+			'files'    => $count,
+			'at'       => 0,
 			'tables'   => count( $tables ),
 			'written'  => 0,
 			'done'     => false,
@@ -173,12 +180,22 @@ final class APG_Backup_Restaurador {
 		$moves = (array) json_decode( (string) file_get_contents( $this->work . 'moves.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- No WordPress here.
 
 		if ( 'files' === $state['stage'] ) {
-			$files = json_decode( (string) file_get_contents( $this->work . 'files.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- No WordPress here.
-			while ( $state['i'] < count( $files ) && microtime( true ) < $deadline ) {
-				$this->restore_file( $files[ $state['i'] ], $moves, $state );
-				++$state['i'];
+			$list = fopen( $this->work . 'files.jsonl', 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- No WordPress here.
+			if ( ! $list ) {
+				throw new APG_Backup_Error( 'work_lost', 'The list of the files to restore is gone.' );
 			}
-			if ( $state['i'] < count( $files ) ) {
+			fseek( $list, $state['at'] );
+			while ( $state['i'] < $state['files'] && microtime( true ) < $deadline ) {
+				$file = json_decode( (string) fgets( $list ), true );
+				if ( ! is_array( $file ) ) {
+					throw new APG_Backup_Error( 'work_lost', 'The list of the files to restore is not whole.' );
+				}
+				$this->restore_file( $file, $moves, $state );
+				++$state['i'];
+				$state['at'] = ftell( $list );
+			}
+			fclose( $list ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- No WordPress here.
+			if ( $state['i'] < $state['files'] ) {
 				return;
 			}
 			$state['stage'] = 'tables';
@@ -202,7 +219,7 @@ final class APG_Backup_Restaurador {
 			$state['fk_failed'] = $this->foreign_keys( $tables, $moves );
 			$state['stage']     = 'done';
 			$state['done']      = true;
-			foreach ( array( 'files.json', 'tables.json', 'moves.json' ) as $f ) {
+			foreach ( array( 'files.jsonl', 'tables.json', 'moves.json' ) as $f ) {
 				@unlink( $this->work . $f ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.unlink_unlink -- Working files.
 			}
 		}

@@ -20,24 +20,32 @@ defined( 'ABSPATH' ) || exit;
  *                                      as SQL; with a passphrase, .sql.gz.crypt
  *     history/<run>/files/…            what that backup replaced or deleted, under the same path
  *     history/<run>/database/…
- *     journal/<run>-<n>.json           what each backup moved to its history, and since when it was there
- *     snapshots/<run>.json             one per backup: every file and table, and which version
+ *     journal/<run>-<n>.json.gz        what each backup moved to its history, and since when it was there
+ *     snapshots/<run>.json.gz          one per backup: every file and table, and which version
  *
  * A version is a path and the run that uploaded it ("since"). While it is the last one it is under
  * files/ or database/; when the run T replaces or deletes it, it goes to history/T/ and the journal
  * of T says so. A journal is written before its moves: a request that dies in between leaves a
  * journal pointing to a move that never happened, and the reader falls back to files/.
+ *
+ * An entry of a journal with a third column is a version that was the same as another of its path,
+ * which it names: only that one is kept (compact_moves() in APG_Backup_Compacta).
  */
 final class APG_Backup_Repositorio {
 
 	/**
-	 * Version of the layout: 3 only once the encryption of the backups was switched on or off with
-	 * backups already made, so that a version of the plugin that does not know it says so.
+	 * Version of the layout: 4 since the lists are compressed and a version can name another one
+	 * that is the same, so that a version of the plugin that does not know it says so.
 	 */
-	const VERSION = 3;
+	const VERSION = 4;
 
 	/**
-	 * Version of the layout of a new repository.
+	 * Version from which the encryption may have been switched on or off with backups already made.
+	 */
+	const VERSION_MIXED = 3;
+
+	/**
+	 * Oldest version of the layout it reads.
 	 */
 	const VERSION_BASE = 2;
 
@@ -45,6 +53,13 @@ final class APG_Backup_Repositorio {
 	 * File of the configuration.
 	 */
 	const CONFIG = 'config.json';
+
+	/**
+	 * Folder of the local copies of the snapshots ('' for that of the plugin).
+	 *
+	 * @var string
+	 */
+	private $keep = '';
 
 	/**
 	 * Destination.
@@ -122,7 +137,7 @@ final class APG_Backup_Repositorio {
 
 		$config = array(
 			'format'     => 'apg-backup-suite',
-			'version'    => self::VERSION_BASE,
+			'version'    => self::VERSION,
 			'id'         => bin2hex( random_bytes( 16 ) ),
 			'created'    => gmdate( 'c' ),
 			'source'     => $meta,
@@ -258,13 +273,27 @@ final class APG_Backup_Repositorio {
 		if ( $this->mixed() || ( $seals === $this->cripto->encrypted() && empty( $this->config['began_clear'] ) ) ) {
 			return false;
 		}
-		if ( $seals && (int) $this->config['version'] >= self::VERSION && ! isset( $keys ) ) {
+		if ( $seals && (int) $this->config['version'] >= self::VERSION_MIXED && ! isset( $keys ) ) {
 			return false; // Settled: only encrypted backups are left.
 		}
 		if ( ! $seals && ! $this->cripto->encrypted() ) {
 			return false; // It never had a key, or it was settled without one.
 		}
 		$this->config['mixed']   = true;
+		$this->config['version'] = max( self::VERSION_MIXED, (int) $this->config['version'] );
+		$this->save_config();
+		return true;
+	}
+
+	/**
+	 * Notes on the destination that it is in the last layout, before anything of it is written.
+	 *
+	 * @return bool Whether it was in an older one.
+	 */
+	public function raise() {
+		if ( (int) $this->config['version'] >= self::VERSION ) {
+			return false;
+		}
 		$this->config['version'] = self::VERSION;
 		$this->save_config();
 		return true;
@@ -493,14 +522,22 @@ final class APG_Backup_Repositorio {
 	 *
 	 * @param string $run     Run.
 	 * @param int    $n       Number of the journal inside the run.
-	 * @param array  $entries List of array( path on the destination, since ).
+	 * @param array  $entries List of array( path on the destination, since[, since of the version
+	 *                        of that path that is the same] ).
 	 * @return void
 	 */
 	public function write_journal( $run, $n, array $entries ) {
 		if ( ! $entries ) {
 			return;
 		}
-		$this->destino->put_contents( json_encode( array_values( $entries ), JSON_UNESCAPED_SLASHES ), 'journal/' . self::safe( $run ) . '-' . (int) $n . '.json' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Runs without WordPress too.
+		$json = (string) json_encode( array_values( $entries ), JSON_UNESCAPED_SLASHES ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Runs without WordPress too.
+		$name = 'journal/' . self::safe( $run ) . '-' . (int) $n . '.json';
+		// Compressed only where a version of the plugin that does not know it is told so.
+		if ( (int) $this->config['version'] >= self::VERSION ) {
+			$json  = (string) gzencode( $json, 6 );
+			$name .= '.gz';
+		}
+		$this->destino->put_contents( $json, $name );
 	}
 
 	/**
@@ -511,7 +548,7 @@ final class APG_Backup_Repositorio {
 	public function journal_files() {
 		$out = array();
 		foreach ( $this->destino->listing( 'journal' ) as $file ) {
-			if ( preg_match( '#^journal/([A-Za-z0-9_-]+)-(\d+)\.json$#', $file, $m ) ) {
+			if ( preg_match( '#^journal/([A-Za-z0-9_-]+)-(\d+)\.json(?:\.gz)?$#', $file, $m ) ) {
 				$out[ $m[1] ][] = $file;
 			}
 		}
@@ -523,14 +560,18 @@ final class APG_Backup_Repositorio {
 	 * Reads a journal.
 	 *
 	 * @param string $name Name of the file.
-	 * @return array List of array( path on the destination, since ).
+	 * @return array List of array( path on the destination, since[, since of the same version] ).
 	 */
 	public function read_journal( $name ) {
-		$data = json_decode( (string) $this->destino->get_contents( $name ), true );
+		$raw = (string) $this->destino->get_contents( $name );
+		if ( '.gz' === substr( $name, -3 ) ) {
+			$raw = (string) @gzdecode( $raw ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Damaged: no entries, as with one that is not JSON.
+		}
+		$data = json_decode( $raw, true );
 		$out  = array();
 		foreach ( is_array( $data ) ? $data : array() as $entry ) {
-			if ( is_array( $entry ) && 2 === count( $entry ) ) {
-				$out[] = array( (string) $entry[0], (string) $entry[1] );
+			if ( is_array( $entry ) && in_array( count( $entry ), array( 2, 3 ), true ) ) {
+				$out[] = array_map( 'strval', array_values( $entry ) );
 			}
 		}
 		return $out;
@@ -539,14 +580,20 @@ final class APG_Backup_Repositorio {
 	/**
 	 * Every move of the repository.
 	 *
-	 * @return array "path|since" => run that moved it.
+	 * @return array "path|since" => run that moved it, or "run=since" when it is the same as another
+	 *               version of that path, which is the one kept.
 	 */
 	public function load_moves() {
 		$moves = array();
 		foreach ( $this->journal_files() as $run => $files ) {
 			foreach ( $files as $file ) {
 				foreach ( $this->read_journal( $file ) as $entry ) {
-					$moves[ $entry[0] . '|' . $entry[1] ] = $run;
+					$key = $entry[0] . '|' . $entry[1];
+					if ( isset( $entry[2] ) ) {
+						$moves[ $key ] = $run . '=' . $entry[2];
+					} elseif ( ! isset( $moves[ $key ] ) || false === strpos( $moves[ $key ], '=' ) ) {
+						$moves[ $key ] = $run;
+					}
 				}
 			}
 		}
@@ -562,8 +609,29 @@ final class APG_Backup_Repositorio {
 	 * @return string
 	 */
 	public static function locate( $remote, $since, array $moves ) {
-		$key = $remote . '|' . $since;
+		$key = $remote . '|' . self::kept_as( $remote, $since, $moves );
 		return isset( $moves[ $key ] ) ? self::history_path( $remote, $moves[ $key ] ) : $remote;
+	}
+
+	/**
+	 * The version kept in the place of another that was the same.
+	 *
+	 * @param string $remote Path on the destination.
+	 * @param string $since  Run that put the version.
+	 * @param array  $moves  What load_moves() returned.
+	 * @return string Run that put the one kept: the same run when it is that one.
+	 */
+	public static function kept_as( $remote, $since, array $moves ) {
+		// Each one names a later one; the count is only against a journal written by somebody else.
+		for ( $i = 0; $i < 1000; $i++ ) {
+			$run = isset( $moves[ $remote . '|' . $since ] ) ? (string) $moves[ $remote . '|' . $since ] : '';
+			$at  = strpos( $run, '=' );
+			if ( false === $at ) {
+				break;
+			}
+			$since = substr( $run, $at + 1 );
+		}
+		return $since;
 	}
 
 	/**
@@ -594,7 +662,8 @@ final class APG_Backup_Repositorio {
 	 * @return void
 	 */
 	public function write_snapshot( $id, $manifest ) {
-		$this->destino->put_contents( $manifest, 'snapshots/' . self::safe( $id ) . '.json' );
+		$this->raise();
+		$this->destino->put_contents( (string) gzencode( $manifest, 6 ), self::snapshot_path( $id ) );
 		$this->forget_local_snapshot( $id );
 	}
 
@@ -606,12 +675,66 @@ final class APG_Backup_Repositorio {
 	public function snapshots() {
 		$ids = array();
 		foreach ( $this->destino->listing( 'snapshots' ) as $file ) {
+			if ( preg_match( '#^snapshots/([A-Za-z0-9_-]+)\.json(?:\.gz)?$#', $file, $m ) ) {
+				$ids[] = $m[1];
+			}
+		}
+		$ids = array_values( array_unique( $ids ) );
+		sort( $ids );
+		return $ids;
+	}
+
+	/**
+	 * Path of a snapshot on the destination.
+	 *
+	 * @param string $id    ID of the snapshot.
+	 * @param bool   $plain Without compressing, as they were before the layout 4.
+	 * @return string
+	 */
+	public static function snapshot_path( $id, $plain = false ) {
+		return 'snapshots/' . self::safe( $id ) . ( $plain ? '.json' : '.json.gz' );
+	}
+
+	/**
+	 * Snapshots that are on the destination without compressing.
+	 *
+	 * @return array IDs, newest first.
+	 */
+	public function plain_snapshots() {
+		$ids = array();
+		foreach ( $this->destino->listing( 'snapshots' ) as $file ) {
 			if ( preg_match( '#^snapshots/([A-Za-z0-9_-]+)\.json$#', $file, $m ) ) {
 				$ids[] = $m[1];
 			}
 		}
-		sort( $ids );
+		rsort( $ids );
 		return $ids;
+	}
+
+	/**
+	 * Compresses a snapshot on the destination. The plain one goes only once the other is there
+	 * whole; with both, any of them is the same backup.
+	 *
+	 * @param string $id       ID of the snapshot.
+	 * @param array  $up       State of the upload.
+	 * @param float  $deadline Deadline.
+	 * @return bool Whether it is finished (it stays as it was when it is not whole).
+	 */
+	public function compress_snapshot( $id, array &$up, $deadline ) {
+		$local = $this->keep_snapshot( $id );
+		if ( null === $local ) {
+			return true;
+		}
+		$this->raise();
+		$size = (int) filesize( $local );
+		if ( ! $this->destino->put( $local, self::snapshot_path( $id ), $up, $deadline ) ) {
+			return false;
+		}
+		if ( $size > 0 && (int) $this->destino->size( self::snapshot_path( $id ) ) === $size ) {
+			$this->destino->delete( self::snapshot_path( $id, true ) );
+		}
+		$this->forget_local_snapshot( $id );
+		return true;
 	}
 
 	/**
@@ -632,13 +755,18 @@ final class APG_Backup_Repositorio {
 		// copy goes a day after its last use, with the rest of the working folder.
 		$local = $this->local_snapshot( $id );
 		if ( ! $fresh && null !== $local && is_file( $local ) ) {
-			$raw = (string) file_get_contents( $local ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Working file; runs without WordPress too.
+			$raw = (string) @gzdecode( (string) file_get_contents( $local ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Working file; runs without WordPress too. Damaged: read from the destination.
 			if ( self::whole( $raw ) ) {
 				@touch( $local ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.file_system_operations_touch -- Only to keep it while it is used.
 				return $raw;
 			}
 		}
-		$raw = $this->destino->get_contents( 'snapshots/' . self::safe( $id ) . '.json' );
+		$raw = $this->destino->get_contents( self::snapshot_path( $id ) );
+		if ( null !== $raw ) {
+			$raw = (string) @gzdecode( $raw ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Damaged: who asked for it says so, as with one that is not JSON.
+		} else {
+			$raw = $this->destino->get_contents( self::snapshot_path( $id, true ) );
+		}
 		if ( null === $raw ) {
 			throw new APG_Backup_Error( 'no_snapshot', 'The backup does not exist: ' . $id );
 		}
@@ -648,11 +776,311 @@ final class APG_Backup_Repositorio {
 			// A name of its own for this request. Not getmypid(): hosts such as Kinsta disable it, and
 			// since PHP 8 a disabled function does not exist (an Error, which @ does not silence).
 			$part = $local . '.' . bin2hex( random_bytes( 4 ) ) . '.part';
-			if ( false !== @file_put_contents( $part, $raw ) && ! @rename( $part, $local ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents,WordPress.WP.AlternativeFunctions.rename_rename -- Only a copy: without it the backup is read from the destination.
+			// Compressed: that of a big website is 60 MB of text, and there are several.
+			if ( false !== @file_put_contents( $part, gzencode( $raw, 1 ) ) && ! @rename( $part, $local ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents,WordPress.WP.AlternativeFunctions.rename_rename -- Only a copy: without it the backup is read from the destination.
 				@unlink( $part ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.unlink_unlink -- See above.
 			}
 		}
 		return $raw;
+	}
+
+	/**
+	 * A snapshot without the list of its files, which snapshot_files() reads. The list of a big
+	 * website is 60 MB of text and hundreds of MB decoded: a server of 5 GB with no swap stopped
+	 * its database for lack of memory while several requests like that ran.
+	 *
+	 * @param string $id    ID of the snapshot.
+	 * @param bool   $fresh From the destination even when there is a local copy.
+	 * @return array Its content, with "files" empty and "count", how many it has.
+	 * @throws APG_Backup_Error When it does not exist or is not whole.
+	 */
+	public function snapshot_head( $id, $fresh = false ) {
+		$local = $this->keep_snapshot( $id, $fresh );
+		if ( null === $local ) {
+			$all = json_decode( $this->read_snapshot( $id, $fresh ), true );
+			if ( ! is_array( $all ) ) {
+				throw new APG_Backup_Error( 'corrupt_snapshot', 'The backup cannot be read: ' . $id );
+			}
+			$all['files'] = isset( $all['files'] ) ? (array) $all['files'] : array();
+			$all['count'] = count( $all['files'] );
+			$all['files'] = array();
+			return $all;
+		}
+		$walk = $this->walk( $id, $local );
+		$n    = 0;
+		foreach ( $walk as $batch ) {
+			$n += count( $batch );
+		}
+		return array( 'count' => $n ) + $walk->getReturn();
+	}
+
+	/**
+	 * The files of a snapshot, one by one, without holding them all in memory.
+	 *
+	 * @param string $id   ID of the snapshot.
+	 * @param int    $from How many to skip.
+	 * @return Generator Lines of the manifest.
+	 * @throws APG_Backup_Error When it does not exist or is not whole.
+	 */
+	public function snapshot_files( $id, $from = 0 ) {
+		$local = $this->keep_snapshot( $id );
+		if ( null === $local ) {
+			$all = json_decode( $this->read_snapshot( $id ), true );
+			if ( ! is_array( $all ) ) {
+				throw new APG_Backup_Error( 'corrupt_snapshot', 'The backup cannot be read: ' . $id );
+			}
+			$batches = array( isset( $all['files'] ) ? (array) $all['files'] : array() );
+			unset( $all );
+		} else {
+			$batches = $this->walk( $id, $local );
+		}
+		foreach ( $batches as $batch ) {
+			$n = count( $batch );
+			for ( $i = min( $n, $from ); $i < $n; $i++ ) {
+				yield $batch[ $i ];
+			}
+			$from = max( 0, $from - $n );
+		}
+	}
+
+	/**
+	 * The text of the files of a snapshot, in pieces of whole entries: to look for one without
+	 * decoding the others.
+	 *
+	 * @param string $id ID of the snapshot.
+	 * @return Generator Pieces of JSON.
+	 * @throws APG_Backup_Error When it does not exist or is not whole.
+	 */
+	public function snapshot_text( $id ) {
+		$local = $this->keep_snapshot( $id );
+		if ( null === $local ) {
+			$raw = $this->read_snapshot( $id );
+			$at  = strpos( $raw, '"files":[' );
+			if ( false !== $at ) {
+				yield substr( $raw, $at + 9 );
+			}
+			return;
+		}
+		foreach ( $this->walk( $id, $local, false ) as $text ) {
+			yield $text;
+		}
+	}
+
+	/**
+	 * Keeps the local copies of the snapshots in a folder: for who runs without WordPress.
+	 *
+	 * @param string $dir Folder, with a trailing slash.
+	 * @return void
+	 */
+	public function keep_in( $dir ) {
+		$this->keep = $dir;
+	}
+
+	/**
+	 * Writes a snapshot from a file, in as many calls as it needs.
+	 *
+	 * @param string $id       ID of the snapshot.
+	 * @param string $file     File with its content (JSON).
+	 * @param array  $up       State of the upload.
+	 * @param float  $deadline Deadline.
+	 * @return bool Whether it is written.
+	 * @throws APG_Backup_Error When it cannot be compressed here first.
+	 */
+	public function write_snapshot_file( $id, $file, array &$up, $deadline ) {
+		// The next backup and the test read this one: the copy kept here is the one sent.
+		$local = $this->local_snapshot( $id );
+		$gz    = null === $local ? $file . '.gz' : $local;
+		if ( ( ! $up || ! is_file( $gz ) ) && ! self::compress( $file, $gz, 6 ) ) {
+			throw new APG_Backup_Error( 'disk_full', 'The list of the backup cannot be written whole (disk full or over quota).' );
+		}
+		$this->raise();
+		$done = $this->destino->put( $gz, self::snapshot_path( $id ), $up, $deadline );
+		if ( $done && null === $local ) {
+			@unlink( $gz ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.unlink_unlink -- Working file.
+		}
+		return $done;
+	}
+
+	/**
+	 * The local copy of a snapshot, brought from the destination when it is not here, straight to
+	 * the disk.
+	 *
+	 * @param string $id    ID of the snapshot.
+	 * @param bool   $fresh From the destination even when there is one.
+	 * @return string|null File, or null when no copy can be kept here (no working folder or no room)
+	 *                     or it did not come whole: read_snapshot() says why.
+	 * @throws APG_Backup_Error When the snapshot does not exist.
+	 */
+	private function keep_snapshot( $id, $fresh = false ) {
+		$local = $this->local_snapshot( $id );
+		if ( null === $local || ! function_exists( 'gzopen' ) ) {
+			return null;
+		}
+		if ( ! $fresh && is_file( $local ) ) {
+			@touch( $local ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.file_system_operations_touch -- Only to keep it while it is used.
+			return $local;
+		}
+		$remote = self::snapshot_path( $id );
+		$plain  = null === $this->destino->size( $remote );
+		if ( $plain ) {
+			$remote = self::snapshot_path( $id, true );
+			if ( null === $this->destino->size( $remote ) ) {
+				throw new APG_Backup_Error( 'no_snapshot', 'The backup does not exist: ' . $id );
+			}
+		}
+		$raw = $local . '.' . bin2hex( random_bytes( 4 ) ) . '.raw';
+		try {
+			$this->destino->download( $remote, $raw );
+			$ok = is_file( $raw ) && self::whole_file( $raw );
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.rename_rename -- Working file; without it, the backup is read from the destination.
+			$ok = $ok && ( $plain ? self::compress( $raw, $local, 6 ) : @rename( $raw, $local ) );
+		} finally {
+			@unlink( $raw ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.unlink_unlink -- Working file, perhaps never written.
+		}
+		return $ok ? $local : null;
+	}
+
+	/**
+	 * Whether a file holds a whole snapshot, compressed or not (zlib reads both).
+	 *
+	 * @param string $file File.
+	 * @return bool
+	 */
+	private static function whole_file( $file ) {
+		$gz   = @gzopen( $file, 'rb' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Not readable: not whole.
+		$all  = '';
+		$tail = '';
+		$size = 0;
+		while ( $gz && ! gzeof( $gz ) ) {
+			$more = (string) @gzread( $gz, 1048576 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Damaged: it ends there.
+			if ( '' === $more ) {
+				break;
+			}
+			if ( 0 === $size && '{' !== $more[0] ) {
+				break;
+			}
+			$size += strlen( $more );
+			$tail  = substr( $tail . $more, -8 );
+			$all   = $size <= 4194304 ? $all . $more : '';
+		}
+		if ( $gz ) {
+			gzclose( $gz );
+		}
+		if ( $size <= 4194304 ) {
+			return self::whole( $all ) && false !== strpos( $all, '"files":[' );
+		}
+		return (bool) preg_match( '/(\]|true)\}$/D', $tail );
+	}
+
+	/**
+	 * Compresses a file into another, which takes its place at once.
+	 *
+	 * @param string $from  File.
+	 * @param string $to    File compressed.
+	 * @param int    $level Level of gzip.
+	 * @return bool
+	 */
+	private static function compress( $from, $to, $level = 1 ) {
+		$part = $to . '.' . bin2hex( random_bytes( 4 ) ) . '.part';
+		// phpcs:disable WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions -- Working files, in pieces; without the copy it is read from the destination.
+		$in  = @fopen( $from, 'rb' );
+		$out = $in ? @gzopen( $part, 'wb' . (int) $level ) : false;
+		$ok  = (bool) $out;
+		while ( $ok && ! feof( $in ) ) {
+			$data = (string) fread( $in, 1048576 );
+			$ok   = '' === $data || strlen( $data ) === (int) @gzwrite( $out, $data );
+		}
+		$ok = $out && gzclose( $out ) && $ok;
+		if ( $in ) {
+			fclose( $in );
+		}
+		$ok = $ok && @rename( $part, $to );
+		if ( ! $ok ) {
+			@unlink( $part );
+		}
+		// phpcs:enable WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions
+		return $ok;
+	}
+
+	/**
+	 * Goes through the local copy of a snapshot: gives its files in batches and returns the rest.
+	 * "files" is a list of flat lists followed by "tables" (APG_Backup_Fase_Cerrar), and neither mark
+	 * can be inside a text, where the quotes are escaped.
+	 *
+	 * @param string $id     ID of the snapshot.
+	 * @param string $local  Local copy.
+	 * @param bool   $decode Whether the batches are given decoded, or as text.
+	 * @return Generator
+	 * @throws APG_Backup_Error When it is not whole.
+	 */
+	private function walk( $id, $local, $decode = true ) {
+		$open = '"files":[';
+		$gz   = @gzopen( $local, 'rb' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Reported below.
+		$text = '';
+		$at   = false;
+		while ( $gz && false === $at && ! gzeof( $gz ) ) {
+			$more = (string) gzread( $gz, 1048576 );
+			if ( '' === $more ) {
+				break;
+			}
+			$text .= $more;
+			$at    = strpos( $text, $open );
+		}
+		$ok   = false !== $at;
+		$head = $ok ? substr( $text, 0, $at + strlen( $open ) ) : '';
+		$text = $ok ? substr( $text, $at + strlen( $open ) ) : '';
+		$end  = false;
+		while ( $ok ) {
+			$end = 0 === strpos( $text, '],' ) ? -1 : strpos( $text, ']],"tables":' );
+			if ( false !== $end ) {
+				break;
+			}
+			// Up to the last whole line. "],[" can be in a name, so what does not decode is cut before.
+			$cut   = strrpos( $text, $decode ? '],[' : '],["' );
+			$batch = $decode || false === $cut ? null : substr( $text, 0, $cut + 1 );
+			while ( false !== $cut && null === $batch ) {
+				$batch = json_decode( '[' . substr( $text, 0, $cut + 1 ) . ']', true );
+				if ( null === $batch ) {
+					$cut = $cut > 0 ? strrpos( substr( $text, 0, $cut ), '],[' ) : false;
+				}
+			}
+			if ( null !== $batch ) {
+				$text = substr( $text, $cut + 2 );
+				yield $batch;
+				$batch = null;
+			}
+			$more  = gzeof( $gz ) ? '' : (string) gzread( $gz, 1048576 );
+			$ok    = '' !== $more;
+			$text .= $more;
+		}
+		$rest = null;
+		if ( $ok && false !== $end ) {
+			if ( $end >= 0 ) {
+				$batch = $decode ? json_decode( '[' . substr( $text, 0, $end + 1 ) . ']', true ) : substr( $text, 0, $end + 1 );
+				$ok    = is_array( $batch ) || ! $decode;
+				if ( $ok ) {
+					yield $batch;
+				}
+				$batch = null;
+			}
+			$text = substr( $text, $end + 1 );
+			while ( ! gzeof( $gz ) ) {
+				$more = (string) gzread( $gz, 1048576 );
+				if ( '' === $more ) {
+					break;
+				}
+				$text .= $more;
+			}
+			$rest = $ok ? json_decode( $head . $text, true ) : null;
+		}
+		if ( $gz ) {
+			gzclose( $gz );
+		}
+		if ( ! is_array( $rest ) ) {
+			@unlink( $local ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.unlink_unlink -- Damaged: brought again on the next try.
+			throw new APG_Backup_Error( 'corrupt_snapshot', 'The local copy of the backup cannot be read: ' . $id, true );
+		}
+		return $rest;
 	}
 
 	/**
@@ -682,10 +1110,13 @@ final class APG_Backup_Repositorio {
 	 * @return string|null
 	 */
 	private function local_snapshot( $id ) {
+		if ( '' !== $this->keep ) {
+			return $this->keep . 'snapshot-' . self::safe( $id ) . '.json.gz';
+		}
 		if ( ! class_exists( 'APG_Backup_Storage', false ) || ! function_exists( 'wp_delete_file' ) ) {
 			return null;
 		}
-		return APG_Backup_Storage::dir( 'temp' ) . 'snapshot-' . self::safe( $this->id() ) . '-' . self::safe( $id ) . '.json';
+		return APG_Backup_Storage::dir( 'temp' ) . 'snapshot-' . self::safe( $this->id() ) . '-' . self::safe( $id ) . '.json.gz';
 	}
 
 	/**
@@ -708,7 +1139,8 @@ final class APG_Backup_Repositorio {
 	 * @return void
 	 */
 	public function delete_snapshot( $id ) {
-		$this->destino->delete( 'snapshots/' . self::safe( $id ) . '.json' );
+		$this->destino->delete( self::snapshot_path( $id ) );
+		$this->destino->delete( self::snapshot_path( $id, true ) );
 		$this->forget_local_snapshot( $id );
 	}
 
@@ -754,7 +1186,7 @@ final class APG_Backup_Repositorio {
 			. '            history/<backup>-old/ holds what an old backup converted from another plugin had' . "\n"
 			. '            different from the backups after it.' . "\n"
 			. 'journal/    What each backup moved to history/.' . "\n"
-			. 'snapshots/  One JSON per backup: every file and table it had.' . "\n"
+			. 'snapshots/  One JSON per backup, compressed with gzip: every file and table it had.' . "\n"
 			. '' . "\n"
 			. $db_en . "\n"
 			. '' . "\n"
@@ -771,7 +1203,7 @@ final class APG_Backup_Repositorio {
 			. '            history/<copia>-old/ guarda lo que una copia antigua convertida desde otro plugin' . "\n"
 			. '            tenía distinto de las copias posteriores.' . "\n"
 			. 'journal/    Lo que cada copia movió a history/.' . "\n"
-			. 'snapshots/  Un JSON por copia: todos sus archivos y tablas.' . "\n"
+			. 'snapshots/  Un JSON por copia, comprimido con gzip: todos sus archivos y tablas.' . "\n"
 			. '' . "\n"
 			. $db_es . "\n"
 			. '' . "\n"

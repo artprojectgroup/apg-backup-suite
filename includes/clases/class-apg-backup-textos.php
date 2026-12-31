@@ -259,6 +259,8 @@ final class APG_Backup_Textos {
 			'Database stored'                              => __( 'Database stored', 'apg-backup-suite' ),
 			'Backup finished'                              => __( 'Backup finished', 'apg-backup-suite' ),
 			'Old backups deleted'                          => __( 'Old backups deleted', 'apg-backup-suite' ),
+			'Repeated files deleted from the destination'  => __( 'Repeated files deleted from the destination', 'apg-backup-suite' ),
+			'Room on the destination not saved now'        => __( 'Room on the destination not saved now', 'apg-backup-suite' ),
 			'Backup asked by the administrator of a site'  => __( 'Backup asked by the administrator of a site', 'apg-backup-suite' ),
 			'Restore of a site asked by its administrator' => __( 'Restore of a site asked by its administrator', 'apg-backup-suite' ),
 			'Permissions of the administrators of the sites saved' => __( 'Permissions of the administrators of the sites saved', 'apg-backup-suite' ),

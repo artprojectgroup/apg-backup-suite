@@ -14,6 +14,11 @@ defined( 'ABSPATH' ) || exit;
 final class APG_Backup_Health {
 
 	/**
+	 * Bytes of the working folder above which the checks say so.
+	 */
+	const WORK_MAX = 2147483648;
+
+	/**
 	 * Registers the test.
 	 *
 	 * @return void
@@ -123,6 +128,29 @@ final class APG_Backup_Health {
 			'status'      => extension_loaded( 'sodium' ) ? 'good' : 'critical',
 			'description' => __( 'PHP on this server does not have the sodium extension: backups run very slowly and big files may never be copied. Enable it in the control panel of your hosting (among the extensions of the PHP version), or ask its technical support to enable it.', 'apg-backup-suite' ),
 		);
+
+		// What can wait (a conversion) stops before the disk is full, but the website does not.
+		$dir  = WP_CONTENT_DIR;
+		$free = function_exists( 'disk_free_space' ) ? @disk_free_space( $dir ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Not every host tells.
+		if ( false !== $free && $free < APG_Backup_Storage::margin( $dir ) ) {
+			$checks[] = array(
+				'label'       => __( 'Disk space', 'apg-backup-suite' ),
+				'tab'         => '', // Fixed on the server, not on a screen of the plugin.
+				'status'      => 'recommended',
+				/* translators: %s: size */
+				'description' => sprintf( __( 'Only %s are free on the disk of the server. If it fills up, the website and its database stop working: free some space or ask your hosting for more.', 'apg-backup-suite' ), size_format( $free, 1 ) ),
+			);
+		}
+		$tidy = (array) APG_Backup_State::get( 'tidy', array() );
+		if ( isset( $tidy[1] ) && (float) $tidy[1] > self::WORK_MAX ) {
+			$checks[] = array(
+				'label'       => __( 'Working folder', 'apg-backup-suite' ),
+				'tab'         => '',
+				'status'      => 'recommended',
+				/* translators: %s: size */
+				'description' => sprintf( __( 'The working files of the plugin take %s on this server. They go when the work that is running ends; if this notice is still here in a couple of days, contact support.', 'apg-backup-suite' ), size_format( (float) $tidy[1], 1 ) ),
+			);
+		}
 
 		$last = self::last_backup();
 		// Destinations with a schedule of their own count their own backups.

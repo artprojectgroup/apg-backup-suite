@@ -14,8 +14,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * Every table with a numeric primary key is split into blocks by the value of its key: block k
  * holds the rows whose key is between k × step and (k + 1) × step − 1. The step is chosen the
- * first time (about BLOQUE rows per block) and kept, so a block is the same set of keys in every
- * backup. For every block the database computes a fingerprint in one query (number of rows, and
+ * first time (about BLOQUE rows per block, or BLOQUE_BYTES when they are big) and kept, so a block
+ * is the same set of keys in every backup. For every block the database computes a fingerprint in one query (number of rows, and
  * the XOR and the sum of the CRC32 of every row), and only the blocks whose fingerprint changed
  * are read and stored. A new row, an edited post, a new order: one block of its table.
  *
@@ -40,6 +40,23 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 	 * Rows per block, roughly.
 	 */
 	const BLOQUE = 2000;
+
+	/**
+	 * Bytes per block, roughly, when its rows are big: a row changed sends its whole block again.
+	 */
+	const BLOQUE_BYTES = 524288;
+
+	/**
+	 * Tables up to this size are split looking at where their keys are, and split again when their
+	 * blocks are too big: 3,700 options with keys up to 21 million were two blocks, and the big one
+	 * went up whole, 1.4 MB, in every backup.
+	 */
+	const REPARTIR_HASTA = 67108864;
+
+	/**
+	 * Blocks at most of a table split that way.
+	 */
+	const BLOQUES_MAX = 256;
 
 	/**
 	 * Blocks fingerprinted per query.
@@ -90,6 +107,11 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 				'swept'   => ! empty( $state['tables_map'] ),
 			);
 			$state['stats']['tables'] = count( $state['db']['tables'] );
+			// Once a week it looks for tables whose blocks grew too big: it goes through their keys.
+			if ( empty( $state['tables_map'] ) && time() - (int) APG_Backup_State::get( 'split:' . $state['repo'], 0 ) > WEEK_IN_SECONDS ) {
+				APG_Backup_State::set( 'split:' . $state['repo'], time() );
+				$state['db']['split'] = true;
+			}
 		}
 		$db = &$state['db'];
 
@@ -674,7 +696,7 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 		// Numeric first column of the key: blocks by its value.
 		$block_col = ( $pk && preg_match( '/^(tiny|small|medium|big)?int/', $types[ $pk[0] ] ) ) ? $pk[0] : null;
 
-		// The structure: its row in the catalogue keeps the step of the table, which never changes.
+		// The structure: its row in the catalogue keeps the step of the table.
 		$sql    = self::create_of( (string) $create[1], $real, $name );
 		$hash   = sha1( $sql );
 		$remote = $repo->db_path( $name, 'structure' );
@@ -683,7 +705,7 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 		$step   = 0;
 		if ( $block_col ) {
 			if ( $before && $before[1] > 0 ) {
-				$step = $before[1];
+				$step = empty( $state['db']['split'] ) ? $before[1] : self::smaller( $db, $real, $block_col, (int) $before[1] );
 			} else {
 				$range = $db->get_row( 'SELECT MIN(' . APG_Backup_Volcado::q( $block_col ) . ') lo, MAX(' . APG_Backup_Volcado::q( $block_col ) . ') hi, COUNT(*) n FROM ' . APG_Backup_Volcado::q( $real ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- Identifiers quoted.
 				if ( '' !== (string) $db->last_error || ! $range ) {
@@ -691,7 +713,12 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 				}
 				$n    = (int) $range->n;
 				$span = $n ? (float) $range->hi - (float) $range->lo + 1 : 0;
-				$step = $n ? max( 1, (int) ceil( $span / max( 1, $n / self::BLOQUE ) ) ) : self::BLOQUE;
+				$size = self::bytes_of( $db, $real );
+				$rows = self::rows_per_block( $n, $size );
+				$step = $n ? max( 1, (int) ceil( $span / max( 1, $n / $rows ) ) ) : self::BLOQUE;
+				if ( $n && $size <= self::REPARTIR_HASTA ) {
+					$step = min( $step, self::spread( $db, $real, $block_col, $rows, $step ) );
+				}
 			}
 		}
 		if ( $before && $before[2] === $hash && $before[1] === $step ) {
@@ -734,6 +761,80 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 			$t['stage'] = 'empty';
 		}
 		return $t;
+	}
+
+	/**
+	 * Bytes a table takes, as the database server counts them.
+	 *
+	 * @param wpdb   $db   Connection.
+	 * @param string $real Table.
+	 * @return int
+	 */
+	private static function bytes_of( $db, $real ) {
+		return (int) $db->get_var( $db->prepare( 'SELECT DATA_LENGTH FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s', $real ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Size of a table.
+	}
+
+	/**
+	 * Rows of a block of a table.
+	 *
+	 * @param int $n    Rows of the table.
+	 * @param int $size Bytes of the table.
+	 * @return int
+	 */
+	private static function rows_per_block( $n, $size ) {
+		return $n && $size ? (int) max( 20, min( self::BLOQUE, ceil( self::BLOQUE_BYTES / ( $size / $n ) ) ) ) : self::BLOQUE;
+	}
+
+	/**
+	 * Step for keys that are not evenly spread (the options, whose keys the transients use up): the
+	 * smallest one that does not make too many blocks.
+	 *
+	 * @param wpdb   $db   Connection.
+	 * @param string $real Table.
+	 * @param string $col  Column of the blocks.
+	 * @param int    $rows Rows of a block, the smallest step.
+	 * @param int    $most The biggest one.
+	 * @return int
+	 */
+	private static function spread( $db, $real, $col, $rows, $most ) {
+		$q     = APG_Backup_Volcado::q( $col );
+		$steps = array();
+		$sql   = array();
+		for ( $s = $rows; $s < $most && count( $steps ) < 24; $s *= 2 ) {
+			$steps[] = $s;
+			$sql[]   = "COUNT(DISTINCT FLOOR($q / $s))";
+		}
+		$found = $steps ? $db->get_row( 'SELECT ' . implode( ',', $sql ) . ' FROM ' . APG_Backup_Volcado::q( $real ), ARRAY_N ) : null; // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- Identifiers quoted, numbers.
+		foreach ( (array) $found as $i => $blocks ) {
+			if ( (int) $blocks <= self::BLOQUES_MAX ) {
+				return $steps[ $i ];
+			}
+		}
+		return $most;
+	}
+
+	/**
+	 * The step of a table already split, or a smaller one when its blocks are far too big. Only
+	 * when it is at least four times smaller, so a table is not split again in every backup.
+	 *
+	 * @param wpdb   $db   Connection.
+	 * @param string $real Table.
+	 * @param string $col  Column of the blocks.
+	 * @param int    $step Step it has.
+	 * @return int
+	 */
+	private static function smaller( $db, $real, $col, $step ) {
+		$size = self::bytes_of( $db, $real );
+		if ( $size <= 2 * self::BLOQUE_BYTES || $size > self::REPARTIR_HASTA ) {
+			return $step;
+		}
+		$q   = APG_Backup_Volcado::q( $col );
+		$now = $db->get_row( "SELECT COUNT(*), COUNT(DISTINCT FLOOR($q / $step)) FROM " . APG_Backup_Volcado::q( $real ), ARRAY_N ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Identifiers quoted, numbers.
+		if ( ! $now || ! (int) $now[1] || $size / (int) $now[1] <= 2 * self::BLOQUE_BYTES ) {
+			return $step;
+		}
+		$new = self::spread( $db, $real, $col, self::rows_per_block( (int) $now[0], $size ), $step );
+		return $new <= $step / 4 ? $new : $step;
 	}
 
 	/**

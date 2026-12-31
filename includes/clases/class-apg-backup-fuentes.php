@@ -145,6 +145,9 @@ final class APG_Backup_Fuentes {
 
 		// The working folder of the plugin.
 		$exclude[] = 'content/' . basename( rtrim( APG_Backup_Storage::base(), '/' ) );
+		foreach ( APG_Backup_Storage::others() as $dir ) {
+			$exclude[] = 'content/' . basename( $dir );
+		}
 		$exclude[] = 'content/apg-backup-emergencia-*.php';
 		// The key shared by the plugins of APG never goes with the backups: on the destination it
 		// would sit next to the database it opens (includes/admin/clave-compartida.php).

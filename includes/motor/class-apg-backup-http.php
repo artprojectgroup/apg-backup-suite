@@ -26,7 +26,7 @@ final class APG_Backup_Http {
 	const AGENTE = 'APG-Backup-Suite';
 
 	/**
-	 * Who wants to know what is being done, a callable( text ), or null: a process that crashes
+	 * Who wants to know what is being done, a callable( text, whether to note it now ), or null: a process that crashes
 	 * leaves no error, and the last thing said here tells where it was.
 	 *
 	 * @var callable|null
@@ -37,11 +37,13 @@ final class APG_Backup_Http {
 	 * Says what is about to be done.
 	 *
 	 * @param string $where What, in English.
+	 * @param bool   $now   Whether it is something that may crash the process. False for the small
+	 *                      things done by the thousand, which are noted once a second at most.
 	 * @return void
 	 */
-	public static function trace( $where ) {
+	public static function trace( $where, $now = true ) {
 		if ( self::$rastro ) {
-			call_user_func( self::$rastro, $where );
+			call_user_func( self::$rastro, $where, $now );
 		}
 	}
 

@@ -121,7 +121,7 @@ final class APG_Backup_Copias {
 			'reason'  => $manifest['reason'],
 			'note'    => $manifest['note'],
 			'stats'   => $manifest['stats'],
-			'files'   => count( $manifest['files'] ),
+			'files'   => isset( $manifest['count'] ) ? (int) $manifest['count'] : count( $manifest['files'] ),
 			'tables'  => count( $manifest['tables'] ),
 			// How its database is: crypt, clear, or both; unknown in the backups made before it was noted.
 			'db'      => array_keys( $modes ),
@@ -324,45 +324,96 @@ final class APG_Backup_Copias {
 	 * @throws APG_Backup_Error When one of them cannot be read.
 	 */
 	public static function manifest_at( $id ) {
-		$base    = self::manifest( $id );
-		$sources = self::sources_at( $id );
-		if ( ! $sources ) {
-			$base['sources'] = array_fill_keys( self::coverage( $base ), $id );
-			return $base;
-		}
-		$read = array( $id => $base );
-		foreach ( array_unique( array_values( $sources ) ) as $src ) {
-			if ( ! isset( $read[ $src ] ) ) {
-				$read[ $src ] = self::manifest( $src );
-			}
-		}
-		$files = array();
-		foreach ( $read as $src => $manifest ) {
-			foreach ( (array) $manifest['files'] as $file ) {
-				$part = APG_Backup_Fuentes::part( $file[0] );
-				if ( isset( $sources[ $part ] ) && $sources[ $part ] === (string) $src ) {
-					$files[] = $file;
-				}
-			}
-		}
+		$base  = self::head_at( $id );
+		$files = iterator_to_array( self::files_at( $base ), false );
 		usort(
 			$files,
 			function ( $a, $b ) {
 				return strcmp( $a[0], $b[0] );
 			}
 		);
-		$base['files']   = $files;
-		$base['tables']  = isset( $sources['database'] ) ? (array) $read[ $sources['database'] ]['tables'] : array();
+		$base['files'] = $files;
+		return $base;
+	}
+
+	/**
+	 * What manifest_at() returns, without its files: files_at() gives them one by one.
+	 *
+	 * @param string $id ID of the backup.
+	 * @return array With "from", where its files are: array( destination, backup, parts ).
+	 * @throws APG_Backup_Error When one of them cannot be read.
+	 */
+	public static function head_at( $id ) {
+		$base    = self::manifest( $id );
+		$sources = self::sources_at( $id );
+		if ( ! $sources ) {
+			$base['sources'] = array_fill_keys( self::coverage( $base ), $id );
+			return $base;
+		}
+		$from = array();
+		$db   = array();
+		foreach ( array_unique( array_merge( array( (string) $id ), array_map( 'strval', array_values( $sources ) ) ) ) as $src ) {
+			$one = $src === (string) $id ? $base : self::manifest( $src );
+			foreach ( $one['from'] as $give ) {
+				$give[2] = array_values( array_intersect( $give[2], array_keys( array_map( 'strval', $sources ), $src, true ) ) );
+				if ( $give[2] ) {
+					$from[] = $give;
+				}
+			}
+			if ( isset( $sources['database'] ) && (string) $sources['database'] === $src ) {
+				$db = (array) $one['tables'];
+			}
+		}
+		$base['tables']  = $db;
+		$base['from']    = $from;
 		$base['sources'] = $sources;
 		return $base;
 	}
 
 	/**
-	 * Manifest of a backup, put together from every destination that has a part of it, each
-	 * part from the destination the restore will take it from.
+	 * The files of a head_at(), one by one.
+	 *
+	 * @param array $head What head_at() returned.
+	 * @return Generator Lines of the manifests.
+	 */
+	public static function files_at( array $head ) {
+		foreach ( $head['from'] as $give ) {
+			$repo = APG_Backup_Destinos::repository( APG_Backup_Destinos::get( $give[0] ), false );
+			foreach ( $repo->snapshot_files( $give[1] ) as $file ) {
+				if ( in_array( APG_Backup_Fuentes::part( $file[0] ), $give[2], true ) ) {
+					yield $file;
+				}
+			}
+		}
+	}
+
+	/**
+	 * A backup of a destination without its files, always with the parts it holds.
+	 *
+	 * @param APG_Backup_Repositorio $repo  Repository.
+	 * @param string                 $id    ID of the backup.
+	 * @return array
+	 * @throws APG_Backup_Error When it cannot be read.
+	 */
+	public static function head( APG_Backup_Repositorio $repo, $id ) {
+		$head = $repo->snapshot_head( $id );
+		if ( ! isset( $head['parts'] ) ) {
+			// Made before the destinations had parts: what is in it.
+			$parts = empty( $head['tables'] ) ? array() : array( 'database' => true );
+			foreach ( $repo->snapshot_files( $id ) as $file ) {
+				$parts[ APG_Backup_Fuentes::part( $file[0] ) ] = true;
+			}
+			$head['parts'] = array_keys( $parts );
+		}
+		return $head;
+	}
+
+	/**
+	 * Manifest of a backup without its files, put together from every destination that has a part
+	 * of it, each part from the destination the restore will take it from.
 	 *
 	 * @param string $id ID of the backup.
-	 * @return array
+	 * @return array With "from": see head_at().
 	 * @throws APG_Backup_Error When it cannot be read.
 	 */
 	public static function manifest( $id ) {
@@ -371,7 +422,7 @@ final class APG_Backup_Copias {
 			list( $dest_id, $parts ) = $target;
 			$repo                    = APG_Backup_Destinos::repository( APG_Backup_Destinos::get( $dest_id ), false );
 			try {
-				$one = json_decode( $repo->read_snapshot( $id ), true );
+				$one = self::head( $repo, $id );
 			} catch ( APG_Backup_Error $e ) {
 				// Gone from that destination (deleted there by hand, or by another installation):
 				// it leaves the list here too.
@@ -380,19 +431,12 @@ final class APG_Backup_Copias {
 				}
 				throw $e;
 			}
-			if ( ! is_array( $one ) ) {
-				throw new APG_Backup_Error( 'corrupt_snapshot', 'The backup cannot be read: ' . $id );
-			}
 			if ( null === $merged ) {
 				$merged           = $one;
-				$merged['files']  = array();
+				$merged['from']   = array();
 				$merged['tables'] = array();
 			}
-			foreach ( $one['files'] as $file ) {
-				if ( in_array( APG_Backup_Fuentes::part( $file[0] ), $parts, true ) ) {
-					$merged['files'][] = $file;
-				}
-			}
+			$merged['from'][] = array( $dest_id, (string) $id, array_values( (array) $parts ) );
 			if ( in_array( 'database', $parts, true ) ) {
 				$merged['tables'] = $one['tables'];
 			}

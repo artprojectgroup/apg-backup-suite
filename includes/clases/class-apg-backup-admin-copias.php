@@ -237,7 +237,7 @@ final class APG_Backup_Admin_Copias {
 		echo '<h2>' . esc_html__( 'Restore', 'apg-backup-suite' ) . '</h2>';
 		echo '<p><a href="' . esc_url( APG_Backup_Admin::url( 'backups' ) ) . '">&larr; ' . esc_html__( 'Every backup', 'apg-backup-suite' ) . '</a></p>';
 		try {
-			$manifest = APG_Backup_Copias::manifest_at( $id );
+			$manifest = APG_Backup_Copias::head_at( $id );
 		} catch ( APG_Backup_Error $e ) {
 			echo '<div class="notice notice-error inline"><p>' . esc_html( APG_Backup_Admin::error_text( $e->codigo(), $e->getMessage() ) ) . '</p></div>';
 			return;
@@ -285,7 +285,7 @@ final class APG_Backup_Admin_Copias {
 	 * them: the website is shown, and restored, as it was at that moment.
 	 *
 	 * @param string $id       ID of the backup chosen.
-	 * @param array  $manifest What APG_Backup_Copias::manifest_at() returned.
+	 * @param array  $manifest What APG_Backup_Copias::head_at() returned.
 	 * @return void
 	 */
 	private static function render_sources( $id, array $manifest ) {
@@ -408,9 +408,12 @@ final class APG_Backup_Admin_Copias {
 				$repo = APG_Backup_Destinos::repository( $dest, false );
 				APG_Backup_State::set( 'snapshots:' . $repo->id(), array() );
 				foreach ( $repo->snapshots() as $id ) {
-					$manifest = json_decode( $repo->read_snapshot( $id ), true );
-					if ( is_array( $manifest ) ) {
-						APG_Backup_Copias::remember( $repo->id(), $manifest );
+					try {
+						APG_Backup_Copias::remember( $repo->id(), APG_Backup_Copias::head( $repo, $id ) );
+					} catch ( APG_Backup_Error $e ) {
+						if ( 'corrupt_snapshot' !== $e->codigo() ) {
+							throw $e;
+						}
 					}
 				}
 			} catch ( APG_Backup_Error $e ) {

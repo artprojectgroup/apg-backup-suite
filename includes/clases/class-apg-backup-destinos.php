@@ -406,7 +406,7 @@ final class APG_Backup_Destinos {
 			$shared = $shared || ( '' !== $repo && (string) APG_Backup_State::get( 'repo:' . $other, '' ) === $repo );
 		}
 		if ( '' !== $repo && ! $shared ) {
-			foreach ( array( 'sweep', 'verified', 'snapshots', 'regenerated' ) as $what ) {
+			foreach ( array( 'sweep', 'split', 'verified', 'snapshots', 'regenerated' ) as $what ) {
 				APG_Backup_State::delete( $what . ':' . $repo ); // Its lists and its checks: worked out again if it comes back.
 			}
 		}
@@ -594,6 +594,19 @@ final class APG_Backup_Destinos {
 		}
 		self::forget_retired();
 		do_action( 'apg_backup_destinos_cambiados' );
+	}
+
+	/**
+	 * Puts the repository of a job in the last layout, and notes it for its next steps.
+	 *
+	 * @param array                  $state State of the job.
+	 * @param APG_Backup_Repositorio $repo  Repository.
+	 * @return void
+	 */
+	public static function raise( array $state, APG_Backup_Repositorio $repo ) {
+		if ( $repo->raise() ) {
+			APG_Backup_State::set( 'config:' . $state['dest'], $repo->config_json() );
+		}
 	}
 
 	/**

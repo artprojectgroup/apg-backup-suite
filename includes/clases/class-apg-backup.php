@@ -133,6 +133,8 @@ final class APG_Backup {
 		}
 		APG_Backup_Storage::prepare();
 		APG_Backup_Emergencia::install( true );
+		// What other versions left on the disk goes at the end of the next job, not a day later.
+		APG_Backup_State::delete( 'tidy' );
 		update_site_option( 'apg_backup_version', APG_BACKUP_VERSION );
 		update_site_option( 'apg_backup_esquema', APG_BACKUP_ESQUEMA );
 	}

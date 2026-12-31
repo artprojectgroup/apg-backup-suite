@@ -1,6 +1,6 @@
 # APG Backup Suite
 
-**Versión:** 0.2.1 · **Requiere:** WordPress 6.6, PHP 7.4 · **Licencia:** GPL v3 o posterior
+**Versión:** 0.3.0 · **Requiere:** WordPress 6.6, PHP 7.4 · **Licencia:** GPL v3 o posterior
 
 Copias de seguridad incrementales de verdad, de archivos y base de datos, a FTP, Amazon S3, Google Drive, Dropbox o una carpeta, con restaurador de emergencia.
 
@@ -10,7 +10,7 @@ Copias de seguridad incrementales de verdad, de archivos y base de datos, a FTP,
 
 ### Incremental de verdad
 
-- Archivos: solo se leen y se suben los nuevos o cambiados; la versión que sustituyen pasa al historial.
+- Archivos: solo se leen y se suben los nuevos o cambiados; la versión que sustituyen pasa al historial. Un plugin actualizado o reinstalado solo envía los archivos distintos.
 - Base de datos: cada tabla se divide en bloques y solo se exportan los bloques cuya huella ha cambiado.
 - Copias que se abren sin el plugin: la última está en `files/` archivo a archivo, cada tabla en su carpeta de `database/` como SQL comprimido, y las versiones anteriores en `history/` con la misma ruta.
 - Los archivos que se vuelven a generar solos (estilos y scripts de Avada y WPOptimizing, registros de errores) se quedan fuera de las copias, y un botón libera lo que guardan de ellos las antiguas.
@@ -98,6 +98,15 @@ Esta versión es para webs individuales. La completa copia y restaura redes, tam
 No. Las copias van de tu web a tu destino directamente. Con Google Drive y Dropbox, el servicio de conexión de Art Project Group solo le da a tu web sus tokens de acceso: nunca ve un archivo.
 
 ## Registro de cambios
+
+### 0.3.0
+
+* Las copias ocupan menos en todos los destinos: un archivo con otra fecha y el mismo contenido ya no se envía ni se guarda otra vez, los listados de las copias van comprimidos y un cambio en una tabla envía un trozo más pequeño.
+* Lo que las copias anteriores guardan dos veces en los destinos se borra poco a poco, después de cada copia, y sus listados se comprimen. Una versión anterior a la 0.3.0 no puede leer estas copias.
+* Las copias, las pruebas y las restauraciones usan mucha menos memoria en webs con muchos archivos, y una copia escribe mucho menos en la base de datos.
+* La prueba de una copia que tarda días ya no retiene las copias siguientes: les cede el paso y sigue después.
+* Salud del sitio y la pantalla Inicio avisan cuando el disco del servidor está casi lleno o los archivos de trabajo del plugin ocupan demasiado.
+* Las carpetas de trabajo del plugin que ya no se usan se borran solas.
 
 ### 0.2.1
 

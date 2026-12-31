@@ -61,8 +61,8 @@ final class APG_Backup_Fase_R_Preparar implements APG_Backup_Fase {
 		if ( ! empty( $state['targets'][ $state['t'] ][2] ) && $repo->id() !== $state['targets'][ $state['t'] ][2] ) {
 			throw new APG_Backup_Error( 'destination_changed', 'A destination of this job was changed while it ran.' );
 		}
-		$manifest = json_decode( $repo->read_snapshot( $args['snapshot'] ), true );
-		if ( ! is_array( $manifest ) || empty( $manifest['format'] ) ) {
+		$manifest = $repo->snapshot_head( $args['snapshot'] );
+		if ( empty( $manifest['format'] ) ) {
 			throw new APG_Backup_Error( 'corrupt_snapshot', 'The backup cannot be read: ' . $args['snapshot'] );
 		}
 		// Another prefix of tables only for the whole database (a migration): the shared tables of
@@ -114,8 +114,9 @@ final class APG_Backup_Fase_R_Preparar implements APG_Backup_Fase {
 		// Files of the selection, never the plugin itself nor its working folder.
 		$own   = array( 'content/plugins/' . dirname( APG_BACKUP_DIRECCION ), 'plugins/' . dirname( APG_BACKUP_DIRECCION ), 'content/' . basename( rtrim( APG_Backup_Storage::base(), '/' ) ) );
 		$lines = '';
+		$at    = APG_Backup_Storage::write( $state['work']['plan'], '' );
 		$made  = APG_Backup_Regenerables::rules();
-		foreach ( $args['files'] ? $manifest['files'] : array() as $file ) {
+		foreach ( $args['files'] ? $repo->snapshot_files( $args['snapshot'] ) : array() as $file ) {
 			// The entry file of the emergency restorer is of this installation, never of the backup.
 			if ( 0 === strpos( $file[0], 'content/apg-backup-emergencia-' ) ) {
 				continue;
@@ -142,9 +143,13 @@ final class APG_Backup_Fase_R_Preparar implements APG_Backup_Fase {
 				}
 				$lines .= wp_json_encode( $file ) . "\n";
 				++$state['stats']['files'];
+				if ( strlen( $lines ) > MB_IN_BYTES ) {
+					$at    = APG_Backup_Storage::write( $state['work']['plan'], $lines, $at );
+					$lines = '';
+				}
 			}
 		}
-		APG_Backup_Storage::write( $state['work']['plan'], $lines );
+		APG_Backup_Storage::write( $state['work']['plan'], $lines, $at );
 		APG_Backup_Storage::write( $state['work']['todo'], '' );
 
 		$tables = array();
@@ -221,7 +226,7 @@ final class APG_Backup_Fase_R_Preparar implements APG_Backup_Fase {
 				}
 				try {
 					$repo     = APG_Backup_Destinos::repository( $dest, false );
-					$manifest = json_decode( (string) $repo->read_snapshot( $snapshot ), true );
+					$manifest = APG_Backup_Copias::head( $repo, $snapshot );
 				} catch ( APG_Backup_Error $e ) {
 					if ( $noted && 'no_snapshot' === $e->codigo() && isset( $repo ) ) {
 						APG_Backup_Copias::forget( $repo->id(), array( $snapshot ) );
@@ -229,7 +234,7 @@ final class APG_Backup_Fase_R_Preparar implements APG_Backup_Fase {
 					unset( $repo );
 					continue;
 				}
-				if ( is_array( $manifest ) && ! empty( $manifest['format'] ) ) {
+				if ( ! empty( $manifest['format'] ) ) {
 					APG_Backup_Copias::remember( $repo->id(), $manifest );
 					$where[ $dest['id'] ] = APG_Backup_Copias::coverage( $manifest );
 					$repos[ $dest['id'] ] = $repo->id();

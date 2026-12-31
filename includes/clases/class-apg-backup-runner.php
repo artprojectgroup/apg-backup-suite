@@ -206,10 +206,11 @@ final class APG_Backup_Runner {
 	}
 
 	/**
-	 * Whether a job is running that a backup of the website has to wait for: any but a conversion
-	 * of an old backup that can be set aside (YIELDS_CONVERT). The old backups of a real site took
-	 * days to convert, one after another, and in all that time no scheduled backup was
-	 * made nor could one be asked for by hand: only those before an update.
+	 * Whether a job is running that a backup of the website has to wait for: any but the test of a
+	 * backup or a conversion of an old one that can be set aside (YIELDS_CONVERT). The test of a
+	 * real shop with 110,000 files took four days, and no backup was made in them. The old backups
+	 * of a real site took days to convert, one after another, and in all that time no scheduled
+	 * backup was made nor could one be asked for by hand: only those before an update.
 	 *
 	 * @return bool
 	 */
@@ -219,7 +220,7 @@ final class APG_Backup_Runner {
 		}
 		$job = self::current();
 		// Nor a scheduled backup that only waits for its hours: start() sets it aside for any job.
-		return ( 'convert' !== $job['type'] && ! self::waits_window( $job ) ) || ! self::yields( $job ) || APG_Backup_State::get( self::OPTION_PARKED ) || self::cancelled( $job );
+		return ( ! in_array( $job['type'], array( 'convert', 'verify' ), true ) && ! self::waits_window( $job ) ) || ! self::yields( $job ) || APG_Backup_State::get( self::OPTION_PARKED ) || self::cancelled( $job );
 	}
 
 	/**
@@ -686,9 +687,15 @@ final class APG_Backup_Runner {
 		}
 		add_action( 'redis_object_cache_error', array( __CLASS__, 'note_cache' ), 10, 2 );
 
-		APG_Backup_Http::$rastro = static function ( $where ) {
+		APG_Backup_Http::$rastro = static function ( $where, $now = true ) {
+			static $noted = 0.0;
 			if ( self::$inside && (string) $where !== self::$at ) {
 				self::$at = (string) $where;
+				// A write in the database for each small file was half of those of a first backup.
+				if ( ! $now && microtime( true ) - $noted < 1 ) {
+					return;
+				}
+				$noted = microtime( true );
 				APG_Backup_State::set(
 					self::OPTION_WHERE,
 					array(
@@ -708,7 +715,7 @@ final class APG_Backup_Runner {
 				$ended = '' === self::$ended ? 'exit' : self::$ended;
 				APG_Backup_State::set(
 					self::OPTION_WHERE,
-					(array) APG_Backup_State::get( self::OPTION_WHERE, array() ) + array(
+					( '' === self::$at ? array() : array( 'where' => self::$at ) ) + (array) APG_Backup_State::get( self::OPTION_WHERE, array() ) + array(
 						'php'   => $fatal ? substr( strtok( (string) $error['message'], "\n" ), 0, 200 ) . ' (' . basename( (string) $error['file'] ) . ':' . (int) $error['line'] . ')' : $ended,
 						'peak'  => size_format( memory_get_peak_usage( true ) ),
 						'limit' => (string) ini_get( 'memory_limit' ),
@@ -918,6 +925,8 @@ final class APG_Backup_Runner {
 			} else {
 				self::kick( $job );
 			}
+		} else {
+			APG_Backup_Storage::tidy_up(); // The slot is free already: whatever this takes, nothing waits for it.
 		}
 		return 'worked';
 	}

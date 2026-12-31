@@ -11,9 +11,12 @@ defined( 'ABSPATH' ) || exit;
  * Goes through the list of files and keeps the mirror of the destination equal to the website
  * (D-024): every file is under files/ as it is, readable without the plugin.
  *
- * A file with the size and date the catalogue knows is not read. Any other is uploaded whole,
- * across requests when it is big, after the version it replaces is moved to the history of this
- * run (APG_Backup_Espejo). Every file becomes a line of the manifest of the run:
+ * A file with the size and date the catalogue knows is not read. One with the same size and
+ * another date is read here, and with the same content the version on the destination stays: a
+ * plugin updated or installed again changes the date of all its files, and in a real website three
+ * out of four versions of the histories were the same as the file they were replaced with. Any
+ * other is uploaded whole, across requests when it is big, after the version it replaces is moved
+ * to the history of this run (APG_Backup_Espejo). Every file becomes a line of the manifest of the run:
  *
  *     [ path, size, mtime, permissions, sha1, run that uploaded it ]
  *     [ path, 0, mtime, "d" ]                 a folder
@@ -51,6 +54,13 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 	const RESPIRO = 5;
 
 	/**
+	 * Files uploaded one by one that are noted in the catalogue together, and seconds they wait at
+	 * most: a write in the database for each one is most of the work of a first backup.
+	 */
+	const APUNTES      = 100;
+	const APUNTES_CADA = 2;
+
+	/**
 	 * Scanner of the roots of this job, to find each file.
 	 *
 	 * @var APG_Backup_Escaner|null
@@ -63,6 +73,20 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 	 * @var array|null
 	 */
 	private $state_roots = null;
+
+	/**
+	 * Files uploaded and not noted yet in the catalogue.
+	 *
+	 * @var array
+	 */
+	private $notes = array();
+
+	/**
+	 * When the last ones were noted.
+	 *
+	 * @var float
+	 */
+	private $noted = 0.0;
 
 	/**
 	 * Runs the phase.
@@ -78,6 +102,38 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 		$this->state_roots = isset( $state['roots'] ) ? (array) $state['roots'] : null;
 
 		$espejo = new APG_Backup_Espejo( APG_Backup_Destinos::of_job( $state ), $state );
+		try {
+			return $this->work( $espejo, $state, $deadline );
+		} finally {
+			$this->save_notes( $espejo );
+		}
+	}
+
+	/**
+	 * Notes in the catalogue the files uploaded one by one.
+	 *
+	 * @param APG_Backup_Espejo $espejo Mirror.
+	 * @return void
+	 * @throws APG_Backup_Error When it cannot be written.
+	 */
+	private function save_notes( APG_Backup_Espejo $espejo ) {
+		$rows        = $this->notes;
+		$this->notes = array();
+		$this->noted = microtime( true );
+		if ( $rows ) {
+			$espejo->note( $rows );
+		}
+	}
+
+	/**
+	 * Works until the deadline.
+	 *
+	 * @param APG_Backup_Espejo $espejo   Mirror.
+	 * @param array             $state    State.
+	 * @param float             $deadline Deadline.
+	 * @return bool
+	 */
+	private function work( APG_Backup_Espejo $espejo, array &$state, $deadline ) {
 
 		if ( ! isset( $state['files'] ) ) {
 			$state['files'] = array(
@@ -86,6 +142,7 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 				'current' => null,
 				'ended'   => false,
 				'swept'   => ! self::whole( $state ),
+				'found'   => 0,
 			);
 		}
 		$f     = &$state['files'];
@@ -122,7 +179,11 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 				$this->next_batch( $state, $espejo );
 				continue;
 			}
+			$this->save_notes( $espejo );
 			if ( ! $f['swept'] ) {
+				if ( ! $this->marked( $state, $espejo ) ) {
+					continue;
+				}
 				$f['swept'] = $espejo->sweep( 'files/', $deadline ) && $espejo->sweep( 'extra/', $deadline );
 				continue;
 			}
@@ -159,21 +220,59 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 	}
 
 	/**
-	 * Takes the next lines of the list: unchanged files go straight to the manifest, the others
-	 * wait in the queue, once the versions they replace are moved to the history.
+	 * Marks in the catalogue the files this run found, so that those left are the deleted ones. Only
+	 * when some was deleted: with as many files in the mirror as this run found, they are the same,
+	 * and nothing is written. Marking them always wrote again one row per file in every backup,
+	 * 300,000 in a big website, although nothing had changed.
 	 *
 	 * @param array             $state  State.
 	 * @param APG_Backup_Espejo $espejo Mirror.
-	 * @return void
+	 * @return bool Whether it is finished.
 	 * @throws APG_Backup_Error When the list is gone.
 	 */
-	private function next_batch( array &$state, APG_Backup_Espejo $espejo ) {
-		$f      = &$state['files'];
+	private function marked( array &$state, APG_Backup_Espejo $espejo ) {
+		$f = &$state['files'];
+		if ( ! isset( $f['mark'] ) ) {
+			// Without the count (a backup that began with an older version), they are marked.
+			$f['mark'] = isset( $f['found'] ) && APG_Backup_Catalogo::count_files( $state['repo'] ) === $f['found'] ? -1 : 0;
+			if ( $f['mark'] < 0 ) {
+				$f['swept'] = true;
+				return false;
+			}
+		}
+		if ( $f['mark'] < 0 ) {
+			return true;
+		}
+		list( $lines, $bytes ) = self::lines( $state, $f['mark'] );
+		if ( ! $lines ) {
+			$f['mark'] = -1;
+			return true;
+		}
+		$found = array();
+		foreach ( $lines as $l ) {
+			if ( $l && 'd' !== $l[3] && 'l' !== $l[3] ) {
+				$found[ APG_Backup_Repositorio::file_path( $l[0] ) ] = '';
+			}
+		}
+		$espejo->same( $found );
+		$f['mark'] += $bytes;
+		return false;
+	}
+
+	/**
+	 * Some lines of the list of the website.
+	 *
+	 * @param array $state  State.
+	 * @param int   $offset Where they begin.
+	 * @return array array( lines, null those damaged; bytes they take ).
+	 * @throws APG_Backup_Error When the list is gone.
+	 */
+	private static function lines( array $state, $offset ) {
 		$handle = is_file( $state['work']['list'] ) ? fopen( $state['work']['list'], 'rb' ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Working file.
 		if ( ! $handle ) {
 			throw new APG_Backup_Error( 'work_lost', 'The working files of the backup are gone.' );
 		}
-		fseek( $handle, $f['offset'] );
+		fseek( $handle, $offset );
 		$lines = array();
 		$bytes = 0;
 		while ( count( $lines ) < self::LOTE ) {
@@ -186,6 +285,22 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 			$lines[] = 4 === count( $parts ) ? $parts : null;
 		}
 		fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Working file.
+		return array( $lines, $bytes );
+	}
+
+	/**
+	 * Takes the next lines of the list: unchanged files go straight to the manifest, the others
+	 * wait in the queue, once the versions they replace are moved to the history.
+	 *
+	 * @param array             $state  State.
+	 * @param APG_Backup_Espejo $espejo Mirror.
+	 * @return void
+	 * @throws APG_Backup_Error When the list is gone.
+	 */
+	private function next_batch( array &$state, APG_Backup_Espejo $espejo ) {
+		$f = &$state['files'];
+		$this->save_notes( $espejo );
+		list( $lines, $bytes ) = self::lines( $state, $f['offset'] );
 		if ( ! $lines ) {
 			$f['ended'] = true;
 			return;
@@ -198,10 +313,10 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 			}
 		}
 		$known   = $espejo->known( array_values( $remotes ) );
-		$seen    = array();
 		$retire  = array();
 		$queue   = array();
 		$lines_m = array();
+		$touched = array();
 		foreach ( $lines as $l ) {
 			if ( ! $l ) {
 				continue;
@@ -222,9 +337,20 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 			// Going backwards (a conversion) the dates of the old files say nothing: each one is
 			// compared by its SHA-1 when it is read.
 			if ( $before && ! $espejo->backward() && $before[0] === $size && $before[1] === $mtime ) {
-				$lines_m[]       = array( $path, $size, $mtime, $perms, $before[2], $before[3] );
-				$seen[ $remote ] = $before[3];
+				$lines_m[] = array( $path, $size, $mtime, $perms, $before[2], $before[3] );
 				continue;
+			}
+			if ( $before && ! $espejo->backward() && $size > 0 && $before[0] === $size && '' !== $before[2] ) {
+				if ( $size > self::JUNTOS_HASTA ) {
+					// It takes a while to read: in its turn, and only then the one it replaces moves.
+					$queue[] = array( $path, $size, $mtime, $perms, $before[3] );
+					continue;
+				}
+				if ( $this->same_content( $path, $size, $mtime, $before[2] ) ) {
+					$lines_m[] = array( $path, $size, $mtime, $perms, $before[2], $before[3] );
+					$touched[] = array( $remote, $size, $mtime, $before[2], $before[3], $state['run'], $before[5] );
+					continue;
+				}
 			}
 			if ( $before ) {
 				$retire[ $remote ] = $before[3];
@@ -235,12 +361,28 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 		// Everything this batch decided is done before the list moves on: a request that dies
 		// in the middle repeats the batch, and each of these steps can be repeated.
 		$espejo->retire( $retire );
-		$espejo->same( $seen );
+		if ( $touched ) {
+			$espejo->note( $touched );
+		}
 		foreach ( $lines_m as $line ) {
 			$this->manifest( $state, $line );
 		}
 		$f['queue']   = $queue;
 		$f['offset'] += $bytes;
+	}
+
+	/**
+	 * Whether a file with another date has the content the catalogue knows.
+	 *
+	 * @param string $path  Path of the backup.
+	 * @param int    $size  Size listed.
+	 * @param int    $mtime Date listed.
+	 * @param string $hash  SHA-1 known.
+	 * @return bool
+	 */
+	private function same_content( $path, $size, $mtime, $hash ) {
+		$abs = $this->absolute( $path );
+		return $abs && is_file( $abs ) && is_readable( $abs ) && sha1_file( $abs ) === $hash && $this->unchanged( $abs, $size, $mtime );
 	}
 
 	/**
@@ -331,6 +473,7 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 			'perms'  => $line[3],
 			'remote' => APG_Backup_Repositorio::file_path( $line[0] ),
 			'hash'   => null,
+			'before' => isset( $line[4] ) ? (string) $line[4] : '',
 			'up'     => array(),
 		);
 	}
@@ -351,7 +494,7 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 			APG_Backup_Log::add( 'debug', 'File gone before being read', array( 'path' => $c['path'] ), $state['run'] );
 			return true;
 		}
-		APG_Backup_Http::trace( 'file: ' . $c['path'] );
+		APG_Backup_Http::trace( 'file: ' . $c['path'], $c['size'] > MB_IN_BYTES );
 		if ( null === $c['hash'] ) {
 			$c['hash'] = $c['size'] <= self::HASH_HASTA ? (string) sha1_file( $abs ) : '';
 			// The same as the version the later backup has: an old backup keeps that one.
@@ -363,6 +506,18 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 					$this->manifest( $state, array( $c['path'], $c['size'], $c['mtime'], $c['perms'], $c['hash'], $before[3] ) );
 					return true;
 				}
+			}
+			// With another date and the same size: the same content stays as it is, and with another
+			// one the version it replaces moves now.
+			if ( ! empty( $c['before'] ) ) {
+				$known  = $espejo->known( array( $c['remote'] ) );
+				$before = isset( $known[ $c['remote'] ] ) ? $known[ $c['remote'] ] : null;
+				if ( $before && $before[3] === $c['before'] && '' !== $c['hash'] && $before[2] === $c['hash'] && $this->unchanged( $abs, $c['size'], $c['mtime'] ) ) {
+					$espejo->note( array( array( $c['remote'], $c['size'], $c['mtime'], $c['hash'], $before[3], $state['run'], $before[5] ) ) );
+					$this->manifest( $state, array( $c['path'], $c['size'], $c['mtime'], $c['perms'], $c['hash'], $before[3] ) );
+					return true;
+				}
+				$espejo->retire( array( $c['remote'] => $c['before'] ) );
 			}
 		}
 		if ( ! $espejo->upload( $abs, $c['remote'], $c['up'], $deadline ) ) {
@@ -381,7 +536,11 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 			$up        = $espejo->repo()->destino()->size( $espejo->where( $c['remote'] ) );
 			$c['size'] = null === $up ? $size : (int) $up;
 		}
-		$espejo->note( array( array( $c['remote'], $c['size'], $same ? $c['mtime'] : 0, $same ? $c['hash'] : '', $state['run'], $state['run'] ) ) );
+		$this->notes[] = array( $c['remote'], $c['size'], $same ? $c['mtime'] : 0, $same ? $c['hash'] : '', $state['run'], $state['run'] );
+		// Going backwards, each one is written in the state of the conversion.
+		if ( $espejo->backward() || count( $this->notes ) >= self::APUNTES || microtime( true ) - $this->noted > self::APUNTES_CADA ) {
+			$this->save_notes( $espejo );
+		}
 		$this->manifest( $state, array( $c['path'], $c['size'], $c['mtime'], $c['perms'], $same ? $c['hash'] : '', $state['run'] ) );
 		return true;
 	}
@@ -394,7 +553,10 @@ final class APG_Backup_Fase_Archivos implements APG_Backup_Fase {
 	 * @return void
 	 * @throws APG_Backup_Error When the disk is full.
 	 */
-	private function manifest( array $state, array $line ) {
+	private function manifest( array &$state, array $line ) {
+		if ( isset( $state['files']['found'] ) && 'd' !== $line[3] && 'l' !== $line[3] ) {
+			++$state['files']['found'];
+		}
 		$text = wp_json_encode( $line ) . "\n";
 		if ( strlen( $text ) !== (int) file_put_contents( $state['work']['files'], $text, FILE_APPEND ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Working file.
 			throw new APG_Backup_Error( 'disk_full', 'The list of the backup cannot be written whole (disk full or over quota).' );
