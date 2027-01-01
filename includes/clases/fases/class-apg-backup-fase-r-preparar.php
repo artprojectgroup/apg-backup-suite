@@ -61,6 +61,11 @@ final class APG_Backup_Fase_R_Preparar implements APG_Backup_Fase {
 		if ( ! empty( $state['targets'][ $state['t'] ][2] ) && $repo->id() !== $state['targets'][ $state['t'] ][2] ) {
 			throw new APG_Backup_Error( 'destination_changed', 'A destination of this job was changed while it ran.' );
 		}
+		// Where each version is: what the journals on the destination say, never only the
+		// catalogue of this server (another installation may have made backups there).
+		if ( ! APG_Backup_Restaurador::moves_ready( $repo, $state, $deadline ) ) {
+			return false;
+		}
 		$manifest = $repo->snapshot_head( $args['snapshot'] );
 		if ( empty( $manifest['format'] ) ) {
 			throw new APG_Backup_Error( 'corrupt_snapshot', 'The backup cannot be read: ' . $args['snapshot'] );
@@ -80,12 +85,9 @@ final class APG_Backup_Fase_R_Preparar implements APG_Backup_Fase {
 		$state['work'] = array(
 			'plan'   => $temp . $rid . '-plan.jsonl',
 			'todo'   => $temp . $rid . '-todo.jsonl',
-			'moves'  => $temp . $rid . '-moves.json',
+			'moves'  => $state['moves_file'],
 			'tables' => $temp . $rid . '-tables.json',
 		);
-		// Where each version is: what the journals on the destination say, never only the
-		// catalogue of this server (another installation may have made backups there).
-		APG_Backup_Storage::write( $state['work']['moves'], wp_json_encode( (object) $repo->load_moves() ) );
 		$state['stats'] = array(
 			'files'          => 0,
 			'files_written'  => 0,

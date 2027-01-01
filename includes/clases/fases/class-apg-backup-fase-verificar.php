@@ -69,6 +69,9 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 			if ( '' !== $item['repo'] && $repo->id() !== $item['repo'] ) {
 				throw new APG_Backup_Error( 'destination_changed', 'A destination of this job was changed while it ran.' );
 			}
+			if ( ! APG_Backup_Restaurador::moves_ready( $repo, $v, $deadline ) ) {
+				return false;
+			}
 			// From the destination the first time, which is what is being tested; the next steps
 			// take the copy that read left in the working folder.
 			$fresh     = empty( $v['read'] );
@@ -117,7 +120,7 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 			if ( ! $this->recheck( $repo, $item, $tables, $v, $deadline, $done ) ) {
 				return false;
 			}
-			APG_Backup_Restaurador::forget_moves( $v );
+			APG_Backup_Restaurador::done_moves( $v );
 			unset( $v['read'] );
 			++$v['i'];
 			$v['f']    = 0;
@@ -236,8 +239,11 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 			$v['problems'] = array_slice( $v['problems'], 0, $from );
 			$v['cur']      = null;
 			$v['k']        = 0;
-			APG_Backup_Restaurador::forget_moves( $v );
+			APG_Backup_Restaurador::forget_moves( $v, true );
 			APG_Backup_Log::add( 'info', 'The test reads again what it found wrong', array( 'problems' => count( $doubt ) ) );
+			if ( ! APG_Backup_Restaurador::moves_ready( $repo, $v, $deadline ) ) {
+				return false;
+			}
 		}
 		$by_path  = array();
 		$by_table = array();
@@ -372,7 +378,7 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 		}
 		try {
 			do {
-				$whole = APG_Backup_Restaurador::fetch_piece( $repo, $v['cur'], APG_Backup_Restaurador::moves( $repo, $v ) );
+				$whole = APG_Backup_Restaurador::fetch_piece( $repo, $v['cur'], APG_Backup_Restaurador::moves( $repo, (string) $v['moves_file'] ) );
 				++$v['objects'];
 			} while ( ! $whole && microtime( true ) < $deadline );
 		} catch ( APG_Backup_Error $e ) {
@@ -424,7 +430,7 @@ final class APG_Backup_Fase_Verificar implements APG_Backup_Fase {
 		while ( $v['k'] < $count ) {
 			$piece = $files[ $v['k'] ];
 			try {
-				$sql = APG_Backup_Volcado::read( $repo, $t['table'], $piece, APG_Backup_Restaurador::moves( $repo, $v ) );
+				$sql = APG_Backup_Volcado::read( $repo, $t['table'], $piece, APG_Backup_Restaurador::moves( $repo, (string) $v['moves_file'] ) );
 				if ( 0 === $v['k'] ) {
 					// The same checks a restore makes: a structure it would refuse fails the test.
 					$create = APG_Backup_Volcado::create_of( $sql );

@@ -605,10 +605,10 @@ final class APG_Backup_Repositorio {
 	 *
 	 * @param string $remote Path on the destination where it was put.
 	 * @param string $since  Run that put it.
-	 * @param array  $moves  What load_moves() returned (or the same from the catalogue).
+	 * @param array|APG_Backup_Mapa $moves  What load_moves() returned (or the same from the catalogue).
 	 * @return string
 	 */
-	public static function locate( $remote, $since, array $moves ) {
+	public static function locate( $remote, $since, $moves ) {
 		$key = $remote . '|' . self::kept_as( $remote, $since, $moves );
 		return isset( $moves[ $key ] ) ? self::history_path( $remote, $moves[ $key ] ) : $remote;
 	}
@@ -618,10 +618,10 @@ final class APG_Backup_Repositorio {
 	 *
 	 * @param string $remote Path on the destination.
 	 * @param string $since  Run that put the version.
-	 * @param array  $moves  What load_moves() returned.
+	 * @param array|APG_Backup_Mapa $moves  What load_moves() returned.
 	 * @return string Run that put the one kept: the same run when it is that one.
 	 */
-	public static function kept_as( $remote, $since, array $moves ) {
+	public static function kept_as( $remote, $since, $moves ) {
 		// Each one names a later one; the count is only against a journal written by somebody else.
 		for ( $i = 0; $i < 1000; $i++ ) {
 			$run = isset( $moves[ $remote . '|' . $since ] ) ? (string) $moves[ $remote . '|' . $since ] : '';
@@ -640,10 +640,10 @@ final class APG_Backup_Repositorio {
 	 *
 	 * @param string $remote Path on the destination where it was put.
 	 * @param string $since  Run that put it.
-	 * @param array  $moves  Moves.
+	 * @param array|APG_Backup_Mapa $moves  Moves.
 	 * @return string|null Null when it is in neither place.
 	 */
-	public function read_version( $remote, $since, array $moves ) {
+	public function read_version( $remote, $since, $moves ) {
 		$where = self::locate( $remote, $since, $moves );
 		$data  = $this->destino->get_contents( $where );
 		if ( null === $data && $where !== $remote ) {

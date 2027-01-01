@@ -717,3 +717,10 @@ table.apg-backup-table textarea.code {
 	.apg-backup-damaged tbody th { padding-bottom: 0; }
 	.apg-backup-damaged tbody td form { display: inline-block; margin-right: 6px; }
 }
+/* The eye that shows what is written in a password field, inside it and at its end (admin.js). As
+   wide as the fields of the settings, whatever its type is at that moment. */
+.apg-backup-eye { position: relative; display: inline-block; margin: 0 1px; box-sizing: border-box; width: 100%; max-width: 420px; vertical-align: middle; }
+#formulario .apg-backup-eye input { box-sizing: border-box; width: 100%; max-width: 100%; min-height: 40px; margin: 0; padding-inline-end: 44px; }
+.apg-backup-eye-button { position: absolute; inset-block: 0; inset-inline-end: 0; display: flex; align-items: center; justify-content: center; width: 40px; padding: 0; border: 0; border-radius: 4px; background: none; color: #50575e; cursor: pointer; }
+.apg-backup-eye-button:hover { color: #2271b1; }
+.apg-backup-eye-button:focus-visible { color: #2271b1; outline: 2px solid #2271b1; outline-offset: -4px; }

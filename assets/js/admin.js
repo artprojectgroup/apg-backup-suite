@@ -11,6 +11,40 @@
 		return fetch( cfg.ajax, { method: 'POST', credentials: 'same-origin', body: body } ).then( function ( r ) { return r.json(); } );
 	}
 
+	// The eye at the end of every field where a password is written. Not in one that comes filled in
+	// (the license), nor in that of the notice of the old backups, which has its own (aviso.js).
+	document.querySelectorAll( '.wrap.apg-backup input[type="password"]' ).forEach( function ( field ) {
+		if ( ! cfg.eye || field.getAttribute( 'value' ) || field.closest( '.apg-backup-phrase-input' ) ) {
+			return;
+		}
+		var box    = document.createElement( 'span' );
+		var button = document.createElement( 'button' );
+		var icon   = document.createElement( 'span' );
+		function show( visible ) {
+			var label = visible ? cfg.eye.hide : cfg.eye.show;
+			field.type = visible ? 'text' : 'password';
+			button.setAttribute( 'aria-label', label );
+			button.title   = label;
+			icon.className = 'dashicons dashicons-' + ( visible ? 'hidden' : 'visibility' );
+		}
+		box.className    = 'apg-backup-eye';
+		button.className = 'apg-backup-eye-button';
+		button.type      = 'button';
+		icon.setAttribute( 'aria-hidden', 'true' );
+		if ( field.id ) { button.setAttribute( 'aria-controls', field.id ); }
+		button.appendChild( icon );
+		field.parentNode.insertBefore( box, field );
+		box.appendChild( field );
+		box.appendChild( button );
+		show( false );
+		button.addEventListener( 'click', function () {
+			show( 'password' === field.type );
+			field.focus();
+		} );
+		// Hidden again before it is sent: the browser would offer it later as a text already written.
+		if ( field.form ) { field.form.addEventListener( 'submit', function () { show( false ); } ); }
+	} );
+
 	// Read-only fields (a key, an address, the passphrase): the text is selected on focus and
 	// copied on a click, with "Copied" beside it for a moment (and for screen readers).
 	document.addEventListener( 'focusin', function ( event ) {

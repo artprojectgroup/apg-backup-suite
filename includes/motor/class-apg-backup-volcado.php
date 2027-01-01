@@ -281,11 +281,11 @@ final class APG_Backup_Volcado {
 	 * @param APG_Backup_Repositorio $repo  Repository.
 	 * @param string                 $table Table, as the manifest names it.
 	 * @param array                  $file  What files_of() gave for it.
-	 * @param array                  $moves Moves (APG_Backup_Repositorio::load_moves()).
+	 * @param array|APG_Backup_Mapa $moves Moves (APG_Backup_Repositorio::load_moves()).
 	 * @return string
 	 * @throws APG_Backup_Error When it is not on the destination, or damaged.
 	 */
-	public static function read( APG_Backup_Repositorio $repo, $table, array $file, array $moves ) {
+	public static function read( APG_Backup_Repositorio $repo, $table, array $file, $moves ) {
 		$raw = $repo->read_version( $file[0], $file[1], $moves );
 		if ( null === $raw ) {
 			throw new APG_Backup_Error( 'object_missing', 'A file of the backup is not on the destination: ' . $file[0] );

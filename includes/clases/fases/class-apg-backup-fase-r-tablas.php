@@ -53,7 +53,7 @@ final class APG_Backup_Fase_R_Tablas implements APG_Backup_Fase {
 		$tw = &$state['tw'];
 
 		$repo  = APG_Backup_Destinos::of_job( $state );
-		$moves = (array) APG_Backup_Storage::read_json( $state['work']['moves'] );
+		$moves = APG_Backup_Restaurador::moves( $repo, (string) $state['work']['moves'] );
 
 		$this->modes = array();
 

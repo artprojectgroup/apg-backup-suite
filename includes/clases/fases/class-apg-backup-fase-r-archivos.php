@@ -40,7 +40,7 @@ final class APG_Backup_Fase_R_Archivos implements APG_Backup_Fase {
 		$w = &$state['write'];
 
 		$repo    = APG_Backup_Destinos::of_job( $state );
-		$moves   = (array) APG_Backup_Storage::read_json( $state['work']['moves'] );
+		$moves   = APG_Backup_Restaurador::moves( $repo, (string) $state['work']['moves'] );
 		$escaner = new APG_Backup_Escaner( APG_Backup_Fuentes::roots() );
 
 		while ( microtime( true ) < $deadline ) {

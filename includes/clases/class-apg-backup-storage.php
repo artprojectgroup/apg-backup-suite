@@ -467,6 +467,9 @@ final class APG_Backup_Storage {
 		foreach ( self::work_files( $job ) as $file ) {
 			if ( is_file( $file ) ) {
 				wp_delete_file( $file );
+				if ( is_file( $file . '.idx' ) ) { // Of a map of versions (APG_Backup_Mapa).
+					wp_delete_file( $file . '.idx' );
+				}
 			} elseif ( '' !== $run && is_dir( $file ) && false !== strpos( basename( $file ), $run ) ) {
 				// A folder of its own (named after its run), never a shared one.
 				self::delete_inside( $file );

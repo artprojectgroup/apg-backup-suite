@@ -78,32 +78,35 @@ final class APG_Backup_Fase_Liberar implements APG_Backup_Fase {
 	 * @return bool Whether the run is done.
 	 */
 	private function history( APG_Backup_Repositorio $repo, $run, array &$f, callable $ours, $deadline ) {
-		$left = 0;
-		$gone = array();
-		$done = true;
-		foreach ( APG_Backup_Catalogo::moves_of( $repo->id(), $run ) as $entry ) {
-			if ( ! $ours( $entry[0] ) ) {
-				++$left;
-				continue;
+		foreach ( APG_Backup_Catalogo::moves_of( $repo->id(), $run, null, true ) as $page ) {
+			$gone = array();
+			$late = false;
+			foreach ( $page as $entry ) {
+				if ( ! $ours( $entry[0] ) ) {
+					continue;
+				}
+				if ( microtime( true ) >= $deadline ) {
+					$late = true;
+					break;
+				}
+				$repo->destino()->delete( APG_Backup_Repositorio::history_path( $entry[0], $run ) );
+				$gone[] = $entry;
+				++$f['files'];
+				$f['bytes'] += (int) $entry[3];
 			}
-			if ( microtime( true ) >= $deadline ) {
-				$done = false;
-				break;
+			APG_Backup_Catalogo::forget_moves( $repo->id(), $gone );
+			if ( $late ) {
+				return false;
 			}
-			$repo->destino()->delete( APG_Backup_Repositorio::history_path( $entry[0], $run ) );
-			$gone[] = $entry;
-			++$f['files'];
-			$f['bytes'] += isset( $entry[3] ) ? (int) $entry[3] : 0;
 		}
-		APG_Backup_Catalogo::forget_moves( $repo->id(), $gone );
-		if ( $done && $gone && ! $left ) {
+		if ( ! APG_Backup_Catalogo::has_moves( $repo->id(), $run ) ) {
 			// Its journals go with the last of its versions, as the retention does.
 			$journals = $repo->journal_files();
 			foreach ( isset( $journals[ $run ] ) ? $journals[ $run ] : array() as $file ) {
 				$repo->destino()->delete( $file );
 			}
 		}
-		return $done;
+		return true;
 	}
 
 	/**

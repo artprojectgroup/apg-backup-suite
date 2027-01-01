@@ -27,7 +27,7 @@ final class APG_Backup_Fase_R_Cerrar implements APG_Backup_Fase {
 			$restored = wp_list_pluck( (array) json_decode( (string) file_get_contents( $state['work']['tables'] ), true ), 'table' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Working file.
 		}
 		foreach ( $state['work'] as $file ) {
-			foreach ( array( $file, $file . '.swap' ) as $f ) {
+			foreach ( array( $file, $file . '.swap', $file . '.idx' ) as $f ) {
 				if ( is_file( $f ) ) {
 					wp_delete_file( $f );
 				}

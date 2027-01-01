@@ -34,7 +34,7 @@ final class APG_Backup_Fase_R_Siguiente implements APG_Backup_Fase {
 
 		// Working files of a destination that was skipped (nothing of the selection was in it).
 		foreach ( isset( $state['work'] ) ? (array) $state['work'] : array() as $file ) {
-			foreach ( is_string( $file ) ? array( $file, $file . '.swap' ) : array() as $f ) {
+			foreach ( is_string( $file ) ? array( $file, $file . '.swap', $file . '.idx' ) : array() as $f ) {
 				if ( is_file( $f ) ) {
 					wp_delete_file( $f );
 				}

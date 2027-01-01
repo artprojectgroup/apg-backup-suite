@@ -399,7 +399,7 @@ final class APG_Backup_Fase_Bd implements APG_Backup_Fase {
 				$same[ $remote ] = $since;
 				continue;
 			}
-			$raw = $repo->read_version( $remote, $since, $repo->load_moves() );
+			$raw = $repo->read_version( $remote, $since, APG_Backup_Catalogo::moves_at( $repo->id(), $remote ) );
 			if ( null === $raw ) {
 				return false;
 			}

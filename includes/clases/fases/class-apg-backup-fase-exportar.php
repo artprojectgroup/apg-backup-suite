@@ -167,7 +167,10 @@ final class APG_Backup_Fase_Exportar implements APG_Backup_Fase {
 			throw new APG_Backup_Error( 'destination_changed', 'A destination of this job was changed while it ran.' );
 		}
 		// Where every version is, from the journals of the destination, as a restore reads it.
-		$moves    = APG_Backup_Restaurador::moves( $repo, $x );
+		if ( ! APG_Backup_Restaurador::moves_ready( $repo, $x, $deadline ) ) {
+			return false;
+		}
+		$moves    = APG_Backup_Restaurador::moves( $repo, (string) $x['moves_file'] );
 		$manifest = $repo->snapshot_head( $item['src'] );
 		if ( ! isset( $x['source'] ) && isset( $manifest['source'] ) ) {
 			$x['source'] = APG_Backup_Exportacion::source_of( (array) $manifest['source'], $x['site'] );
@@ -234,7 +237,7 @@ final class APG_Backup_Fase_Exportar implements APG_Backup_Fase {
 			}
 			$this->close( $x, 'sql', $gz );
 		}
-		APG_Backup_Restaurador::forget_moves( $x );
+		APG_Backup_Restaurador::done_moves( $x );
 		return true;
 	}
 
@@ -248,11 +251,11 @@ final class APG_Backup_Fase_Exportar implements APG_Backup_Fase {
 	 * @param string                 $remote   Where it was put on the destination.
 	 * @param array                  $x        State of the export.
 	 * @param float                  $deadline Deadline.
-	 * @param array                  $moves    Moves.
+	 * @param array|APG_Backup_Mapa $moves    Moves.
 	 * @return bool Whether it is whole.
 	 * @throws APG_Backup_Error When it is not on the destination.
 	 */
-	private function file( $gz, APG_Backup_Repositorio $repo, array $file, $remote, array &$x, $deadline, array $moves ) {
+	private function file( $gz, APG_Backup_Repositorio $repo, array $file, $remote, array &$x, $deadline, $moves ) {
 		$kind = (string) $file[3];
 		if ( 'd' === $kind ) {
 			self::write( $gz, APG_Backup_Exportacion::tar_header( rtrim( $file[0], '/' ) . '/', 0, (int) $file[2], '5', '755' ) );
@@ -300,11 +303,11 @@ final class APG_Backup_Fase_Exportar implements APG_Backup_Fase {
 	 * @param float                  $deadline Deadline.
 	 * @param string                 $name     Name of the table in the export.
 	 * @param string                 $base     Prefix of the tables of the backup.
-	 * @param array                  $moves    Moves.
+	 * @param array|APG_Backup_Mapa $moves    Moves.
 	 * @return bool Whether it is whole.
 	 * @throws APG_Backup_Error When a file is missing.
 	 */
-	private function table( $gz, APG_Backup_Repositorio $repo, array $t, array &$x, $deadline, $name, $base, array $moves ) {
+	private function table( $gz, APG_Backup_Repositorio $repo, array $t, array &$x, $deadline, $name, $base, $moves ) {
 		$q     = array( 'APG_Backup_Volcado', 'q' );
 		$files = APG_Backup_Volcado::files_of( $repo, $t );
 		if ( ! $files ) {

@@ -28,6 +28,11 @@ final class APG_Backup_Restaurador {
 	const PIEZA = 8388608;
 
 	/**
+	 * Journals from which the map of the versions is kept between jobs (done_moves()).
+	 */
+	const MAPA_LARGO = 200;
+
+	/**
 	 * Repository.
 	 *
 	 * @var APG_Backup_Repositorio
@@ -174,10 +179,19 @@ final class APG_Backup_Restaurador {
 	public function run( array &$state, $deadline ) {
 		if ( 'moves' === $state['stage'] ) {
 			// Where every version is, straight from the journals on the destination: no catalogue here.
-			file_put_contents( $this->work . 'moves.json', json_encode( (object) $this->repo->load_moves() ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents,WordPress.WP.AlternativeFunctions.json_encode_json_encode -- No WordPress here.
+			$moves            = new APG_Backup_Mapa( $this->work . 'moves.map', $this->repo->id() );
+			$whole            = $moves->update( $this->repo, $deadline );
+			$state['moves_n'] = $moves->count();
+			if ( ! $whole ) {
+				return;
+			}
 			$state['stage'] = 'files';
+		} else {
+			$moves = new APG_Backup_Mapa( $this->work . 'moves.map', $this->repo->id() );
+			if ( ! $moves->whole() ) {
+				$moves->update( $this->repo, INF );
+			}
 		}
-		$moves = (array) json_decode( (string) file_get_contents( $this->work . 'moves.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- No WordPress here.
 
 		if ( 'files' === $state['stage'] ) {
 			$list = fopen( $this->work . 'files.jsonl', 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- No WordPress here.
@@ -219,7 +233,7 @@ final class APG_Backup_Restaurador {
 			$state['fk_failed'] = $this->foreign_keys( $tables, $moves );
 			$state['stage']     = 'done';
 			$state['done']      = true;
-			foreach ( array( 'files.jsonl', 'tables.json', 'moves.json' ) as $f ) {
+			foreach ( array( 'files.jsonl', 'tables.json', 'moves.map', 'moves.map.idx' ) as $f ) {
 				@unlink( $this->work . $f ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.unlink_unlink -- Working files.
 			}
 		}
@@ -301,11 +315,11 @@ final class APG_Backup_Restaurador {
 	 * @param APG_Backup_Repositorio $repo  Repository.
 	 * @param array                  $cur   File being restored, changed in place: file (line of
 	 *                                      the manifest), tmp, bytes, and where, once known.
-	 * @param array                  $moves Moves (APG_Backup_Repositorio::load_moves()).
+	 * @param array|APG_Backup_Mapa $moves Moves (APG_Backup_Repositorio::load_moves()).
 	 * @return bool Whether it is whole (and, when the backup has its SHA-1, checked).
 	 * @throws APG_Backup_Error When it is not on the destination, or not the one of the backup.
 	 */
-	public static function fetch_piece( APG_Backup_Repositorio $repo, array &$cur, array $moves ) {
+	public static function fetch_piece( APG_Backup_Repositorio $repo, array &$cur, $moves ) {
 		$file = $cur['file'];
 		$size = (int) $file[1];
 		if ( empty( $cur['where'] ) ) {
@@ -416,11 +430,11 @@ final class APG_Backup_Restaurador {
 	 * Restores one file, unless it is already equal.
 	 *
 	 * @param array $file  Line of the manifest.
-	 * @param array $moves Moves.
+	 * @param array|APG_Backup_Mapa $moves Moves.
 	 * @param array $state State.
 	 * @return void
 	 */
-	private function restore_file( array $file, array $moves, array &$state ) {
+	private function restore_file( array $file, $moves, array &$state ) {
 		$abs = APG_Backup_Escaner::resolve( $this->roots, $file[0] );
 		if ( null === $abs ) {
 			return; // Outside the roots: never written.
@@ -465,12 +479,12 @@ final class APG_Backup_Restaurador {
 	 * Rebuilds a table aside, file by file.
 	 *
 	 * @param array $t        Line of the table.
-	 * @param array $moves    Moves.
+	 * @param array|APG_Backup_Mapa $moves    Moves.
 	 * @param array $state    State.
 	 * @param float $deadline Deadline.
 	 * @return bool Whether the table is whole.
 	 */
-	private function restore_table( array $t, array $moves, array &$state, $deadline ) {
+	private function restore_table( array $t, $moves, array &$state, $deadline ) {
 		$tmp = $this->work_name( $t['table'] );
 		$db  = $this->db;
 
@@ -589,10 +603,10 @@ final class APG_Backup_Restaurador {
 	 * Puts back the foreign keys of the restored tables (taken out to fill them in any order).
 	 *
 	 * @param array $tables Tables.
-	 * @param array $moves  Moves.
+	 * @param array|APG_Backup_Mapa $moves  Moves.
 	 * @return array Foreign keys that could not be put back ("table: key"), for the screen.
 	 */
-	private function foreign_keys( array $tables, array $moves ) {
+	private function foreign_keys( array $tables, $moves ) {
 		$failed = array();
 		foreach ( $tables as $t ) {
 			$files = APG_Backup_Volcado::files_of( $this->repo, $t );
@@ -620,51 +634,90 @@ final class APG_Backup_Restaurador {
 	}
 
 	/**
-	 * Where every version is, kept in memory for this request only.
+	 * The map open in this request: array( file, map ).
 	 *
 	 * @var array
 	 */
-	private static $moves = array();
+	private static $moves = array( '', null );
 
 	/**
-	 * Where every version is (load_moves() of the destination), for a job that reads a backup
-	 * in many steps. The map goes to a working file, never to the state of the job: with years
-	 * of versions it is several megabytes (15 MB seen on artprojectgroup.es), and the state is
-	 * written again after every step. Read once per request; gone (the temporary folder is
-	 * emptied of files older than a day), it is made again from the destination.
+	 * Gets ready the map of where every version is, from the journals of the destination, for a
+	 * job that reads a backup. In as many steps as it takes: until it is whole, the job does
+	 * nothing else. The map is of the destination, not of the job: a long one is kept, and the next
+	 * job only reads the journals written since (done_moves()).
 	 *
-	 * @param APG_Backup_Repositorio $repo Repository.
-	 * @param array                  $s    State of the job, which keeps the name of the file.
-	 * @return array
+	 * @param APG_Backup_Repositorio $repo     Repository.
+	 * @param array                  $s        State of the job, which keeps the name of the file and
+	 *                                         how many journals it has: that is what tells that a job
+	 *                                         moves on.
+	 * @param float                  $deadline Deadline.
+	 * @return bool Whether it is whole.
 	 */
-	public static function moves( APG_Backup_Repositorio $repo, array &$s ) {
-		if ( empty( $s['moves_file'] ) ) {
-			$s['moves_file'] = APG_Backup_Storage::dir( 'temp' ) . 'moves-' . strtolower( wp_generate_password( 12, false, false ) ) . '.json';
+	public static function moves_ready( APG_Backup_Repositorio $repo, array &$s, $deadline ) {
+		$file = APG_Backup_Storage::dir( 'temp' ) . 'moves-' . APG_Backup_Repositorio::safe( $repo->id() ) . '.map';
+		$mine = ! empty( $s['moves_ok'] ) && isset( $s['moves_file'] ) && $file === $s['moves_file'];
+		if ( $mine && $file === self::$moves[0] && is_file( $file ) ) {
+			return true;
 		}
-		$file = (string) $s['moves_file'];
-		if ( ! isset( self::$moves[ $file ] ) ) {
-			$data = is_file( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Working file.
-			if ( ! is_array( $data ) ) {
-				$data = $repo->load_moves();
-				APG_Backup_Storage::write( $file, wp_json_encode( (object) $data ) );
-			}
-			self::$moves = array( $file => $data );
-		}
-		return self::$moves[ $file ];
+		self::$moves     = array( '', null );
+		$map             = new APG_Backup_Mapa( $file, $repo->id() );
+		$s['moves_file'] = $file;
+		$s['moves_ok']   = ( $mine && $map->whole() ) || $map->update( $repo, $deadline );
+		$s['moves_n']    = $map->count();
+		self::$moves     = array( $file, $map );
+		return $s['moves_ok'];
 	}
 
 	/**
-	 * Deletes the working file of moves().
+	 * The map a job got ready with moves_ready().
+	 *
+	 * @param APG_Backup_Repositorio $repo Repository.
+	 * @param string                 $file Its file.
+	 * @return array|APG_Backup_Mapa
+	 * @throws APG_Backup_Error When it is gone.
+	 */
+	public static function moves( APG_Backup_Repositorio $repo, $file ) {
+		if ( $file !== self::$moves[0] ) {
+			// A restore that was running when the plugin was updated from before 0.3.2 has it as JSON.
+			if ( '.json' === substr( $file, -5 ) ) {
+				$map = APG_Backup_Storage::read_json( $file );
+			} else {
+				$map = new APG_Backup_Mapa( $file, $repo->id() );
+				if ( ! $map->whole() ) {
+					// Never an empty map: everything would be looked for where it no longer is.
+					$map->update( $repo, INF );
+				}
+			}
+			self::$moves = array( $file, $map );
+		}
+		return self::$moves[1];
+	}
+
+	/**
+	 * The job ends with the map: one that is made in a moment is deleted, and one of hundreds of
+	 * journals, which takes minutes or an hour to read again from the destination, is left for the
+	 * next job. The cleaning of the temporary folder takes it a day after its last use.
 	 *
 	 * @param array $s State of the job.
 	 * @return void
 	 */
-	public static function forget_moves( array &$s ) {
-		if ( ! empty( $s['moves_file'] ) ) {
-			unset( self::$moves[ (string) $s['moves_file'] ] );
-			wp_delete_file( (string) $s['moves_file'] );
+	public static function done_moves( array &$s ) {
+		self::forget_moves( $s, ! isset( $s['moves_n'] ) || $s['moves_n'] < self::MAPA_LARGO );
+	}
+
+	/**
+	 * Has the map looked at again: the next moves_ready() reads the journals that are new.
+	 *
+	 * @param array $s     State of the job.
+	 * @param bool  $again Whether all of it is made again.
+	 * @return void
+	 */
+	public static function forget_moves( array &$s, $again = false ) {
+		self::$moves = array( '', null );
+		if ( $again && ! empty( $s['moves_file'] ) ) {
+			APG_Backup_Mapa::delete( (string) $s['moves_file'] );
 		}
-		unset( $s['moves_file'] );
+		unset( $s['moves_file'], $s['moves_ok'], $s['moves_n'] );
 	}
 
 	/**

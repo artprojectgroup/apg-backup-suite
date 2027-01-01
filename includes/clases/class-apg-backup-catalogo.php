@@ -35,6 +35,11 @@ final class APG_Backup_Catalogo {
 	const SAME = 'same:';
 
 	/**
+	 * Paths that look like files made again by themselves, for wpdb::prepare().
+	 */
+	const REGENERABLES = "( remote LIKE '%%/fusion-s%%' OR remote LIKE '%%/wpopt-assets/%%' OR remote LIKE 'files/wp-content/wpoptimizing/%%' OR remote LIKE '%%error_log' )";
+
+	/**
 	 * Names of the tables.
 	 *
 	 * @return array
@@ -287,41 +292,104 @@ final class APG_Backup_Catalogo {
 	}
 
 	/**
-	 * Every move of a repository, as APG_Backup_Repositorio::load_moves() gives it.
+	 * Where the versions of one path are, as APG_Backup_Repositorio::load_moves() gives it.
 	 *
-	 * @param string $repo Repository.
+	 * @param string $repo   Repository.
+	 * @param string $remote Path on the destination.
 	 * @return array "path|since" => run.
 	 */
-	public static function moves( $repo ) {
+	public static function moves_at( $repo, $remote ) {
 		global $wpdb;
-		$t    = self::tables();
-		$out  = array();
-		$last = '';
-		do {
-			$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT path_hash, since, run, remote, hash FROM {$t['moves']} WHERE repo = %s AND CONCAT(path_hash, '|', since) > %s ORDER BY path_hash, since LIMIT 5000", $repo, $last ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
-			foreach ( $rows as $r ) {
-				$out[ $r->remote . '|' . $r->since ] = $r->run . ( 0 === strpos( $r->hash, self::SAME ) ? '=' . substr( $r->hash, strlen( self::SAME ) ) : '' );
-				$last                                = $r->path_hash . '|' . $r->since;
-			}
-		} while ( count( $rows ) >= 5000 );
+		$t   = self::tables();
+		$out = array();
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT since, run, hash FROM {$t['moves']} WHERE repo = %s AND path_hash = %s", $repo, self::key( $remote ) ) ) as $r ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+			$out[ $remote . '|' . $r->since ] = $r->run . ( 0 === strpos( $r->hash, self::SAME ) ? '=' . substr( $r->hash, strlen( self::SAME ) ) : '' );
+		}
 		return $out;
 	}
 
 	/**
-	 * Moves of some runs, for the retention.
+	 * Since which backups are the versions a run moved: a few hundred at most, however many
+	 * versions there are. With them the retention asks only for what it is going to delete.
 	 *
 	 * @param string $repo Repository.
 	 * @param string $run  Run.
-	 * @return array List of array( remote, since, reach, size, whether another one is kept for it ).
+	 * @return array Reaches.
 	 */
-	public static function moves_of( $repo, $run ) {
+	public static function reaches( $repo, $run ) {
 		global $wpdb;
-		$t    = self::tables();
-		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT remote, since, reach, size, hash FROM {$t['moves']} WHERE repo = %s AND run = %s ORDER BY since", $repo, $run ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
-		$out  = array();
-		foreach ( $rows as $r ) {
+		$t = self::tables();
+		return array_map( 'strval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT IF(reach = '', since, reach) FROM {$t['moves']} WHERE repo = %s AND run = %s", $repo, $run ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+	}
+
+	/**
+	 * Whether a run still has versions in its history.
+	 *
+	 * @param string $repo Repository.
+	 * @param string $run  Run.
+	 * @return bool
+	 */
+	public static function has_moves( $repo, $run ) {
+		global $wpdb;
+		$t = self::tables();
+		return null !== $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$t['moves']} WHERE repo = %s AND run = %s LIMIT 1", $repo, $run ) ) || '' !== (string) $wpdb->last_error; // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table. An error counts as some: its journals stay.
+	}
+
+	/**
+	 * The versions a run moved, a page at a time: a run that converted a big backup has close to a
+	 * million, which did not fit in 512 MB together. The few of a common one come in one query; the
+	 * others, by slices of the primary key, which is the only way that neither sorts nor goes
+	 * through the whole run for each page (1 ms against 600 with 200,000 versions). The caller may
+	 * delete those of a page before it asks for the next one.
+	 *
+	 * @param string     $repo    Repository.
+	 * @param string     $run     Run.
+	 * @param array|null $reaches Only those that backups have since one of these; null, any.
+	 * @param bool       $made    Only those that look made again by themselves (regenerables()).
+	 * @return Generator Lists of array( remote, since, reach, size, whether another one is kept for it ).
+	 */
+	public static function moves_of( $repo, $run, $reaches = null, $made = false ) {
+		global $wpdb;
+		$t     = self::tables();
+		$where = $made ? ' AND ' . self::REGENERABLES : '';
+		$args  = array( $repo, $run );
+		if ( null !== $reaches ) {
+			if ( ! $reaches ) {
+				return;
+			}
+			$where .= " AND IF(reach = '', since, reach) IN (" . implode( ',', array_fill( 0, count( $reaches ), '%s' ) ) . ')';
+			$args   = array_merge( $args, array_values( $reaches ) );
+		}
+		$page = self::moves_page( $wpdb->prepare( "SELECT remote, since, reach, size, hash FROM {$t['moves']} WHERE repo = %s AND run = %s{$where} LIMIT 1001", $args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders -- Own table; placeholders built above.
+		if ( count( $page ) <= 1000 ) {
+			if ( $page ) {
+				yield $page;
+			}
+			return;
+		}
+		for ( $i = 0; $i < 256; $i++ ) {
+			// The hash is in hexadecimal: "g" is after all of them.
+			$slice = array( sprintf( '%02x', $i ), 255 === $i ? 'g' : sprintf( '%02x', $i + 1 ) );
+			$page  = self::moves_page( $wpdb->prepare( "SELECT remote, since, reach, size, hash FROM {$t['moves']} FORCE INDEX (PRIMARY) WHERE repo = %s AND run = %s{$where} AND path_hash >= %s AND path_hash < %s", array_merge( $args, $slice ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders -- Own table; placeholders built above.
+			if ( $page ) {
+				yield $page;
+			}
+		}
+	}
+
+	/**
+	 * One page of moves_of().
+	 *
+	 * @param string $sql Query, prepared.
+	 * @return array
+	 */
+	private static function moves_page( $sql ) {
+		global $wpdb;
+		$out = array();
+		foreach ( (array) $wpdb->get_results( $sql ) as $r ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- Prepared by moves_of().
 			$out[] = array( (string) $r->remote, (string) $r->since, '' === (string) $r->reach ? (string) $r->since : (string) $r->reach, (int) $r->size, 0 === strpos( (string) $r->hash, self::SAME ) );
 		}
+		$wpdb->flush(); // It keeps the last result until the next query.
 		return $out;
 	}
 
@@ -370,10 +438,9 @@ final class APG_Backup_Catalogo {
 	public static function regenerables( $repo, $only_mirror = false ) {
 		global $wpdb;
 		$t    = self::tables();
-		$like = "( remote LIKE '%%/fusion-s%%' OR remote LIKE '%%/wpopt-assets/%%' OR remote LIKE 'files/wp-content/wpoptimizing/%%' OR remote LIKE '%%error_log' )";
 		$out  = array();
 		foreach ( $only_mirror ? array( $t['mirror'] ) : array( $t['mirror'], $t['moves'] ) as $table ) {
-			$out = array_merge( $out, (array) $wpdb->get_results( $wpdb->prepare( "SELECT remote, size FROM {$table} WHERE repo = %s AND {$like}", $repo ), ARRAY_N ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- Own table; fixed patterns.
+			$out = array_merge( $out, (array) $wpdb->get_results( $wpdb->prepare( "SELECT remote, size FROM {$table} WHERE repo = %s AND " . self::REGENERABLES, $repo ), ARRAY_N ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- Own table; fixed patterns.
 		}
 		return $out;
 	}
@@ -494,15 +561,16 @@ final class APG_Backup_Catalogo {
 	public static function forget_moves( $repo, array $entries ) {
 		global $wpdb;
 		$t = self::tables();
-		foreach ( $entries as $e ) {
-			$wpdb->delete(
-				$t['moves'],
-				array(
-					'repo'      => $repo,
-					'path_hash' => self::key( $e[0] ),
-					'since'     => $e[1],
-				)
-			); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Own table.
+		foreach ( array_chunk( $entries, 500 ) as $part ) {
+			$hashes = array();
+			$pairs  = array();
+			foreach ( $part as $e ) {
+				$hashes[] = self::key( $e[0] );
+				$pairs[]  = self::key( $e[0] ) . $e[1];
+			}
+			$in = implode( ',', array_fill( 0, count( $part ), '%s' ) );
+			// By the path first, which is what the key of the table finds.
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$t['moves']} WHERE repo = %s AND path_hash IN ($in) AND CONCAT(path_hash, since) IN ($in)", array_merge( array( $repo ), $hashes, $pairs ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders -- Own table; placeholders built above.
 		}
 	}
 

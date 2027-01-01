@@ -196,6 +196,31 @@ final class APG_Backup_Runner {
 	}
 
 	/**
+	 * The job set aside for a more urgent one, or null.
+	 *
+	 * Not one that is running again or has already ended: when the server goes down just after a
+	 * job takes its place back, its row here can outlive the crash (the database loses its last
+	 * writes), and with the place taken by a job that was over, no conversion gave way any more and
+	 * no backup was made (seen on a real site, for a whole night). It is not deleted here: start()
+	 * writes it an instant before the new job, and read then it would be lost.
+	 *
+	 * @return array|null
+	 */
+	public static function parked() {
+		$parked = APG_Backup_State::get( self::OPTION_PARKED );
+		if ( ! is_array( $parked ) || empty( $parked['id'] ) ) {
+			return null;
+		}
+		foreach ( array( self::OPTION, self::OPTION_LAST ) as $slot ) {
+			$job = APG_Backup_State::get( $slot );
+			if ( is_array( $job ) && isset( $job['id'] ) && $job['id'] === $parked['id'] ) {
+				return null;
+			}
+		}
+		return $parked;
+	}
+
+	/**
 	 * Whether a job is running.
 	 *
 	 * @return bool
@@ -220,7 +245,7 @@ final class APG_Backup_Runner {
 		}
 		$job = self::current();
 		// Nor a scheduled backup that only waits for its hours: start() sets it aside for any job.
-		return ( ! in_array( $job['type'], array( 'convert', 'verify' ), true ) && ! self::waits_window( $job ) ) || ! self::yields( $job ) || APG_Backup_State::get( self::OPTION_PARKED ) || self::cancelled( $job );
+		return ( ! in_array( $job['type'], array( 'convert', 'verify' ), true ) && ! self::waits_window( $job ) ) || ! self::yields( $job ) || self::parked() || self::cancelled( $job );
 	}
 
 	/**
@@ -259,7 +284,7 @@ final class APG_Backup_Runner {
 				// urgent one: on a real shop it took the slot back at the end of a backup
 				// before an update, and the test of the switch, started right after, found it busy.
 				$yields = $urgent ? self::yields( $current ) : self::waits_window( $current );
-				if ( ! $yields || APG_Backup_State::get( self::OPTION_PARKED ) || self::cancelled( $current ) ) {
+				if ( ! $yields || self::parked() || self::cancelled( $current ) ) {
 					return new WP_Error( 'apg_backup_busy', __( 'Another backup or restore is running. Wait for it to finish or cancel it.', 'apg-backup-suite' ) );
 				}
 				APG_Backup_State::set( self::OPTION_PARKED, $current );
@@ -1324,6 +1349,9 @@ final class APG_Backup_Runner {
 			APG_Backup_State::delete( self::OPTION_CANCEL );
 		}
 		$job['finished'] = time();
+		// Looked at before this job is the last one: what shows that the one set aside had already
+		// ended is that it still is.
+		$parked = self::parked();
 		// A job cancelled or failed never goes on from its working files: they go now, not a
 		// day later (a done job tidies up its own).
 		if ( 'done' !== $job['status'] ) {
@@ -1336,9 +1364,7 @@ final class APG_Backup_Runner {
 
 		// A job set aside takes the slot back before anybody sees it free: what reacts to the end
 		// of this one (the queue of conversions, the switch) waits for it, as for any other job.
-		$parked = APG_Backup_State::get( self::OPTION_PARKED );
-		if ( is_array( $parked ) && ! empty( $parked['id'] ) && $parked['id'] !== $job['id'] ) {
-			APG_Backup_State::delete( self::OPTION_PARKED );
+		if ( $parked && $parked['id'] !== $job['id'] ) {
 			$parked['updated'] = time();
 			// The backup that ran meanwhile moved versions to the history: the map of where each one
 			// is, kept by a test or an export that reads a backup, is old now. With it the test of
@@ -1349,11 +1375,14 @@ final class APG_Backup_Runner {
 					APG_Backup_Restaurador::forget_moves( $parked['state'][ $work ] );
 				}
 			}
+			// Written in its place before it is taken from here: a request that dies in between
+			// leaves it twice, which parked() sees, and not lost.
 			APG_Backup_State::set( self::OPTION, $parked );
 			APG_Backup_Log::add( 'info', 'The job set aside goes on', array(), $parked['id'] );
 		} else {
 			$parked = null;
 		}
+		APG_Backup_State::delete( self::OPTION_PARKED );
 
 		if ( 'done' === $job['status'] ) {
 			APG_Backup_Log::add(

@@ -378,6 +378,10 @@ final class APG_Backup_Admin {
 				'tested'   => __( 'Test of "%s"', 'apg-backup-suite' ),
 				'no_reply' => __( 'The test got no answer in time: this website does not reach the server of the destination. Check the address, the port and its firewall.', 'apg-backup-suite' ),
 				'copied'   => __( 'Copied.', 'apg-backup-suite' ),
+				'eye'      => array(
+					'show' => __( 'Show what is written', 'apg-backup-suite' ),
+					'hide' => __( 'Hide what is written', 'apg-backup-suite' ),
+				),
 				'menu'     => array(
 					'collapse' => __( 'Collapse the menu', 'apg-backup-suite' ),
 					'expand'   => __( 'Expand the menu', 'apg-backup-suite' ),

@@ -25,6 +25,7 @@ foreach ( array(
 	'interface-apg-backup-fase.php',
 	'class-apg-backup-cripto.php',
 	'class-apg-backup-repositorio.php',
+	'class-apg-backup-mapa.php',
 	'class-apg-backup-volcado.php',
 	'class-apg-backup-escaner.php',
 	'class-apg-backup-restaurador.php',

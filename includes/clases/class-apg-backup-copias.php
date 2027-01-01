@@ -540,6 +540,16 @@ final class APG_Backup_Copias {
 		if ( $job && 'running' === $job['status'] ) {
 			$phase          = isset( $job['phases'][ $job['phase'] ] ) ? $job['phases'][ $job['phase'] ] : '';
 			$out['running'] = true;
+			if ( 'verify' === $job['type'] && isset( $job['state']['v']['moves_n'] ) && empty( $job['state']['v']['moves_ok'] ) ) {
+				// With thousands of them it takes a while, and no file is checked yet.
+				$out['text'] = sprintf(
+					/* translators: 1: time running, 2: how many lists were read */
+					__( 'Restore test running (%1$s): reading the lists of files of the destination, %2$s so far.', 'apg-backup-suite' ),
+					human_time_diff( (int) $job['started'] ),
+					number_format_i18n( (int) $job['state']['v']['moves_n'] )
+				);
+				return $out + array( 'last' => '' );
+			}
 			if ( 'verify' === $job['type'] ) {
 				$out['text'] = sprintf(
 					/* translators: 1: time running, 2: files checked */

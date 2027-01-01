@@ -4,7 +4,7 @@ Donate link: https://artprojectgroup.com/shop/donation
 Tags: backup, incremental backup, restore, google drive, dropbox
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 0.3.1
+Stable tag: 0.3.2
 Requires PHP: 7.4
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -127,6 +127,12 @@ No. The backups go from your website to your destination directly. For Google Dr
 5. Emergency restorer, without WordPress.
 
 == Changelog ==
+= 0.3.2 =
+* New: an eye in the password fields shows what is written, as in the passphrase of the encryption.
+* Fixed: on websites with a huge number of old versions of their files (above all with backups converted from another plugin), deleting old backups and the restore test ran out of memory.
+* Fixed: that test could keep the other websites of the server waiting for almost an hour. It now works in short steps, like everything else, and restoring and exporting take less memory too.
+* Fixed: after a crash of the server, a job that had already ended could delay the next backups.
+
 = 0.3.1 =
 * Fixed: the backup made before an update, or before a restore, could delete an older one that a test or that restore still needed, and it failed.
 
@@ -244,6 +250,9 @@ No. The backups go from your website to your destination directly. For Google Dr
 * Initial release.
 
 == Upgrade Notice ==
+= 0.3.2 =
+Deleting old backups and the restore test no longer run out of memory on websites with a huge number of old versions.
+
 = 0.3.1 =
 A test or a restore no longer fails because the backup made before it deleted one it needed.
 

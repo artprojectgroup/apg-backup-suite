@@ -38,8 +38,7 @@ final class APG_Backup_Fase_Retener implements APG_Backup_Fase {
 	 */
 	private static function tested_snapshots() {
 		$ids = array();
-		foreach ( array( APG_Backup_Runner::OPTION, APG_Backup_Runner::OPTION_PARKED ) as $slot ) {
-			$job = APG_Backup_State::get( $slot );
+		foreach ( array( APG_Backup_Runner::current(), APG_Backup_Runner::parked() ) as $job ) {
 			if ( is_array( $job ) && isset( $job['type'] ) && 'verify' === $job['type'] && ! empty( $job['state']['args']['snapshot'] ) ) {
 				$ids[] = (string) $job['state']['args']['snapshot'];
 			}
@@ -78,8 +77,8 @@ final class APG_Backup_Fase_Retener implements APG_Backup_Fase {
 		// A conversion set aside for this backup has versions on the destination that no backup
 		// kept names yet (its history, and those it shares with the backup after it): nothing is
 		// deleted until it ends. The next backup does it.
-		$parked = APG_Backup_State::get( APG_Backup_Runner::OPTION_PARKED );
-		if ( ! isset( $state['retain'] ) && is_array( $parked ) && isset( $parked['type'] ) && 'convert' === $parked['type'] ) {
+		$parked = APG_Backup_Runner::parked();
+		if ( ! isset( $state['retain'] ) && $parked && isset( $parked['type'] ) && 'convert' === $parked['type'] ) {
 			APG_Backup_Log::add( 'info', 'Old backups are not deleted while a conversion waits for this backup: the next one does it', array(), $state['run'] );
 			return true;
 		}
@@ -218,29 +217,39 @@ final class APG_Backup_Fase_Retener implements APG_Backup_Fase {
 	 * @return bool Whether the run is done.
 	 */
 	private function prune_run( APG_Backup_Repositorio $repo, array &$r, $run, $deadline ) {
-		$entries = APG_Backup_Catalogo::moves_of( $repo->id(), $run );
-		$left    = 0;
-		$gone    = array();
-		foreach ( $entries as $entry ) {
-			if ( self::needed( $r['kept'], $entry[2], $run ) ) {
-				++$left;
-				continue;
+		// Asked once per run, and kept while it takes several steps.
+		if ( ! isset( $r['unused'] ) || $run !== $r['unused'][0] ) {
+			$unused = array();
+			foreach ( APG_Backup_Catalogo::reaches( $repo->id(), $run ) as $reach ) {
+				if ( ! self::needed( $r['kept'], $reach, $run ) ) {
+					$unused[] = $reach;
+				}
 			}
-			if ( microtime( true ) >= $deadline ) {
-				APG_Backup_Catalogo::forget_moves( $repo->id(), $gone );
-				$r['gone'] += count( $gone );
+			$r['unused'] = array( $run, $unused );
+		}
+		foreach ( APG_Backup_Catalogo::moves_of( $repo->id(), $run, $r['unused'][1] ) as $page ) {
+			$gone = array();
+			$late = false;
+			foreach ( $page as $entry ) {
+				if ( microtime( true ) >= $deadline ) {
+					$late = true;
+					break;
+				}
+				if ( ! $entry[4] ) { // With another one kept for it, there is nothing there.
+					$repo->destino()->delete( APG_Backup_Repositorio::history_path( $entry[0], $run ) );
+				}
+				$gone[] = $entry;
+			}
+			APG_Backup_Catalogo::forget_moves( $repo->id(), $gone );
+			$r['gone'] += count( $gone );
+			if ( $late ) {
 				return false;
 			}
-			if ( ! $entry[4] ) { // With another one kept for it, there is nothing there.
-				$repo->destino()->delete( APG_Backup_Repositorio::history_path( $entry[0], $run ) );
-			}
-			$gone[] = $entry;
 		}
-		APG_Backup_Catalogo::forget_moves( $repo->id(), $gone );
-		$r['gone'] += count( $gone );
+		unset( $r['unused'] );
 
 		// Its journals go with the last of its versions: nothing they name is left.
-		if ( ! $left ) {
+		if ( ! APG_Backup_Catalogo::has_moves( $repo->id(), $run ) ) {
 			$journals = $repo->journal_files();
 			foreach ( isset( $journals[ $run ] ) ? $journals[ $run ] : array() as $file ) {
 				$repo->destino()->delete( $file );

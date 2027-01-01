@@ -40,7 +40,7 @@ final class APG_Backup_Fase_R_Sitio implements APG_Backup_Fase {
 		}
 
 		$repo  = APG_Backup_Destinos::of_job( $state );
-		$moves = (array) APG_Backup_Storage::read_json( $state['work']['moves'] );
+		$moves = APG_Backup_Restaurador::moves( $repo, (string) $state['work']['moves'] );
 		$rows  = array();
 		foreach ( $state['network_tables'] as $name => $table ) {
 			$rows[ $name ] = self::rows( $table, $repo, $moves );
@@ -174,10 +174,10 @@ final class APG_Backup_Fase_R_Sitio implements APG_Backup_Fase {
 	 *
 	 * @param array                  $table Line of the table in the manifest.
 	 * @param APG_Backup_Repositorio $repo  Repository.
-	 * @param array                  $moves Moves.
+	 * @param array|APG_Backup_Mapa $moves Moves.
 	 * @return array
 	 */
-	private static function rows( array $table, APG_Backup_Repositorio $repo, array $moves ) {
+	private static function rows( array $table, APG_Backup_Repositorio $repo, $moves ) {
 		$out = array();
 		foreach ( array_slice( APG_Backup_Volcado::files_of( $repo, $table ), 1 ) as $file ) {
 			foreach ( APG_Backup_Volcado::rows( APG_Backup_Volcado::read( $repo, $table['table'], $file, $moves ), count( $table['columns'] ) ) as $row ) {
